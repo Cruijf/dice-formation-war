@@ -4,6 +4,11 @@ const PIX=(()=>{
   const sprites = {};
 // 5x5 고대비 픽셀 폰트
       const GLYPHS = {
+        'J': ['00111','00010','00010','10010','01100'], 'Q': ['01110','10001','10101','10010','01101'], 'Z': ['11111','00010','00100','01000','11111'],
+        '.': ['00000','00000','00000','00000','00100'], ',': ['00000','00000','00000','00100','01000'], '%': ['11001','11010','00100','01011','10011'],
+        '+': ['00000','00100','01110','00100','00000'], '?': ['01110','10001','00110','00000','00100'], "'": ['00100','00100','00000','00000','00000'],
+        '*': ['00000','10101','01110','10101','00000'], '=': ['00000','11111','00000','11111','00000'], '>': ['10000','01000','00100','01000','10000'], '~': ['00000','01001','10110','00000','00000'],
+
         '0': ['01110', '10011', '10101', '11001', '01110'],
         '1': ['00100', '01100', '00100', '00100', '01110'],
         '2': ['01110', '10001', '00110', '01000', '11111'],
@@ -70,8 +75,9 @@ const PIX=(()=>{
     if (align === 'center') sx = Math.round(x - totalW / 2);
     else if (align === 'right') sx = Math.round(x - totalW);
     const sy = Math.round(y);
-    if (!pureLatin(str)) { // 한글 포함: 벡터 글꼴(기기 해상도로 선명하게)
-      ctx.save();ctx.font='bold '+(10*sc)+'px '+KFONT;ctx.textBaseline='top';ctx.textAlign='left';
+    if (!pureLatin(str) || (window.THM && THM.vec)) { // 한글 포함(또는 테마 벡터 모드): 벡터 글꼴
+      ctx.save();const lat=pureLatin(str);ctx.font='bold '+((lat?8:10)*sc)+'px '+KFONT;ctx.textBaseline='top';ctx.textAlign='left';
+      if(window.THM&&THM.vec){const mw=ctx.measureText(str).width;sx=Math.round(align==='center'?x-mw/2:align==='right'?x-mw:x)}
       const ty=sy-sc;
       if (shadow && outline !== 0) {
         ctx.fillStyle = shadow;

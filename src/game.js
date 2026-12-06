@@ -1,33 +1,33 @@
 'use strict';
-const VW=800,VH=450,W=596,H=356,FX=164,FY=46,ZX0=28,ZX1=268,ZY0=156,ZY1=340,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],HPB=400,DPB=10,MAXN=6,EHK=.5,TIERN=['천','가죽','구리','철'],MAT4=['cloth','leather','bronze','iron'];
+const VW=800,VH=450,W=596,H=356,FX=164,FY=46,ZX0=28,ZX1=268,ZY0=156,ZY1=340,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],HPB=400,DPB=10,MAXN=6,EHK=.5,TIERN=['Cloth','Leather','Bronze','Iron'],MAT4=['cloth','leather','bronze','iron'];
 const HC=Math.ceil(W/12),HR=Math.ceil(H/12);
 const TYPES={
- 1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
- 4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
+ 1:{n:'Cavalry',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'Halberd',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'Sword',iv:.8,sp:28,reach:8,mel:1,m:2.4},
+ 4:{n:'Crossbow',iv:.9,sp:22,range:80,m:1.2},5:{n:'Spear',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'Archer',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 const HEROES={
- 1:{A:[['마대',45,'first',3,'첫 돌격 3배'],['방덕',35,'rage',1.5,'체력 낮을수록 강해짐'],['한수',20,'buff',.3,'아군 기병 공격 +30%']],S:[['마초',70,'pierce',1,'레인 전체 관통'],['공손찬',30,'buff',.6,'아군 기병 공격 +60%']]},
- 2:{A:[['전위',45,'guard',.15,'아군 받는 피해 −15%'],['태사자',35,'first',2.5,'첫 공격 2.5배'],['감녕',20,'rage',2,'체력 낮을수록 크게 강해짐']],S:[['장료',45,'aoe',1,'5초마다 충격파'],['관우',30,'pierce',1.5,'청룡언월도 관통, 위력 1.5배'],['여포',25,'pierce',1.5,'관통, 위력 1.5배']]},
- 3:{A:[['주태',45,'guard',.2,'아군 받는 피해 −20%'],['능통',35,'first',2.5,'첫 공격 2.5배'],['하후돈',20,'rage',2,'체력 낮을수록 크게 강해짐']],S:[['손책',55,'aoe',1.2,'5초마다 강타'],['허저',45,'rage',3,'체력 낮을수록 엄청나게 강해짐']]},
- 4:{A:[['왕평',45,'guard',.15,'아군 받는 피해 −15%'],['마충',35,'first',3,'첫 사격 3배'],['진식',20,'buff',.3,'아군 연노병 공격 +30%']],S:[['강유',70,'aoe',1,'5초마다 일제 사격'],['제갈량',30,'aoe',2,'5초마다 연노 폭우']]},
- 5:{A:[['고순',45,'guard',.25,'아군 받는 피해 −25%'],['문추',35,'rage',1.5,'체력 낮을수록 강해짐'],['장합',20,'buff',.3,'아군 창병 공격 +30%']],S:[['장비',70,'aoe',1.2,'5초마다 고함'],['조운',30,'pierce',1.5,'관통, 위력 1.5배']]},
- 6:{A:[['엄안',45,'rage',1.5,'체력 낮을수록 강해짐'],['정봉',35,'first',3,'첫 사격 3배'],['손상향',20,'buff',.3,'아군 궁병 공격 +30%']],S:[['하후연',70,'aoe',1,'5초마다 화살비'],['황충',30,'rage',3,'체력 낮을수록 엄청나게 강해짐']]}};
+ 1:{A:[['Ma Dai',45,'first',3,'First charge x3'],['Pang De',35,'rage',1.5,'Stronger at low HP'],['Han Sui',20,'buff',.3,'Allied cavalry ATK +30%']],S:[['Ma Chao',70,'pierce',1,'Pierces the whole lane'],['Gongsun Zan',30,'buff',.6,'Allied cavalry ATK +60%']]},
+ 2:{A:[['Dian Wei',45,'guard',.15,'Allies take 15% less dmg'],['Taishi Ci',35,'first',2.5,'First strike x2.5'],['Gan Ning',20,'rage',2,'Much stronger at low HP']],S:[['Zhang Liao',45,'aoe',1,'Every 5s: shockwave'],['Guan Yu',30,'pierce',1.5,'Crescent blade pierce, power x1.5'],['Lu Bu',25,'pierce',1.5,'Pierce, power x1.5']]},
+ 3:{A:[['Zhou Tai',45,'guard',.2,'Allies take 20% less dmg'],['Ling Tong',35,'first',2.5,'First strike x2.5'],['Xiahou Dun',20,'rage',2,'Much stronger at low HP']],S:[['Sun Ce',55,'aoe',1.2,'Every 5s: heavy strike'],['Xu Chu',45,'rage',3,'Far stronger at low HP']]},
+ 4:{A:[['Wang Ping',45,'guard',.15,'Allies take 15% less dmg'],['Ma Zhong',35,'first',3,'First shot x3'],['Chen Shi',20,'buff',.3,'Allied crossbow ATK +30%']],S:[['Jiang Wei',70,'aoe',1,'Every 5s: volley'],['Zhuge Liang',30,'aoe',2,'Every 5s: bolt storm']]},
+ 5:{A:[['Gao Shun',45,'guard',.25,'Allies take 25% less dmg'],['Wen Chou',35,'rage',1.5,'Stronger at low HP'],['Zhang He',20,'buff',.3,'Allied spear ATK +30%']],S:[['Zhang Fei',70,'aoe',1.2,'Every 5s: war cry'],['Zhao Yun',30,'pierce',1.5,'Pierce, power x1.5']]},
+ 6:{A:[['Yan Yan',45,'rage',1.5,'Stronger at low HP'],['Ding Feng',35,'first',3,'First shot x3'],['Sun Shangxiang',20,'buff',.3,'Allied archer ATK +30%']],S:[['Xiahou Yuan',70,'aoe',1,'Every 5s: arrow rain'],['Huang Zhong',30,'rage',3,'Far stronger at low HP']]}};
 const STAGES=[
- {n:'광종 전투 (184)',sc:'yel',d:1,r:3,lv:1,e:[[0,1,5,5],[2,1,6,3]]},
- {n:'영천 화공 (184)',sc:'fire',d:1,r:3,lv:1,e:[[0,0,3,2],[0,2,3,2],[1,1,4,4]]},
- {n:'서량 기마대 (189)',sc:'desert',d:2,r:4,lv:1,h:[[1,1,1,'마대','A']],e:[[0,0,1,1],[0,2,1,1],[0,1,2,2],[2,1,6,4]]},
- {n:'사수관 (190)',sc:'gate',d:2,r:4,lv:2,h:[[1,1,3,'화웅','A']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[2,1,6,4]]},
- {n:'[보스] 호뢰관 (190)',sc:'gate2',d:2,r:5,lv:2,h:[[1,1,2,'여포','S']],e:[[0,1,2,2],[1,1,2,2],[2,1,4,4],[0,0,1,1],[0,2,1,1]]},
- {n:'계교 전투 (191)',sc:'steppe',d:2,r:3,lv:2,h:[[1,1,1,'공손찬','A']],e:[[0,0,3,3],[1,0,4,4],[0,2,3,3],[1,2,4,4],[2,1,6,6]]},
- {n:'복양 (194)',sc:'dusk',d:2,r:3,lv:3,h:[[1,1,2,'여포','A']],e:[[0,0,1,1],[0,1,1,1],[0,2,1,1],[2,0,6,6],[2,2,6,6]]},
- {n:'완성 (197)',sc:'castle',d:2,r:4,lv:3,h:[[1,1,5,'장수','A']],e:[[0,0,5,5],[0,1,3,3],[0,2,5,5],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
- {n:'백마 전투 (200)',sc:'river',d:3,r:4,lv:3,h:[[1,1,1,'안량','A']],e:[[0,1,2,4],[1,1,2,4],[2,1,2,4],[0,0,3,3],[0,2,3,3]]},
- {n:'[보스] 관도 (200)',sc:'camp',d:3,r:4,lv:4,h:[[1,0,5,'문추','A'],[1,1,5,'장합','S']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[1,0,4,4],[1,1,2,4],[1,2,4,4],[2,0,6,6],[2,1,1,2],[2,2,6,6]]},
- {n:'박망파 (207)',sc:'grassfire',d:3,r:3,lv:4,h:[[1,1,3,'하후돈','A']],e:[[0,0,3,6],[0,1,3,6],[0,2,3,6],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
- {n:'장판교 (208)',sc:'bridge',d:3,r:3,lv:5,h:[[1,1,3,'허저','S']],e:[[0,0,2,4],[0,1,5,5],[0,2,2,4],[1,0,1,2],[1,2,1,2],[2,1,6,6]]},
- {n:'삼강구 수전 (208)',sc:'naval',d:3,r:3,lv:5,h:[[2,1,6,'하후연','S']],e:[[0,0,5,5],[0,1,3,6],[0,2,5,5],[1,0,4,4],[1,1,4,4],[1,2,4,4],[2,1,6,6]]},
- {n:'적벽 전야 (208)',sc:'chain',d:3,r:3,lv:6,h:[[1,1,2,'조인','A']],e:[[0,0,1,2],[0,1,2,4],[0,2,1,2],[1,1,3,6],[2,0,6,6],[2,1,6,6],[2,2,6,6]]},
- {n:'[보스] 적벽 대전 (208)',sc:'chibi',d:3,r:4,lv:7,h:[[1,1,3,'조조','S'],[1,0,2,'장료','S'],[1,2,5,'장합','A']],e:[[0,0,5,5],[0,1,2,4],[0,2,5,5],[1,0,3,6],[1,1,4,4],[1,2,3,6],[2,0,6,6],[2,1,1,3],[2,2,6,6]]}];
+ {n:'Guangzong (184)',sc:'yel',d:1,r:3,lv:1,e:[[0,1,5,5],[2,1,6,3]]},
+ {n:'Yingchuan Fire (184)',sc:'fire',d:1,r:3,lv:1,e:[[0,0,3,2],[0,2,3,2],[1,1,4,4]]},
+ {n:'Xiliang Riders (189)',sc:'desert',d:2,r:4,lv:1,h:[[1,1,1,'Ma Dai','A']],e:[[0,0,1,1],[0,2,1,1],[0,1,2,2],[2,1,6,4]]},
+ {n:'Sishui Pass (190)',sc:'gate',d:2,r:4,lv:2,h:[[1,1,3,'Hua Xiong','A']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[2,1,6,4]]},
+ {n:'[BOSS] Hulao Pass (190)',sc:'gate2',d:2,r:5,lv:2,h:[[1,1,2,'Lu Bu','S']],e:[[0,1,2,2],[1,1,2,2],[2,1,4,4],[0,0,1,1],[0,2,1,1]]},
+ {n:'Jieqiao (191)',sc:'steppe',d:2,r:3,lv:2,h:[[1,1,1,'Gongsun Zan','A']],e:[[0,0,3,3],[1,0,4,4],[0,2,3,3],[1,2,4,4],[2,1,6,6]]},
+ {n:'Puyang (194)',sc:'dusk',d:2,r:3,lv:3,h:[[1,1,2,'Lu Bu','A']],e:[[0,0,1,1],[0,1,1,1],[0,2,1,1],[2,0,6,6],[2,2,6,6]]},
+ {n:'Wancheng (197)',sc:'castle',d:2,r:4,lv:3,h:[[1,1,5,'Zhang Xiu','A']],e:[[0,0,5,5],[0,1,3,3],[0,2,5,5],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
+ {n:'Baima (200)',sc:'river',d:3,r:4,lv:3,h:[[1,1,1,'Yan Liang','A']],e:[[0,1,2,4],[1,1,2,4],[2,1,2,4],[0,0,3,3],[0,2,3,3]]},
+ {n:'[BOSS] Guandu (200)',sc:'camp',d:3,r:4,lv:4,h:[[1,0,5,'Wen Chou','A'],[1,1,5,'Zhang He','S']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[1,0,4,4],[1,1,2,4],[1,2,4,4],[2,0,6,6],[2,1,1,2],[2,2,6,6]]},
+ {n:'Bowang Slope (207)',sc:'grassfire',d:3,r:3,lv:4,h:[[1,1,3,'Xiahou Dun','A']],e:[[0,0,3,6],[0,1,3,6],[0,2,3,6],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
+ {n:'Changban Bridge (208)',sc:'bridge',d:3,r:3,lv:5,h:[[1,1,3,'Xu Chu','S']],e:[[0,0,2,4],[0,1,5,5],[0,2,2,4],[1,0,1,2],[1,2,1,2],[2,1,6,6]]},
+ {n:'Sanjiang Naval (208)',sc:'naval',d:3,r:3,lv:5,h:[[2,1,6,'Xiahou Yuan','S']],e:[[0,0,5,5],[0,1,3,6],[0,2,5,5],[1,0,4,4],[1,1,4,4],[1,2,4,4],[2,1,6,6]]},
+ {n:'Red Cliffs Eve (208)',sc:'chain',d:3,r:3,lv:6,h:[[1,1,2,'Cao Ren','A']],e:[[0,0,1,2],[0,1,2,4],[0,2,1,2],[1,1,3,6],[2,0,6,6],[2,1,6,6],[2,2,6,6]]},
+ {n:'[BOSS] Red Cliffs (208)',sc:'chibi',d:3,r:4,lv:7,h:[[1,1,3,'Cao Cao','S'],[1,0,2,'Zhang Liao','S'],[1,2,5,'Zhang He','A']],e:[[0,0,5,5],[0,1,2,4],[0,2,5,5],[1,0,3,6],[1,1,4,4],[1,2,3,6],[2,0,6,6],[2,1,1,3],[2,2,6,6]]}];
 let save={stage:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}}}catch(e){}
 const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
@@ -81,12 +81,12 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
 const slot=(q,f)=>[q.cx-q.dir*f.r*q.lay.sx,q.cy+(f.k-(q.lay.cols-1)/2)*q.lay.sy];
 // ===== 스테이지 =====
 function startStage(){
- st=STAGES[Math.min(save.stage,STAGES.length-1)];bg=mkScene(W,H,st.d,save.stage+3,st.sc);mode='roll';rd=newRd();rrBought=0;rdLog=[];
+ st=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,st.d,save.stage+3,st.sc));THM.on=o_}mode='roll';rrLeft=st.d>=2?1:0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  enemyP=mkEnemy();
- resetReels();lastLog='주사위 던지기 버튼으로 주사위를 한 개씩 던져 병력을 모으세요.';renderUI()}
+ resetReels();lastLog='Press ROLL DICE to throw dice one by one and gather troops.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
-const ENH={화웅:[3,'first',2.5,'첫 공격 2.5배'],장수:[5,'guard',.2,'아군 받는 피해 −20%'],안량:[1,'rage',1.5,'체력 낮을수록 강해짐'],조인:[2,'guard',.2,'아군 받는 피해 −20%'],조조:[3,'guard',.3,'아군 받는 피해 −30%'],공손찬:[1,'buff',.3,'아군 기병 공격 +30%']};
+const ENH={'Hua Xiong':[3,'first',2.5,'First strike x2.5'],'Zhang Xiu':[5,'guard',.2,'Allies take 20% less dmg'],'Yan Liang':[1,'rage',1.5,'Stronger at low HP'],'Cao Ren':[2,'guard',.2,'Allies take 20% less dmg'],'Cao Cao':[3,'guard',.3,'Allies take 30% less dmg'],'Gongsun Zan':[1,'buff',.3,'Allied cavalry ATK +30%']};
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
  if(!h){const e=ENH[name];h={name,w:35,sk:e[1],val:e[2],desc:e[3],tier}}return h}
 function mkEnemy(){const hs=(st.h||[]).map(([c,l,f,nm,tr])=>mkSquad('e',f,1,st.lv,enemyHero(nm,tr),c,l,0,0));return hs.concat(st.e.map(([c,l,f,n],k)=>{const m=n/f,tr=m<1.6?0:m<3.4?1:m<7?2:3;return mkSquad('e',f,n,st.lv,null,c,l,(jit(k,0)-.5)*10,(jit(k,1)-.5)*8,null,0,tr)}))}
@@ -106,13 +106,13 @@ function addUnits(f){placeNew({f,n:f,tier:0})}
 const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
 function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
- parts.push({txt:'승급!',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
+ parts.push({txt:'PROMOTED!',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
 function absorbAll(){let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
- lastLog=n?`흡수 ${n}회! 부대 수가 줄고 장비가 승급했어요.`:'흡수할 같은 병종·같은 단계 부대가 없어요.';renderUI();return n}
+ lastLog=n?`Merged ${n}x! Fewer units, better gear.`:'No same-type, same-tier units to merge.';renderUI();return n}
 // ===== 전투 =====
 // ===== 승급 스킬 (병종 고유, 단계 누적: 가죽·구리·철에서 해금) — 자체 설계 =====
-const SKN={1:['질풍 돌진','낙마 밟기','철기 위압'],2:['갈고리 걸기','철벽 자세','회전 베기'],3:['연환 베기','받아치기','검풍'],4:['속사','관통 노','연노 일제'],5:['창벽','급소 찌르기','창진 기세'],6:['불화살','화살비','화룡 일제']};
-const SKD={1:['돌격 타격 +40%, 돌격 속도 상승','돌격 시 주변 적에게 추가 피해','돌격하면 적 부대 사기 -20'],2:['타격 시 25% 확률로 적 둔화','받는 피해 -15%','5초마다 주변 적을 회전 베기'],3:['공격 속도 +15%','피격 시 20% 반격','4초마다 전방 검풍 관통'],4:['공격 속도 +25%','화살이 뒤의 적도 관통','5초마다 전원 연속 일제 사격'],5:['받는 피해 -10%, 기병에게 -25%','20% 확률로 급소 2배','주변 아군 받는 피해 -10%'],6:['화살에 불이 붙어 화상 피해','6초마다 적 위로 화살비','불화살이 착탄 지점에 불길 폭발']};
+const SKN={1:['Gale Charge','Trample','Iron Dread'],2:['Hook Pull','Iron Wall','Spin Slash'],3:['Chain Slash','Riposte','Blade Wave'],4:['Rapid Fire','Piercing Bolt','Bolt Volley'],5:['Spear Wall','Weak Point','Spear Might'],6:['Fire Arrow','Arrow Rain','Dragon Volley']};
+const SKD={1:['Charge dmg +40%, faster charge','Charge also hits nearby foes','Charge cuts enemy morale by 20'],2:['25% chance to slow foes on hit','Dmg taken -15%','Every 5s: spin slash'],3:['Attack speed +15%','20% counter when hit','Every 4s: piercing blade wave'],4:['Attack speed +25%','Arrows pierce foes behind','Every 5s: all-unit volley'],5:['Dmg taken -10%, -25% from cavalry','20% crit chance, x2 damage','Nearby allies take 10% less dmg'],6:['Burning arrows deal fire dmg','Every 6s: arrow rain on foes','Fire arrows burst into flames']};
 function mkSk(f,tier){const k={iv:1,take:1,anti:1,chgMul:2.2,chgSp:1,stomp:0,fear:0,slow:0,crit:0,counter:0,pierce:0,fire:0,burst:0,aura:0,acts:[]};const A=[];
  if(tier>=1)switch(f){case 1:k.chgMul=3.1;k.chgSp=1.15;break;case 2:k.slow=.25;break;case 3:k.iv=.85;break;case 4:k.iv=.8;break;case 5:k.take=.9;k.anti=.75;break;case 6:k.fire=1}
  if(tier>=2)switch(f){case 1:k.stomp=1;break;case 2:k.take*=.85;break;case 3:k.counter=.2;break;case 4:k.pierce=1;break;case 5:k.crit=.2;break;case 6:A.push(['rain',6])}
@@ -121,21 +121,21 @@ function mkSk(f,tier){const k={iv:1,take:1,anti:1,chgMul:2.2,chgSp:1,stomp:0,fea
 const dly=[];
 function popSk(q,txt,col){parts.push({txt,x:q.mx,y:q.my,oy:-40,vy:-18,life:1.1,max:1.1,col:col||'#ffd040',size:9})}
 function castSk(q,id){const es=q.side=='p'?'e':'p',al=q.al,f0=al[0];if(!f0)return;const tg=q.tg;
- if(id=='rain'){if(!tg||!tg.al.length)return;popSk(q,'화살비!','#ff9a3c');sfx('arrow');const cx=tg.mx,cy=tg.my;
+ if(id=='rain'){if(!tg||!tg.al.length)return;popSk(q,'ARROW RAIN!','#ff9a3c');sfx('arrow');const cx=tg.mx,cy=tg.my;
   for(let i=0;i<18;i++)dly.push({t:.3+i*.045,fn:()=>{const x=cx+rnd(-34,34),y=cy+rnd(-26,26);parts.push({x,y,oy:-90,vx:0,vy:340,g:0,life:.26,max:.26,col:'#ffe890',sz:2});const v=near(es,x,y,11);if(v){hurt(v,q.dmg*.9,f0);parts.push({x,y,vx:0,vy:0,life:.2,max:.2,col:'#ff8a20',sz:2})}}})}
- else if(id=='spin'){if(!tg)return;popSk(q,'회전 베기!','#c8a0ff');sfx('clash');shk=Math.max(shk,2);for(const f of al){let n=0;parts.push({ring:1,x:f.x,y:f.y,r:4,dr:70,life:.35,max:.35,col:'#d8c0ff'});for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(n>=6)break;if(!o.dead&&!o.gone&&(o.x-f.x)**2+(o.y-f.y)**2<900){hurt(o,q.dmg*1.2,f);o.kx+=(o.x-f.x)*3;n++}}}}}
- else if(id=='wave'){if(!tg)return;popSk(q,'검풍!','#9ad8ff');sfx('clash');for(const f of al){for(let i=0;i<7;i++)parts.push({x:f.x+f.face*i*7,y:f.y,oy:-6,vx:f.face*60,vy:rnd(-6,6),life:.35,max:.35,col:'#d8f0ff',sz:2});
+ else if(id=='spin'){if(!tg)return;popSk(q,'SPIN SLASH!','#c8a0ff');sfx('clash');shk=Math.max(shk,2);for(const f of al){let n=0;parts.push({ring:1,x:f.x,y:f.y,r:4,dr:70,life:.35,max:.35,col:'#d8c0ff'});for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(n>=6)break;if(!o.dead&&!o.gone&&(o.x-f.x)**2+(o.y-f.y)**2<900){hurt(o,q.dmg*1.2,f);o.kx+=(o.x-f.x)*3;n++}}}}}
+ else if(id=='wave'){if(!tg)return;popSk(q,'BLADE WAVE!','#9ad8ff');sfx('clash');for(const f of al){for(let i=0;i<7;i++)parts.push({x:f.x+f.face*i*7,y:f.y,oy:-6,vx:f.face*60,vy:rnd(-6,6),life:.35,max:.35,col:'#d8f0ff',sz:2});
    for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o.dead||o.gone)continue;const dx=(o.x-f.x)*f.face;if(dx>0&&dx<58&&Math.abs(o.y-f.y)<10)hurt(o,q.dmg*1.5,f)}}}}
- else if(id=='volley'){if(!tg)return;popSk(q,'연노 일제!','#7ae890');sfx('arrow');for(const f of al){const t=near(es,f.x,f.y,TYPES[q.f].range*1.1);if(!t)continue;fire(f,t);dly.push({t:.14,fn:()=>{if(!f.dead&&!t.dead)fire(f,t)}})}}}
+ else if(id=='volley'){if(!tg)return;popSk(q,'BOLT VOLLEY!','#7ae890');sfx('arrow');for(const f of al){const t=near(es,f.x,f.y,TYPES[q.f].range*1.1);if(!t)continue;fire(f,t);dly.push({t:.14,fn:()=>{if(!f.dead&&!t.dead)fire(f,t)}})}}}
 function fight(){
  if(phase!='prep'||seq||mode!='edit')return;ac();
- if(!army.length){lastLog='최소 1개 부대를 배치하세요.';renderUI();return}
+ if(!army.length){lastLog='Place at least one unit.';renderUI();return}
  const mine=army.map(mkMine);
  const en=mkEnemy();
- const fm=list=>{const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;if([0,1,2].every(l=>has(0,l)))return'방진';if([0,1,2].every(c=>has(c,1)))return'종대';if(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)return'학익진';return null};
+ const fm=list=>{const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;if([0,1,2].every(l=>has(0,l)))return'Phalanx';if([0,1,2].every(c=>has(c,1)))return'Column';if(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)return'Crane Wing';return null};
  forms={p:fm(mine),e:fm(en)};mine.forEach(q=>q.form=forms.p);en.forEach(q=>q.form=forms.e);
  squads=[...mine,...en];heroes=mine.filter(q=>q.hero);projs=[];phase='battle';btime=0;result=null;dly.length=0;
- {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:eh.length?'적 영웅 '+eh.join('·')+'!':'전투 개시!',sub:`${forms.p?'아군 '+forms.p:''}${forms.p&&forms.e?' · ':''}${forms.e?'적군 '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
+ {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:eh.length?'Enemy hero '+eh.join(', ')+'!':'BATTLE START!',sub:`${forms.p?'Ally '+forms.p:''}${forms.p&&forms.e?' / ':''}${forms.e?'Enemy '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
 function buildHash(){for(const s of['p','e'])for(const c of HS[s])c.length=0;
  for(const q of squads){if(q.rout)continue;for(const f of q.figs){if(f.dead||f.gone)continue;HS[q.side][clamp(f.y/12|0,0,HR-1)*HC+clamp(f.x/12|0,0,HC-1)].push(f)}}}
 function near(s,x,y,R){let best=null,bd=R*R;const x0=Math.max(0,(x-R)/12|0),x1=Math.min(HC-1,(x+R)/12|0),y0=Math.max(0,(y-R)/12|0),y1=Math.min(HR-1,(y+R)/12|0);
@@ -143,10 +143,10 @@ function near(s,x,y,R){let best=null,bd=R*R;const x0=Math.max(0,(x-R)/12|0),x1=M
 function dmgFrom(a,v,base){
  const A=a.q,V=v.q;let m=base;
  if(BEATS[A.f]==V.f)m*=1.5;if(BEATS[V.f]==A.f)m*=.7;
- m*=V.sk.take;if(A.f==1)m*=V.sk.anti;if(A.sk.crit&&Math.random()<A.sk.crit){m*=2;if(!curTag)curTag='급소!'}
+ m*=V.sk.take;if(A.f==1)m*=V.sk.anti;if(A.sk.crit&&Math.random()<A.sk.crit){m*=2;if(!curTag)curTag='CRIT!'}
  for(const h of squads){if(h.sk&&h.sk.aura&&h.side==V.side&&h!==V&&!h.rout&&Math.hypot(h.mx-v.x,h.my-v.y)<70){m*=1-h.sk.aura;break}}
- if(A.form=='종대'&&A.l==1)m*=1.2;if(V.form=='방진'&&V.c==0)m*=.8;
- const ax=a.x-v.x;let rear=false;if(v.face*((a.x-v.x)+(a.y-v.y))<-1){m*=A.form=='학익진'?1.7:1.4;rear=true}else if(Math.abs(a.y-v.y)>Math.abs(ax)*1.5)m*=1.2;
+ if(A.form=='Column'&&A.l==1)m*=1.2;if(V.form=='Phalanx'&&V.c==0)m*=.8;
+ const ax=a.x-v.x;let rear=false;if(v.face*((a.x-v.x)+(a.y-v.y))<-1){m*=A.form=='Crane Wing'?1.7:1.4;rear=true}else if(Math.abs(a.y-v.y)>Math.abs(ax)*1.5)m*=1.2;
  if(rear&&V.mdp)V.morale-=.35;
  for(const h of squads){if(!h.hero||h.rout)continue;const hf=h.figs[0];if(hf.dead)continue;const H_=h.hero;
   if(h.side==A.side&&H_.sk=='buff'&&h.f==A.f&&(hf.x-a.x)**2+(hf.y-a.y)**2<8100)m*=1+H_.val;
@@ -179,7 +179,7 @@ function chooseTg(q){let best=null,bs=1e9;for(const e of squads){if(e.side==q.si
 function updSquad(q,dt){
  q.al=q.figs.filter(f=>!f.dead&&!f.gone);if(!q.al.length)return;let mx=0,my=0;for(const f of q.al){mx+=f.x;my+=f.y}q.mx=mx/q.al.length;q.my=my/q.al.length;
  const t=TYPES[q.f];
- if(!q.rout&&!q.hero&&q.morale<28){q.rout=true;parts.push({txt:'궤주!',x:q.mx,y:q.my,oy:-30,vy:-20,life:1.2,max:1.2,col:'#ffd040',size:10});
+ if(!q.rout&&!q.hero&&q.morale<28){q.rout=true;parts.push({txt:'ROUT!',x:q.mx,y:q.my,oy:-30,vy:-20,life:1.2,max:1.2,col:'#ffd040',size:10});
   for(const o of squads)if(o.side==q.side&&o!==q&&!o.hero&&Math.hypot(o.mx-q.mx,o.my-q.my)<110)o.morale-=14}
  if(q.rout)return;
  for(const a of q.sk.acts){a.t-=dt;if(a.t<=0&&q.tg){a.t=a.cd;castSk(q,a.id)}}
@@ -193,7 +193,7 @@ function updSquad(q,dt){
  let gx=tg.mx,gy=tg.my,stop=10,spd=q.sp;
  if(q.f==1){const dT=Math.hypot(tg.mx-q.cx,tg.my-q.cy);
   if(q.cavPh==0&&q.wp){if(dT<62||Math.hypot(q.wp.x-q.cx,q.wp.y-q.cy)<16)q.cavPh=1;else{gx=q.wp.x;gy=q.wp.y;spd*=1.25}}
-  if(q.cavPh==1&&dT<95&&!q.charge){q.charge=1;sfx('charge');if(q.sk.fear&&q.tg){q.tg.morale-=q.sk.fear;popSk(q,'철기 위압!','#ff6040')}for(const f of q.al)f.chg=true}
+  if(q.cavPh==1&&dT<95&&!q.charge){q.charge=1;sfx('charge');if(q.sk.fear&&q.tg){q.tg.morale-=q.sk.fear;popSk(q,'DREAD!','#ff6040')}for(const f of q.al)f.chg=true}
   if(q.charge)spd*=2.1*q.sk.chgSp}
  else if(t.range){stop=t.range*.8;if(near(q.side=='p'?'e':'p',q.cx,q.cy,32)){gx=q.cx-q.dir*36;gy=q.cy;stop=0;spd*=.9}}
  const dx=gx-q.cx,dy=gy-q.cy,d=Math.hypot(dx,dy);if(d>stop){q.cx+=dx/d*spd*dt;q.cy+=dy/d*spd*dt}
@@ -228,14 +228,14 @@ function step(dt){
  if(!result){const live=s=>squads.some(q=>q.side==s&&!q.rout&&q.figs.some(f=>!f.dead&&!f.gone));
   const P=live('p'),E=live('e');
   if(!P||!E||btime>150){let win=!E;if(P&&E){const r=s=>squads.filter(q=>q.side==s).reduce((a,q)=>a+q.figs.reduce((b,f)=>b+(f.dead||f.gone?0:f.hp),0)/q.hpMax,0);win=r('p')>r('e')}
-   result={win,t:0};banner={t:0,txt:win?'승리!':'패배…',sub:'',big:1};sfx(win?'win':'lose')}}
+   result={win,t:0};banner={t:0,txt:win?'VICTORY!':'DEFEAT...',sub:'',big:1};sfx(win?'win':'lose')}}
  else{result.t+=dt;if(result.t>2.2&&phase=='battle'){phase='end';endBattle(result.win)}}}
 const TEAM={p:'#4a7ee0',e:'#d84a4a',h:'#f0c040'};
 const SP={};
 // ===== 주사위 릴 =====
-let mode='roll',rd=null,rdLog=[],rrBought=0;
-const RRMAX=2,rrBase=()=>st&&st.d>=2?1+(save.up.rr||0):0,rrCost=()=>30+20*rrBought,rrUpCost=()=>100*((save.up.rr||0)+1);
-function newRd(){return{idx:0,vals:[],stage:'throw',rr:rrBase(),hold:[],queue:[],auto:0}}
+let mode='roll',rd=null,rdLog=[];
+let rrLeft=0;
+function newRd(){return{idx:0,vals:[],stage:'throw',rr:rrLeft,hold:[],queue:[],auto:0}}
 rd=newRd();
 const reels=[0,1,2].map(i=>({i,val:0,sp:null,glow:0,dx:null}));
 // ----- 3D 주사위 물리(트레이 바닥에서 던져 튕기며 굴러 멈춘다) -----
@@ -261,7 +261,7 @@ function throwDie(i,isRR){
  if(i==0&&!isRR){rdLog=[];for(const x of reels){x.val=0;x.dx=null}}
  let reach=false,mv=0,tT=0;
  const last=isRR?rd.queue.length==0:i==d-1,oth=reels.filter((x,j)=>j!=i).slice(0,d-1).map(x=>x.val);
- if(last&&d>=2&&oth.every(x=>x&&x==oth[0])){reach=true;mv=oth[0];if(d==2){tT=1.5;banner={t:0,txt:'찬스!',sub:'같은 눈이면 영웅!'}}else{tT=2.6;banner={t:0,txt:'리치!',sub:'같은 눈이 나오면 영웅!'};sfx('boom')}}
+ if(last&&d>=2&&oth.every(x=>x&&x==oth[0])){reach=true;mv=oth[0];if(d==2){tT=1.5;banner={t:0,txt:'CHANCE!',sub:'Match for a hero!'}}else{tT=2.6;banner={t:0,txt:'REACH!',sub:'Match for a hero!'};sfx('boom')}}
  const tg=SLOTS[d][i],z0=62+rnd(0,16),segs=[Math.sqrt(2*z0/GR)];for(const h of BH)segs.push(2*Math.sqrt(2*h/GR));
  const Tf=segs.reduce((a,b)=>a+b,0),ang=rnd(0,PI*2);
  r.sp={t:0,v,reach,mv,tT,ph:'fly',segs,Tf,z0,sx:clamp(tg[0]+rnd(-34,34),FLOOR.x+20,FLOOR.x+FLOOR.w-20),sy:FLOOR.y-6,tx:tg[0],ty:tg[1],
@@ -293,29 +293,30 @@ function onStop(i,v){const r=reels[i];r.val=v;r.glow=1;rd.vals[i]=v;sfx('thud');
  if(rd.stage=='rr'){if(rd.queue.length)rd.auto=.5;else enterHold();return}
  rd.idx++;if(rd.idx>=st.d)enterHold()}
 function enterHold(){const d=st.d;
- if(d>=2&&(rd.rr>0||save.gold>=rrCost())){rd.stage='hold';rd.hold=[];rd.auto=0;const c={};for(let i=0;i<d;i++)c[reels[i].val]=(c[reels[i].val]||0)+1;
-  const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'트리플':'페어')+' 완성! 그대로 확정하세요.':best>=2?'페어! 같은 눈을 눌러 고정하고 나머지를 다시 던지세요.':'남길 주사위를 눌러 고정하고 나머지를 다시 던지세요.')+'\n재굴림 '+rd.rr+'회 남음'+(rd.rr>0?'':' (골드 '+rrCost()+'G로 구매 가능)')}
+ if(d>=2&&rd.rr>0){rd.stage='hold';rd.hold=[];rd.auto=0;const c={};for(let i=0;i<d;i++)c[reels[i].val]=(c[reels[i].val]||0)+1;
+  const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'Triple':'Pair')+' complete! Confirm as is.':best>=2?'Pair! Tap the odd die and reroll it.':'Tap the dice you want to reroll.')+'\nOne reroll per stage (single use)'}
  else endRound()}
 function toggleHold(i){if(rd.stage!='hold'||reels.some(r=>r.sp))return;rd.hold[i]=!rd.hold[i];sfx('tick',6)}
 function doReroll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;
- const ix=[];for(let i=0;i<st.d;i++)if(!rd.hold[i])ix.push(i);
- if(!ix.length){sfx('tick',2);lastLog='모두 고정되어 있어요. 다시 던질 주사위를 풀어 주세요.';return}
- if(rd.rr>0)rd.rr--;else{const c=rrCost();if(save.gold<c){sfx('tick',2);return}save.gold-=c;rrBought++;persist()}
+ const ix=[];for(let i=0;i<st.d;i++)if(rd.hold[i])ix.push(i);
+ if(!ix.length){sfx('tick',2);lastLog='Select dice to reroll first.';return}
+ if(rd.rr<=0){sfx('tick',2);return}rd.rr--;rrLeft=rd.rr
  rd.stage='rr';rd.queue=ix;ac();throwDie(rd.queue.shift(),true)}
 function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound()}
 function endRound(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];
- for(const v of vals){save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}
+ for(const v of vals){save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} x${v} joined`)}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[];
  for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A',h=pickHero(+v,tier);placeNew({f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}});
-  q.push({f:+v,tier,h,tr:cnt[v]>=3});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
+  q.push({f:+v,tier,h,tr:cnt[v]>=3});rdLog.push(`${tier=='S'?'Triple':'Pair'}! ${tier}-rank hero ${h[0]}`)}
  lastLog=rdLog.join('\n');persist();
  if(q.length){seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
-function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'진형 정비!',sub:'부대를 끌어서 위치를 바꿀 수 있어요'};sfx('horn');lastLog='부대를 마우스·터치로 끌어서\n배치 구역 안에 놓으세요.\n끝나면 BATTLE!'}
+function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'FORMATION!',sub:'Drag units to reposition'};sfx('horn');lastLog='Drag units with mouse or touch\ninto the deploy zone.\nThen press BATTLE!'}
+function csNext(s){const c=s.queue.shift();if(c.tr){s.phase='hero';s.cur=c;s.pt=0;s.fl={};s.sfxA=0}else csStartPick(s,c)}
 function updSeq(dt){const s=seq;s.pt+=dt;
- if(s.phase=='hype'&&s.pt>1.1){csStartPick(s,s.queue.shift());shk=10}
+ if(s.phase=='hype'&&s.pt>1.1){csNext(s);shk=10}
  else if(s.phase=='pick'&&s.pt>s.pickDur){s.phase='hero';s.pt=0;s.fl={};s.sfxA=0}
- else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){if(s.queue.length){csStartPick(s,s.queue.shift())}else{seq=null;fireHeroFx();afterRound()}}}
+ else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){if(s.queue.length){csNext(s)}else{seq=null;fireHeroFx();afterRound()}}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
  const list=[...army].sort((a,b)=>((b.hero?100:0)+TM[b.tier||0]*10)-((a.hero?100:0)+TM[a.tier||0]*10)),slots=[];
@@ -330,9 +331,9 @@ function autoPlace(){
 // ===== 진형 샘플: 보유 부대를 진형 유형에 맞춰 자동 배치 =====
 // 셀=[열(0전·1중·2후), 줄(0위·1중·2아래), 선호 M근접/R원거리/A무엇이든]
 const FORMS={
- '방진':{d:'전열 3줄 모두 근접으로 채우고 원거리는 뒤에서 지원',fx:'전열이 받는 피해 -20%',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
- '학익진':{d:'위·아래 날개에 병력을 모으고 가운데는 한 곳만',fx:'후방 공격 +70% (기본 +40%)',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
- '종대':{d:'가운데 줄에 전·중·후열로 길게, 남는 병력은 양옆',fx:'가운데 줄 부대 공격력 +20%',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
+ 'Phalanx':{d:'Fill all 3 front rows with melee, ranged support from behind',fx:'Front row dmg taken -20%',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
+ 'Crane Wing':{d:'Mass troops on both wings, one slot in the center',fx:'Rear attacks +70% (base +40%)',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
+ 'Column':{d:'Line up the center lane front to back, extras on the flanks',fx:'Center lane ATK +20%',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
 const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
 function applyForm(name){
  const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+TM[e.tier||0]*10+e.n;
@@ -341,9 +342,9 @@ function applyForm(name){
  F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});
  let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
  F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
- selE=null;lastLog='진형 '+name+' 배치 완료. 끌어서 더 다듬을 수 있어요.';renderUI()}
+ selE=null;lastLog='Formation '+name+' formed. Drag to fine-tune.';renderUI()}
 function endBattle(win){
  const reward=win?30+10*save.stage:10;save.gold+=reward;
  if(win){const last=save.stage>=STAGES.length-1;if(!last)save.stage++;persist();
-  openModal(['VICTORY!',st.n+' 클리어','금 +'+reward,STAGES[save.stage].d>st.d?'주사위 '+STAGES[save.stage].d+'개 해금!':'',last?'모든 스테이지 클리어!':''],'다음 스테이지',startStage,'win')}
- else{persist();openModal(['DEFEAT','금 +'+reward,'배치와 상성을 바꿔 재도전하세요.','병력은 새로 굴립니다.'],'재도전',startStage,'lose')}}
+  openModal(['VICTORY!',st.n+' cleared','Gold +'+reward,STAGES[save.stage].d>st.d?'Unlocked '+STAGES[save.stage].d+' dice!':'',last?'ALL STAGES CLEARED!':''],'NEXT STAGE',startStage,'win')}
+ else{persist();openModal(['DEFEAT','Gold +'+reward,'Change formation and matchups, then retry.','Troops are rolled anew.'],'RETRY',startStage,'lose')}}

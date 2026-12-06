@@ -86,7 +86,7 @@ function csReveal(c,u,t,tr,col,B){ // 5) 공개
  if(tr){for(let i=0;i<26;i++){const q=((t*.55+fr_(i,1))%1),x=VW/2+(fr_(i,2)-.5)*VW*.95,y=-10+q*(VH+20);ctx.save();ctx.translate(x,y);ctx.rotate(t*3+i);ctx.fillStyle=['#ff5a50','#ffd850','#58e0ff','#a8ff70','#ff8cf0'][i%5];ctx.fillRect(-3,-2,6,4);ctx.restore()}
   for(let i=0;i<10;i++){const a=t*1.7+i*2.1,r=130+fr_(i,3)*90;csSpark(VW/2+Math.cos(a)*r*1.4,VH*.45+Math.sin(a*1.3)*r*.55,6+fr_(i,4)*9,.5+.5*Math.sin(t*6+i),[255,250,210])}}
  csStars(tr?5:3,VW/2,tr?VH*.1:VH*.17,Math.max(0,u-.12),tr?'#ffd850':'#f0c050',tr?34:30);
- txt((tr?'S급 영웅':'A급 영웅')+' · '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
+ txt((tr?'S-RANK HERO':'A-RANK HERO')+' - '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
  csPlate(c,Math.max(0,u-.1)*1.4,tr,col);
  if(tr){const q=clamp01(u*3);ctx.save();ctx.translate(VW*.12,VH*.2);ctx.rotate(-.18);ctx.scale(overshoot(q),overshoot(q));ctx.fillStyle='#b01818';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#ffd850';ctx.lineWidth=4;ctx.stroke();ctx.font='bold 70px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S',2,26);ctx.fillStyle='#fff0a0';ctx.fillText('S',0,24);ctx.restore()}
  if(u<.25){csFlash((.25-u)*2.4)}}
@@ -124,8 +124,8 @@ window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
  ctx.fillStyle=tr?'#14060c':'#0a0a14';ctx.fillRect(0,0,VW,VH);
  const bg=ctx.createRadialGradient(VW/2,VH*.5,10,VW/2,VH*.5,VH*.8);bg.addColorStop(0,tr?'rgba(255,90,50,.35)':'rgba(255,210,90,.3)');bg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,VW,VH);
  csRays(VW/2,VH*.5,18,VH,t*.25,tr?[255,140,90]:[255,220,120],.12,.04);
- txt(tr?'S급 영웅 추첨!':'A급 영웅 추첨!',VW/2,56,tr?48:36,tr?'#ff9a60':'#ffe080');
- txt(TYPES[c.f].n+' 영웅 후보',VW/2,92,18,'#fff');
+ txt(tr?'S-RANK HERO DRAW!':'A-RANK HERO DRAW!',VW/2,56,tr?48:36,tr?'#ff9a60':'#ffe080');
+ txt(TYPES[c.f].n+' HERO CANDIDATES',VW/2,92,18,'#fff');
  // 현재 칸
  let k=0;while(k<P.K&&pt>=P.times[k+1])k++;if(pt<P.times[0])k=-1;
  const cur=k<0?-1:(P.start+k)%N,landed=pt>=P.landT;
@@ -139,13 +139,14 @@ window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
   ctx.strokeStyle=win?'#fff060':on?'#ffd040':'#5a4a6a';ctx.lineWidth=win?5:on?4:2;ctx.strokeRect(1,1,cw-2,ch-2);
   const S=heroSprite(c.f,h[0]),fr=S.a.idle[0],z=Math.max(2,Math.floor(Math.min(150/fr[3],150/fr[2])));
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cw/2,170,fr[2]*z*.32,8,0,0,7);ctx.fill();
-  if(!(landed&&!win&&false))csDraw(S,fr,cw/2,170,z,false);
-  if(on&&!landed){ctx.save();ctx.globalAlpha=.25;csDraw(S,fr,cw/2,170,z,true);ctx.restore()}
+  const rv=landed?clamp01((pt-P.landT)/.45):0;
+  csDrawSil(csSil(S,fr,'pk'+h[0]),fr,cw/2,170,z,on&&!landed?16:0,'#ffd040');
+  if(rv>0){ctx.save();ctx.globalAlpha=rv;csDraw(S,fr,cw/2,170,z,false);ctx.restore()}
   ctx.restore();
-  ctx.save();ctx.globalAlpha=dim?.35:1;ctx.translate(0,lift);txt(h[0],x+cw/2,y0+206,34,win?'#fff8c0':'#fff');txt(h[4],x+cw/2,y0+236,12,'#ffe8a0');txt(Math.round(h[1]/sum*100)+'%',x+cw-24,y0+22,14,'#ffd850');ctx.restore()}
- if(landed){const q=clamp01((pt-P.landT)/.5);ctx.save();ctx.globalAlpha=q;txt('당첨! '+c.h[0],VW/2,VH-30,32,'#ffee90');ctx.restore();
+  const rt=landed?clamp01((pt-P.landT)/.45):0;ctx.save();ctx.globalAlpha=dim?.35:1;ctx.translate(0,lift);if(rt<1){ctx.save();ctx.globalAlpha*=1-rt;txt('???',x+cw/2,y0+206,34,'#8a82a0');ctx.restore()}ctx.globalAlpha*=rt;if(rt>0){txt(h[0],x+cw/2,y0+206,h[0].length<=7?34:h[0].length<=10?27:18,win?'#fff8c0':'#fff');txt(h[4],x+cw/2,y0+236,8,'#ffe8a0');txt(Math.round(h[1]/sum*100)+'%',x+cw-24,y0+22,14,'#ffd850')}ctx.restore()}
+ if(landed){const q=clamp01((pt-P.landT)/.5);ctx.save();ctx.globalAlpha=q;txt('WINNER! '+c.h[0],VW/2,VH-30,32,'#ffee90');ctx.restore();
   for(let i=0;i<14;i++){const a=i*.45+t*2,r=40+((pt-P.landT)*180)%160;csSpark(VW/2+Math.cos(a)*r*2.2,y0+ch/2+Math.sin(a)*r*.9,6+fr_(i,2)*8,.7*(1-((pt-P.landT)%1)),[255,240,160])}}
- else{ctx.save();ctx.globalAlpha=.7+.3*Math.sin(t*12);txt('누가 뽑힐까…',VW/2,VH-30,24,'#ffe0a0');ctx.restore()}
+ else{ctx.save();ctx.globalAlpha=.7+.3*Math.sin(t*12);txt('WHO WILL IT BE...',VW/2,VH-30,24,'#ffe0a0');ctx.restore()}
  if(pt<.25){csFlash((.25-pt)*3)}if(landed&&pt-P.landT<.3)csFlash((.3-(pt-P.landT))*1.6)};
 const _csSkip=window.csSkip;
 window.csSkip=function(s){if(s&&s.phase=='pick'){const P=s.pick;if(s.pt<P.landT)s.pt=P.landT;else if(s.pt<P.landT+.9)s.pt=P.landT+.9;else s.pt=s.pickDur+.1;return}_csSkip(s)};

@@ -10,8 +10,8 @@ const RAMP={ // [어둠, 중간, 밝음, 하이라이트]
  gold:['#8a5a10','#d8a020','#ffd848','#fff4a0'],red:['#701018','#b82828','#e85050','#ff9a8a'],green:['#1c5a2c','#3a9a4c','#6ad07c','#b8f4c0'],
  horse:['#5a3418','#8a5428','#b87c48','#dca470'],mane:['#2c160a','#4a2810','#6a3c1c','#8a5a2c']};
 const TEAM={p:['#1c3a88','#2c58c8','#4a86f4','#a8ccff'],e:['#6c1426','#b02a3a','#e84e4e','#ffa090'],h:['#8a5a10','#d8a020','#ffd848','#fff4a0']};
-const MATS={cloth:{ramp:RAMP.cloth,blade:RAMP.wood,t:0,name:'천'},leather:{ramp:RAMP.leather,blade:['#4a4e58','#7c828e','#b4bac4','#e8ecf4'],t:1,name:'가죽'},
- bronze:{ramp:RAMP.bronze,blade:RAMP.bronze,t:2,name:'구리'},iron:{ramp:RAMP.iron,blade:RAMP.iron,t:3,name:'철'}};
+const MATS={cloth:{ramp:RAMP.cloth,blade:RAMP.wood,t:0,name:'Cloth'},leather:{ramp:RAMP.leather,blade:['#4a4e58','#7c828e','#b4bac4','#e8ecf4'],t:1,name:'Leather'},
+ bronze:{ramp:RAMP.bronze,blade:RAMP.bronze,t:2,name:'Bronze'},iron:{ramp:RAMP.iron,blade:RAMP.iron,t:3,name:'Iron'}};
 const PROP={S:{hw:12,hh:11,tw:8,th:7,lh:5,arm:6}};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const R=g=>(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -154,17 +154,17 @@ window.buildSprites=function(mat){const out={};
 RAMP.black=['#0c0c14','#24243a','#464664','#8484a8'];RAMP.white=['#9aa4b8','#d0d8e8','#f0f4fc','#ffffff'];RAMP.blue=['#1c3a88','#2c58c8','#4a86f4','#a8ccff'];
 RAMP.purple=['#3c1c58','#6a38a0','#9a64d0','#cca8f4'];RAMP.orange=['#7a3010','#d06020','#f89038','#ffd098'];RAMP.pink=['#7a1c48','#c83c78','#f070a4','#ffb4d0'];
 const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염색, 장식]
- 마대:['bronze','red','hair2','red','','','headband'],방덕:['black','red','hair','white','short','','headband'],한수:['iron','purple','hair','purple','long','white',''],
- 마초:['white','red','hair2','red','','','lion'],공손찬:['white','white','hair','white','short','',''],
- 전위:['black','black','hair','red','short','',''],태사자:['blue','blue','hair','blue','','',''],감녕:['red','red','hair2','red','','','headband'],
- 장료:['black','blue','hair','blue','short','',''],여포:['red','black','hair','red','','','feather'],
- 주태:['iron','green','hair','green','short','',''],능통:['blue','blue','hair2','blue','','',''],하후돈:['black','blue','hair','black','','','eyepatch'],손책:['red','orange','hair2','orange','','',''],관우:['green','green','hair','green','long','',''],화웅:['black','black','hair','red','long','',''],장수:['iron','blue','hair','blue','short','',''],안량:['red','red','hair2','red','','','headband'],조인:['iron','black','hair','black','short','',''],조조:['black','purple','hair','purple','short','','scholar'],허저:['bronze','black','hair','black','short','','headband'],
- 왕평:['iron','green','hair2','green','short','',''],마충:['bronze','red','hair','red','','',''],진식:['leather','blue','hair2','blue','','',''],강유:['blue','white','hair','blue','','',''],제갈량:['white','white','hair','white','long','','scholar'],
- 고순:['black','red','hair','red','short','',''],문추:['bronze','red','hair2','red','long','',''],장합:['iron','purple','hair','purple','','',''],장비:['black','black','hair','black','long','','wild'],조운:['white','white','hair','white','','',''],
- 엄안:['iron','red','hair','red','long','white',''],정봉:['green','green','hair2','green','','',''],손상향:['red','pink','hair','red','','',''],하후연:['black','red','hair','red','','',''],황충:['bronze','red','hair','red','long','white','']};
+ 'Ma Dai':['bronze','red','hair2','red','','','headband'],'Pang De':['black','red','hair','white','short','','headband'],'Han Sui':['iron','purple','hair','purple','long','white',''],
+ 'Ma Chao':['white','red','hair2','red','','','lion'],'Gongsun Zan':['white','white','hair','white','short','',''],
+ 'Dian Wei':['black','black','hair','red','short','',''],'Taishi Ci':['blue','blue','hair','blue','','',''],'Gan Ning':['red','red','hair2','red','','','headband'],
+ 'Zhang Liao':['black','blue','hair','blue','short','',''],'Lu Bu':['red','black','hair','red','','','feather'],
+ 'Zhou Tai':['iron','green','hair','green','short','',''],'Ling Tong':['blue','blue','hair2','blue','','',''],'Xiahou Dun':['black','blue','hair','black','','','eyepatch'],'Sun Ce':['red','orange','hair2','orange','','',''],'Guan Yu':['green','green','hair','green','long','',''],'Hua Xiong':['black','black','hair','red','long','',''],'Zhang Xiu':['iron','blue','hair','blue','short','',''],'Yan Liang':['red','red','hair2','red','','','headband'],'Cao Ren':['iron','black','hair','black','short','',''],'Cao Cao':['black','purple','hair','purple','short','','scholar'],'Xu Chu':['bronze','black','hair','black','short','','headband'],
+ 'Wang Ping':['iron','green','hair2','green','short','',''],'Ma Zhong':['bronze','red','hair','red','','',''],'Chen Shi':['leather','blue','hair2','blue','','',''],'Jiang Wei':['blue','white','hair','blue','','',''],'Zhuge Liang':['white','white','hair','white','long','','scholar'],
+ 'Gao Shun':['black','red','hair','red','short','',''],'Wen Chou':['bronze','red','hair2','red','long','',''],'Zhang He':['iron','purple','hair','purple','','',''],'Zhang Fei':['black','black','hair','black','long','','wild'],'Zhao Yun':['white','white','hair','white','','',''],
+ 'Yan Yan':['iron','red','hair','red','long','white',''],'Ding Feng':['green','green','hair2','green','','',''],'Sun Shangxiang':['red','pink','hair','red','','',''],'Xiahou Yuan':['black','red','hair','red','','',''],'Huang Zhong':['bronze','red','hair','red','long','white','']};
 const HSP={};
 window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||['iron','red','hair','red','','',''];
- const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'영웅'},
+ const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
   T=RAMP[k[0]=='white'?'white':k[0]=='black'?'black':k[0]=='green'?'green':k[0]=='red'?'red':k[0]=='blue'?'blue':k[0]=='bronze'?'orange':k[0]=='leather'?'blue':'blue'];
  const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;const names=Object.keys(anims),cw=Math.ceil(D.W*SHR),ch=Math.ceil(D.H*SHR),at=mk(cw*5,ch*names.length),ag=at.getContext('2d');const A={};
  names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<anims[nm];i++){const c=mk(D.W,D.H),g=c.getContext('2d');
