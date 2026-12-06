@@ -265,13 +265,13 @@ function renderField(t,dt){
  if(ed)for(const q of [...pv].sort((a,b)=>a.my-b.my)){const b=squadBox(q);if(!b)continue;const top=b[2]-(q.hero?46:q.f==1?32:28),bx=Math.round(b[0]-12),bw=Math.round(b[1]-b[0])+24;hit(FX+bx,FY+Math.round(top),Math.max(bw,28),Math.round(b[3]-top)+8,()=>tapEnt(q.ent),'sq'+q.id)}
  THM.on=true;fieldButtons();THM.on=false}
 function formOf(list){const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;
- return [0,1,2].every(l=>has(0,l))?'Phalanx':[0,1,2].every(c=>has(c,1))?'Column':(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)?'Crane Wing':''}
+ return [0,1,2].every(l=>has(0,l))?'방진':[0,1,2].every(c=>has(c,1))?'종대':(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)?'학익진':''}
 function fieldButtons(){
  const px=FX+W-30,py=FY+4;
  btn(px-30,py,28,13,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed');
  btn(px,py,26,13,muted?'OFF':'SND','#3a4a50','#5a7078','#1c2a30',true,()=>{muted=!muted},'mute');
  if(editing())btn(FX+W-54,FY+H-22,50,17,'AUTO','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')
- if(editing()){const cur=formOf(pv);btn(FX+206,FY+4,46,15,'MERGE','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'absorb');['Phalanx','Crane Wing','Column'].forEach((n,i)=>btn(FX+4+i*67,FY+4,65,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
+ if(editing()){const cur=formOf(pv);btn(FX+206,FY+4,46,15,'MERGE','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'absorb');['방진','학익진','종대'].forEach((n,i)=>btn(FX+4+i*67,FY+4,65,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
 // ---------- 하단 대기 부대 ----------
 const ABBR=['','CAV','HAL','SWD','XBW','SPR','ARC'];
 function drawBench(){
@@ -283,7 +283,7 @@ function drawBench(){
   let ix=x+15;
   if(b.hero){ctx.drawImage(PS['w'+b.f],x+3,y+3);tx('H',x+3,y+12,'#ffd040','left',1)}
   else{const ic=iconT(b.tier||0,b.f),k=Math.min(1,16/ic.height,12/ic.width);const w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+2+Math.round((12-w_)/2),y+2+(16-h_),w_,h_);if(b.tier>0)pips(x+cw-3-b.tier*5,y+13,b.tier)}
-  if(cw>=36)tx(b.hero?b.hero.name.split(' ')[0].slice(0,5):ABBR[b.f],ix,y+4,b.hero?'#ffd040':'#fff','left',1,0);
+  if(cw>=36)tx(b.hero?b.hero.name.split(' ')[0].slice(0,5):TYPES[b.f].n.slice(0,2),ix,y+4,b.hero?'#ffd040':'#fff','left',1,0);
   hit(x,y,cw,20,()=>tapEnt(b),'b'+i)}}
 // ---------- 탭·팝업 ----------
 const TABS=[['UNIT','tab_UNIT'],['SHOP','tab_SHOP'],['STAGE','tab_BAG'],['FORM','tab_DEF']];
@@ -349,7 +349,8 @@ function render(t,dt){THM.on=true;
  THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);THM.on=false}
 // ---------- 루프 ----------
 let last=performance.now(),acc=0,T=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+let fEma=1/60;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
  if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  updReels(dt);if(seq)updSeq(dt);
  render(T,dt);requestAnimationFrame(loop)}

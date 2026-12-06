@@ -67,10 +67,19 @@ const PIX=(()=>{
   const mctx=document.createElement('canvas').getContext('2d');mctx.font='bold 10px '+KFONT;
   const isLat=ch=>!!GLYPHS[ch.toUpperCase()];
   const pureLatin=s=>{for(const ch of s)if(ch!==' '&&!isLat(ch))return false;return true};
-  function width(str,sc=1){str=String(str);if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
+  const runsOf=str=>{const runs=[];let cur=null;for(const ch of str){const lat=isLat(ch);const k=ch===' '?(cur?cur.k:'l'):lat?'l':'k';if(!cur||cur.k!==k){cur={k,s:''};runs.push(cur)}cur.s+=ch}return runs};
+  const isMixed=str=>!pureLatin(str)&&!(window.THM&&THM.vec)&&/[A-Za-z0-9]/.test(str);
+  function width(str,sc=1){str=String(str);if(isMixed(str)){const rs=runsOf(str);return rs.reduce((a,r)=>a+(r.k==='l'?width(r.s,sc)+sc:width(r.s,sc)),0)-sc}if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
   // outline: 0 없음 / 1 그림자 / 2 8방향 외곽선
   function drawText(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
     const str = String(text), totalW = width(str, sc);
+    if (!pureLatin(str) && !(window.THM && THM.vec) && /[A-Za-z0-9]/.test(str)) { // 한글+영문 혼합: 구간별로 폰트를 나눠 그림
+      const runs = runsOf(str);
+      const ws = runs.map(r => r.k === 'l' ? width(r.s, sc) + sc : width(r.s, sc)), tot = ws.reduce((a, b) => a + b, 0) - sc;
+      let cx = Math.round(align === 'center' ? x - tot / 2 : align === 'right' ? x - tot : x);
+      runs.forEach((r, i) => { drawText(ctx, r.s, cx, r.k === 'l' ? y + 2 * sc : y, color, shadow, 'left', sc, outline); cx += ws[i]; });
+      return;
+    }
     let sx = Math.round(x);
     if (align === 'center') sx = Math.round(x - totalW / 2);
     else if (align === 'right') sx = Math.round(x - totalW);

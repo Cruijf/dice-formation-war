@@ -206,14 +206,14 @@ window.buildSprites=function(mat){const out={};
 RAMP.black=['#0c0c14','#24243a','#464664','#8484a8'];RAMP.white=['#9aa4b8','#d0d8e8','#f0f4fc','#ffffff'];RAMP.blue=['#1c3a88','#2c58c8','#4a86f4','#a8ccff'];
 RAMP.purple=['#3c1c58','#6a38a0','#9a64d0','#cca8f4'];RAMP.orange=['#7a3010','#d06020','#f89038','#ffd098'];RAMP.pink=['#7a1c48','#c83c78','#f070a4','#ffb4d0'];
 const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염색, 장식]
- 'Ma Dai':['bronze','red','hair2','red','','','headband'],'Pang De':['black','red','hair','white','short','','headband'],'Han Sui':['iron','purple','hair','purple','long','white',''],
- 'Ma Chao':['white','red','hair2','red','','','lion'],'Gongsun Zan':['white','white','hair','white','short','',''],
- 'Dian Wei':['black','black','hair','red','short','',''],'Taishi Ci':['blue','blue','hair','blue','','',''],'Gan Ning':['red','red','hair2','red','','','headband'],
- 'Zhang Liao':['black','blue','hair','blue','short','',''],'Lu Bu':['red','black','hair','red','','','feather'],
- 'Zhou Tai':['iron','green','hair','green','short','',''],'Ling Tong':['blue','blue','hair2','blue','','',''],'Xiahou Dun':['black','blue','hair','black','','','eyepatch'],'Sun Ce':['red','orange','hair2','orange','','',''],'Guan Yu':['green','green','hair','green','long','',''],'Hua Xiong':['black','black','hair','red','long','',''],'Zhang Xiu':['iron','blue','hair','blue','short','',''],'Yan Liang':['red','red','hair2','red','','','headband'],'Cao Ren':['iron','black','hair','black','short','',''],'Cao Cao':['black','purple','hair','purple','short','','scholar'],'Xu Chu':['bronze','black','hair','black','short','','headband'],
- 'Wang Ping':['iron','green','hair2','green','short','',''],'Ma Zhong':['bronze','red','hair','red','','',''],'Chen Shi':['leather','blue','hair2','blue','','',''],'Jiang Wei':['blue','white','hair','blue','','',''],'Zhuge Liang':['white','white','hair','white','long','','scholar'],
- 'Gao Shun':['black','red','hair','red','short','',''],'Wen Chou':['bronze','red','hair2','red','long','',''],'Zhang He':['iron','purple','hair','purple','','',''],'Zhang Fei':['black','black','hair','black','long','','wild'],'Zhao Yun':['white','white','hair','white','','',''],
- 'Yan Yan':['iron','red','hair','red','long','white',''],'Ding Feng':['green','green','hair2','green','','',''],'Sun Shangxiang':['red','pink','hair','red','','',''],'Xiahou Yuan':['black','red','hair','red','','',''],'Huang Zhong':['bronze','red','hair','red','long','white','']};
+ '마대':['bronze','red','hair2','red','','','headband'],'방덕':['black','red','hair','white','short','','headband'],'한수':['iron','purple','hair','purple','long','white',''],
+ '마초':['white','red','hair2','red','','','lion'],'공손찬':['white','white','hair','white','short','',''],
+ '전위':['black','black','hair','red','short','',''],'태사자':['blue','blue','hair','blue','','',''],'감녕':['red','red','hair2','red','','','headband'],
+ '장료':['black','blue','hair','blue','short','',''],'여포':['red','black','hair','red','','','feather'],
+ '주태':['iron','green','hair','green','short','',''],'능통':['blue','blue','hair2','blue','','',''],'하후돈':['black','blue','hair','black','','','eyepatch'],'손책':['red','orange','hair2','orange','','',''],'관우':['green','green','hair','green','long','',''],'화웅':['black','black','hair','red','long','',''],'장수':['iron','blue','hair','blue','short','',''],'안량':['red','red','hair2','red','','','headband'],'조인':['iron','black','hair','black','short','',''],'조조':['black','purple','hair','purple','short','','scholar'],'허저':['bronze','black','hair','black','short','','headband'],
+ '왕평':['iron','green','hair2','green','short','',''],'마충':['bronze','red','hair','red','','',''],'진식':['leather','blue','hair2','blue','','',''],'강유':['blue','white','hair','blue','','',''],'제갈량':['white','white','hair','white','long','','scholar'],
+ '고순':['black','red','hair','red','short','',''],'문추':['bronze','red','hair2','red','long','',''],'장합':['iron','purple','hair','purple','','',''],'장비':['black','black','hair','black','long','','wild'],'조운':['white','white','hair','white','','',''],
+ '엄안':['iron','red','hair','red','long','white',''],'정봉':['green','green','hair2','green','','',''],'손상향':['red','pink','hair','red','','',''],'하후연':['black','red','hair','red','','',''],'황충':['bronze','red','hair','red','long','white','']};
 const HSP={};
 window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||['iron','red','hair','red','','',''];
  const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
@@ -483,10 +483,19 @@ const PIX=(()=>{
   const mctx=document.createElement('canvas').getContext('2d');mctx.font='bold 10px '+KFONT;
   const isLat=ch=>!!GLYPHS[ch.toUpperCase()];
   const pureLatin=s=>{for(const ch of s)if(ch!==' '&&!isLat(ch))return false;return true};
-  function width(str,sc=1){str=String(str);if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
+  const runsOf=str=>{const runs=[];let cur=null;for(const ch of str){const lat=isLat(ch);const k=ch===' '?(cur?cur.k:'l'):lat?'l':'k';if(!cur||cur.k!==k){cur={k,s:''};runs.push(cur)}cur.s+=ch}return runs};
+  const isMixed=str=>!pureLatin(str)&&!(window.THM&&THM.vec)&&/[A-Za-z0-9]/.test(str);
+  function width(str,sc=1){str=String(str);if(isMixed(str)){const rs=runsOf(str);return rs.reduce((a,r)=>a+(r.k==='l'?width(r.s,sc)+sc:width(r.s,sc)),0)-sc}if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
   // outline: 0 없음 / 1 그림자 / 2 8방향 외곽선
   function drawText(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
     const str = String(text), totalW = width(str, sc);
+    if (!pureLatin(str) && !(window.THM && THM.vec) && /[A-Za-z0-9]/.test(str)) { // 한글+영문 혼합: 구간별로 폰트를 나눠 그림
+      const runs = runsOf(str);
+      const ws = runs.map(r => r.k === 'l' ? width(r.s, sc) + sc : width(r.s, sc)), tot = ws.reduce((a, b) => a + b, 0) - sc;
+      let cx = Math.round(align === 'center' ? x - tot / 2 : align === 'right' ? x - tot : x);
+      runs.forEach((r, i) => { drawText(ctx, r.s, cx, r.k === 'l' ? y + 2 * sc : y, color, shadow, 'left', sc, outline); cx += ws[i]; });
+      return;
+    }
     let sx = Math.round(x);
     if (align === 'center') sx = Math.round(x - totalW / 2);
     else if (align === 'right') sx = Math.round(x - totalW);
@@ -773,32 +782,32 @@ const PIX=(()=>{
 const VW=800,VH=450,W=596,H=356,FX=164,FY=46,ZX0=28,ZX1=268,ZY0=156,ZY1=340,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],HPB=400,DPB=10,MAXN=6,EHK=.5,TIERN=['Cloth','Leather','Bronze','Iron'],MAT4=['cloth','leather','bronze','iron'];
 const HC=Math.ceil(W/12),HR=Math.ceil(H/12);
 const TYPES={
- 1:{n:'Cavalry',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'Halberd',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'Sword',iv:.8,sp:28,reach:8,mel:1,m:2.4},
- 4:{n:'Crossbow',iv:.9,sp:22,range:80,m:1.2},5:{n:'Spear',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'Archer',iv:1.6,sp:22,range:125,m:1.2}};
+ 1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
+ 4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 const HEROES={
- 1:{A:[['Ma Dai',45,'first',3,'First charge x3'],['Pang De',35,'rage',1.5,'Stronger at low HP'],['Han Sui',20,'buff',.3,'Allied cavalry ATK +30%']],S:[['Ma Chao',70,'pierce',1,'Pierces the whole lane'],['Gongsun Zan',30,'buff',.6,'Allied cavalry ATK +60%']]},
- 2:{A:[['Dian Wei',45,'guard',.15,'Allies take 15% less dmg'],['Taishi Ci',35,'first',2.5,'First strike x2.5'],['Gan Ning',20,'rage',2,'Much stronger at low HP']],S:[['Zhang Liao',45,'aoe',1,'Every 5s: shockwave'],['Guan Yu',30,'pierce',1.5,'Crescent blade pierce, power x1.5'],['Lu Bu',25,'pierce',1.5,'Pierce, power x1.5']]},
- 3:{A:[['Zhou Tai',45,'guard',.2,'Allies take 20% less dmg'],['Ling Tong',35,'first',2.5,'First strike x2.5'],['Xiahou Dun',20,'rage',2,'Much stronger at low HP']],S:[['Sun Ce',55,'aoe',1.2,'Every 5s: heavy strike'],['Xu Chu',45,'rage',3,'Far stronger at low HP']]},
- 4:{A:[['Wang Ping',45,'guard',.15,'Allies take 15% less dmg'],['Ma Zhong',35,'first',3,'First shot x3'],['Chen Shi',20,'buff',.3,'Allied crossbow ATK +30%']],S:[['Jiang Wei',70,'aoe',1,'Every 5s: volley'],['Zhuge Liang',30,'aoe',2,'Every 5s: bolt storm']]},
- 5:{A:[['Gao Shun',45,'guard',.25,'Allies take 25% less dmg'],['Wen Chou',35,'rage',1.5,'Stronger at low HP'],['Zhang He',20,'buff',.3,'Allied spear ATK +30%']],S:[['Zhang Fei',70,'aoe',1.2,'Every 5s: war cry'],['Zhao Yun',30,'pierce',1.5,'Pierce, power x1.5']]},
- 6:{A:[['Yan Yan',45,'rage',1.5,'Stronger at low HP'],['Ding Feng',35,'first',3,'First shot x3'],['Sun Shangxiang',20,'buff',.3,'Allied archer ATK +30%']],S:[['Xiahou Yuan',70,'aoe',1,'Every 5s: arrow rain'],['Huang Zhong',30,'rage',3,'Far stronger at low HP']]}};
+ 1:{A:[['마대',45,'first',3,'First charge x3'],['방덕',35,'rage',1.5,'Stronger at low HP'],['한수',20,'buff',.3,'Allied cavalry ATK +30%']],S:[['마초',70,'pierce',1,'Pierces the whole lane'],['공손찬',30,'buff',.6,'Allied cavalry ATK +60%']]},
+ 2:{A:[['전위',45,'guard',.15,'Allies take 15% less dmg'],['태사자',35,'first',2.5,'First strike x2.5'],['감녕',20,'rage',2,'Much stronger at low HP']],S:[['장료',45,'aoe',1,'Every 5s: shockwave'],['관우',30,'pierce',1.5,'Crescent blade pierce, power x1.5'],['여포',25,'pierce',1.5,'Pierce, power x1.5']]},
+ 3:{A:[['주태',45,'guard',.2,'Allies take 20% less dmg'],['능통',35,'first',2.5,'First strike x2.5'],['하후돈',20,'rage',2,'Much stronger at low HP']],S:[['손책',55,'aoe',1.2,'Every 5s: heavy strike'],['허저',45,'rage',3,'Far stronger at low HP']]},
+ 4:{A:[['왕평',45,'guard',.15,'Allies take 15% less dmg'],['마충',35,'first',3,'First shot x3'],['진식',20,'buff',.3,'Allied crossbow ATK +30%']],S:[['강유',70,'aoe',1,'Every 5s: volley'],['제갈량',30,'aoe',2,'Every 5s: bolt storm']]},
+ 5:{A:[['고순',45,'guard',.25,'Allies take 25% less dmg'],['문추',35,'rage',1.5,'Stronger at low HP'],['장합',20,'buff',.3,'Allied spear ATK +30%']],S:[['장비',70,'aoe',1.2,'Every 5s: war cry'],['조운',30,'pierce',1.5,'Pierce, power x1.5']]},
+ 6:{A:[['엄안',45,'rage',1.5,'Stronger at low HP'],['정봉',35,'first',3,'First shot x3'],['손상향',20,'buff',.3,'Allied archer ATK +30%']],S:[['하후연',70,'aoe',1,'Every 5s: arrow rain'],['황충',30,'rage',3,'Far stronger at low HP']]}};
 const STAGES=[
  {n:'Guangzong (184)',sc:'yel',d:1,r:3,lv:1,e:[[0,1,5,5],[2,1,6,3]]},
  {n:'Yingchuan Fire (184)',sc:'fire',d:1,r:3,lv:1,e:[[0,0,3,2],[0,2,3,2],[1,1,4,4]]},
- {n:'Xiliang Riders (189)',sc:'desert',d:2,r:4,lv:1,h:[[1,1,1,'Ma Dai','A']],e:[[0,0,1,1],[0,2,1,1],[0,1,2,2],[2,1,6,4]]},
- {n:'Sishui Pass (190)',sc:'gate',d:2,r:4,lv:2,h:[[1,1,3,'Hua Xiong','A']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[2,1,6,4]]},
- {n:'[BOSS] Hulao Pass (190)',sc:'gate2',d:2,r:5,lv:2,h:[[1,1,2,'Lu Bu','S']],e:[[0,1,2,2],[1,1,2,2],[2,1,4,4],[0,0,1,1],[0,2,1,1]]},
- {n:'Jieqiao (191)',sc:'steppe',d:2,r:3,lv:2,h:[[1,1,1,'Gongsun Zan','A']],e:[[0,0,3,3],[1,0,4,4],[0,2,3,3],[1,2,4,4],[2,1,6,6]]},
- {n:'Puyang (194)',sc:'dusk',d:2,r:3,lv:3,h:[[1,1,2,'Lu Bu','A']],e:[[0,0,1,1],[0,1,1,1],[0,2,1,1],[2,0,6,6],[2,2,6,6]]},
- {n:'Wancheng (197)',sc:'castle',d:2,r:4,lv:3,h:[[1,1,5,'Zhang Xiu','A']],e:[[0,0,5,5],[0,1,3,3],[0,2,5,5],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
- {n:'Baima (200)',sc:'river',d:3,r:4,lv:3,h:[[1,1,1,'Yan Liang','A']],e:[[0,1,2,4],[1,1,2,4],[2,1,2,4],[0,0,3,3],[0,2,3,3]]},
- {n:'[BOSS] Guandu (200)',sc:'camp',d:3,r:4,lv:4,h:[[1,0,5,'Wen Chou','A'],[1,1,5,'Zhang He','S']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[1,0,4,4],[1,1,2,4],[1,2,4,4],[2,0,6,6],[2,1,1,2],[2,2,6,6]]},
- {n:'Bowang Slope (207)',sc:'grassfire',d:3,r:3,lv:4,h:[[1,1,3,'Xiahou Dun','A']],e:[[0,0,3,6],[0,1,3,6],[0,2,3,6],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
- {n:'Changban Bridge (208)',sc:'bridge',d:3,r:3,lv:5,h:[[1,1,3,'Xu Chu','S']],e:[[0,0,2,4],[0,1,5,5],[0,2,2,4],[1,0,1,2],[1,2,1,2],[2,1,6,6]]},
- {n:'Sanjiang Naval (208)',sc:'naval',d:3,r:3,lv:5,h:[[2,1,6,'Xiahou Yuan','S']],e:[[0,0,5,5],[0,1,3,6],[0,2,5,5],[1,0,4,4],[1,1,4,4],[1,2,4,4],[2,1,6,6]]},
- {n:'Red Cliffs Eve (208)',sc:'chain',d:3,r:3,lv:6,h:[[1,1,2,'Cao Ren','A']],e:[[0,0,1,2],[0,1,2,4],[0,2,1,2],[1,1,3,6],[2,0,6,6],[2,1,6,6],[2,2,6,6]]},
- {n:'[BOSS] Red Cliffs (208)',sc:'chibi',d:3,r:4,lv:7,h:[[1,1,3,'Cao Cao','S'],[1,0,2,'Zhang Liao','S'],[1,2,5,'Zhang He','A']],e:[[0,0,5,5],[0,1,2,4],[0,2,5,5],[1,0,3,6],[1,1,4,4],[1,2,3,6],[2,0,6,6],[2,1,1,3],[2,2,6,6]]}];
+ {n:'Xiliang Riders (189)',sc:'desert',d:2,r:4,lv:1,h:[[1,1,1,'마대','A']],e:[[0,0,1,1],[0,2,1,1],[0,1,2,2],[2,1,6,4]]},
+ {n:'Sishui Pass (190)',sc:'gate',d:2,r:4,lv:2,h:[[1,1,3,'화웅','A']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[2,1,6,4]]},
+ {n:'[BOSS] Hulao Pass (190)',sc:'gate2',d:2,r:5,lv:2,h:[[1,1,2,'여포','S']],e:[[0,1,2,2],[1,1,2,2],[2,1,4,4],[0,0,1,1],[0,2,1,1]]},
+ {n:'Jieqiao (191)',sc:'steppe',d:2,r:3,lv:2,h:[[1,1,1,'공손찬','A']],e:[[0,0,3,3],[1,0,4,4],[0,2,3,3],[1,2,4,4],[2,1,6,6]]},
+ {n:'Puyang (194)',sc:'dusk',d:2,r:3,lv:3,h:[[1,1,2,'여포','A']],e:[[0,0,1,1],[0,1,1,1],[0,2,1,1],[2,0,6,6],[2,2,6,6]]},
+ {n:'Wancheng (197)',sc:'castle',d:2,r:4,lv:3,h:[[1,1,5,'장수','A']],e:[[0,0,5,5],[0,1,3,3],[0,2,5,5],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
+ {n:'Baima (200)',sc:'river',d:3,r:4,lv:3,h:[[1,1,1,'안량','A']],e:[[0,1,2,4],[1,1,2,4],[2,1,2,4],[0,0,3,3],[0,2,3,3]]},
+ {n:'[BOSS] Guandu (200)',sc:'camp',d:3,r:4,lv:4,h:[[1,0,5,'문추','A'],[1,1,5,'장합','S']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[1,0,4,4],[1,1,2,4],[1,2,4,4],[2,0,6,6],[2,1,1,2],[2,2,6,6]]},
+ {n:'Bowang Slope (207)',sc:'grassfire',d:3,r:3,lv:4,h:[[1,1,3,'하후돈','A']],e:[[0,0,3,6],[0,1,3,6],[0,2,3,6],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
+ {n:'Changban Bridge (208)',sc:'bridge',d:3,r:3,lv:5,h:[[1,1,3,'허저','S']],e:[[0,0,2,4],[0,1,5,5],[0,2,2,4],[1,0,1,2],[1,2,1,2],[2,1,6,6]]},
+ {n:'Sanjiang Naval (208)',sc:'naval',d:3,r:3,lv:5,h:[[2,1,6,'하후연','S']],e:[[0,0,5,5],[0,1,3,6],[0,2,5,5],[1,0,4,4],[1,1,4,4],[1,2,4,4],[2,1,6,6]]},
+ {n:'Red Cliffs Eve (208)',sc:'chain',d:3,r:3,lv:6,h:[[1,1,2,'조인','A']],e:[[0,0,1,2],[0,1,2,4],[0,2,1,2],[1,1,3,6],[2,0,6,6],[2,1,6,6],[2,2,6,6]]},
+ {n:'[BOSS] Red Cliffs (208)',sc:'chibi',d:3,r:4,lv:7,h:[[1,1,3,'조조','S'],[1,0,2,'장료','S'],[1,2,5,'장합','A']],e:[[0,0,5,5],[0,1,2,4],[0,2,5,5],[1,0,3,6],[1,1,4,4],[1,2,3,6],[2,0,6,6],[2,1,1,3],[2,2,6,6]]}];
 let save={stage:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}}}catch(e){}
 const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
@@ -857,7 +866,7 @@ function startStage(){
  enemyP=mkEnemy();
  resetReels();lastLog='Press ROLL DICE to throw dice one by one and gather troops.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
-const ENH={'Hua Xiong':[3,'first',2.5,'First strike x2.5'],'Zhang Xiu':[5,'guard',.2,'Allies take 20% less dmg'],'Yan Liang':[1,'rage',1.5,'Stronger at low HP'],'Cao Ren':[2,'guard',.2,'Allies take 20% less dmg'],'Cao Cao':[3,'guard',.3,'Allies take 30% less dmg'],'Gongsun Zan':[1,'buff',.3,'Allied cavalry ATK +30%']};
+const ENH={'화웅':[3,'first',2.5,'First strike x2.5'],'장수':[5,'guard',.2,'Allies take 20% less dmg'],'안량':[1,'rage',1.5,'Stronger at low HP'],'조인':[2,'guard',.2,'Allies take 20% less dmg'],'조조':[3,'guard',.3,'Allies take 30% less dmg'],'공손찬':[1,'buff',.3,'Allied cavalry ATK +30%']};
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
  if(!h){const e=ENH[name];h={name,w:35,sk:e[1],val:e[2],desc:e[3],tier}}return h}
 function mkEnemy(){const hs=(st.h||[]).map(([c,l,f,nm,tr])=>mkSquad('e',f,1,st.lv,enemyHero(nm,tr),c,l,0,0));return hs.concat(st.e.map(([c,l,f,n],k)=>{const m=n/f,tr=m<1.6?0:m<3.4?1:m<7?2:3;return mkSquad('e',f,n,st.lv,null,c,l,(jit(k,0)-.5)*10,(jit(k,1)-.5)*8,null,0,tr)}))}
@@ -903,7 +912,7 @@ function fight(){
  if(!army.length){lastLog='Place at least one unit.';renderUI();return}
  const mine=army.map(mkMine);
  const en=mkEnemy();
- const fm=list=>{const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;if([0,1,2].every(l=>has(0,l)))return'Phalanx';if([0,1,2].every(c=>has(c,1)))return'Column';if(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)return'Crane Wing';return null};
+ const fm=list=>{const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;if([0,1,2].every(l=>has(0,l)))return'방진';if([0,1,2].every(c=>has(c,1)))return'종대';if(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)return'학익진';return null};
  forms={p:fm(mine),e:fm(en)};mine.forEach(q=>q.form=forms.p);en.forEach(q=>q.form=forms.e);
  squads=[...mine,...en];heroes=mine.filter(q=>q.hero);projs=[];phase='battle';btime=0;result=null;dly.length=0;
  {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:eh.length?'Enemy hero '+eh.join(', ')+'!':'BATTLE START!',sub:`${forms.p?'Ally '+forms.p:''}${forms.p&&forms.e?' / ':''}${forms.e?'Enemy '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
@@ -916,8 +925,8 @@ function dmgFrom(a,v,base){
  if(BEATS[A.f]==V.f)m*=1.5;if(BEATS[V.f]==A.f)m*=.7;
  m*=V.sk.take;if(A.f==1)m*=V.sk.anti;if(A.sk.crit&&Math.random()<A.sk.crit){m*=2;if(!curTag)curTag='CRIT!'}
  for(const h of squads){if(h.sk&&h.sk.aura&&h.side==V.side&&h!==V&&!h.rout&&Math.hypot(h.mx-v.x,h.my-v.y)<70){m*=1-h.sk.aura;break}}
- if(A.form=='Column'&&A.l==1)m*=1.2;if(V.form=='Phalanx'&&V.c==0)m*=.8;
- const ax=a.x-v.x;let rear=false;if(v.face*((a.x-v.x)+(a.y-v.y))<-1){m*=A.form=='Crane Wing'?1.7:1.4;rear=true}else if(Math.abs(a.y-v.y)>Math.abs(ax)*1.5)m*=1.2;
+ if(A.form=='종대'&&A.l==1)m*=1.2;if(V.form=='방진'&&V.c==0)m*=.8;
+ const ax=a.x-v.x;let rear=false;if(v.face*((a.x-v.x)+(a.y-v.y))<-1){m*=A.form=='학익진'?1.7:1.4;rear=true}else if(Math.abs(a.y-v.y)>Math.abs(ax)*1.5)m*=1.2;
  if(rear&&V.mdp)V.morale-=.35;
  for(const h of squads){if(!h.hero||h.rout)continue;const hf=h.figs[0];if(hf.dead)continue;const H_=h.hero;
   if(h.side==A.side&&H_.sk=='buff'&&h.f==A.f&&(hf.x-a.x)**2+(hf.y-a.y)**2<8100)m*=1+H_.val;
@@ -1080,7 +1089,7 @@ function endRound(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val)
  for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A',h=pickHero(+v,tier);placeNew({f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}});
   q.push({f:+v,tier,h,tr:cnt[v]>=3});rdLog.push(`${tier=='S'?'Triple':'Pair'}! ${tier}-rank hero ${h[0]}`)}
  lastLog=rdLog.join('\n');persist();
- if(q.length){seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
+ if(q.length){for(const it of q)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
 function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'FORMATION!',sub:'Drag units to reposition'};sfx('horn');lastLog='Drag units with mouse or touch\ninto the deploy zone.\nThen press BATTLE!'}
 function csNext(s){const c=s.queue.shift();if(c.tr){s.phase='hero';s.cur=c;s.pt=0;s.fl={};s.sfxA=0}else csStartPick(s,c)}
@@ -1102,9 +1111,9 @@ function autoPlace(){
 // ===== 진형 샘플: 보유 부대를 진형 유형에 맞춰 자동 배치 =====
 // 셀=[열(0전·1중·2후), 줄(0위·1중·2아래), 선호 M근접/R원거리/A무엇이든]
 const FORMS={
- 'Phalanx':{d:'Fill all 3 front rows with melee, ranged support from behind',fx:'Front row dmg taken -20%',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
- 'Crane Wing':{d:'Mass troops on both wings, one slot in the center',fx:'Rear attacks +70% (base +40%)',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
- 'Column':{d:'Line up the center lane front to back, extras on the flanks',fx:'Center lane ATK +20%',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
+ '방진':{d:'Fill all 3 front rows with melee, ranged support from behind',fx:'Front row dmg taken -20%',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
+ '학익진':{d:'Mass troops on both wings, one slot in the center',fx:'Rear attacks +70% (base +40%)',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
+ '종대':{d:'Line up the center lane front to back, extras on the flanks',fx:'Center lane ATK +20%',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
 const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
 function applyForm(name){
  const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+TM[e.tier||0]*10+e.n;
@@ -1135,10 +1144,20 @@ const overshoot=u=>{u=clamp01(u);const c=1.9;return 1+(c+1)*Math.pow(u-1,3)+c*Ma
 function csBox(c,frac){const S=heroSprite(c.f,c.h[0]),fr=S.a.idle[0],z=Math.max(2,Math.floor(Math.min(VH*frac/fr[3],VW*.4/fr[2])));return{S,fr,z}}
 function csDraw(S,fr,x,y,z,white){ctx.drawImage(white?S.v.w:S.v.h,fr[0],fr[1],fr[2],fr[3],Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),fr[2]*z,fr[3]*z)}
 function csSil(S,fr,key){if(!SILC[key]){const cv=document.createElement('canvas');cv.width=fr[2];cv.height=fr[3];const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);g.globalCompositeOperation='source-in';g.fillStyle='#05060c';g.fillRect(0,0,fr[2],fr[3]);SILC[key]=cv}return SILC[key]}
-function csDrawSil(cv,fr,x,y,z,glow,col){ctx.save();if(glow){ctx.shadowColor=col||'#fff';ctx.shadowBlur=glow}ctx.drawImage(cv,Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),fr[2]*z,fr[3]*z);ctx.restore()}
+function csDrawSil(cv,fr,x,y,z,glow,col){ctx.save();if(glow&&!window.__lowq){ctx.shadowColor=col||'#fff';ctx.shadowBlur=Math.min(glow,22)}ctx.drawImage(cv,Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),fr[2]*z,fr[3]*z);ctx.restore()}
 function csEyes(fr,x,y,z,k,col){const cx=x+(fr[2]/2-fr[4])*z,cy=y-fr[5]*z+fr[3]*z*(fr[3]>fr[2]*1.1?.22:.3),sz=Math.max(2,z*.9)*k;
  ctx.save();ctx.globalCompositeOperation='lighter';for(const dx of[-1,1]){const ex=cx+dx*z*2.2;const gr=ctx.createRadialGradient(ex,cy,0,ex,cy,sz*5);gr.addColorStop(0,rgba(col||[255,255,255],.95));gr.addColorStop(.3,rgba(col||[255,255,255],.45));gr.addColorStop(1,rgba(col||[255,255,255],0));ctx.fillStyle=gr;ctx.fillRect(ex-sz*5,cy-sz*5,sz*10,sz*10);ctx.fillStyle='#fff';ctx.fillRect(ex-sz*.9,cy-sz*.5,sz*1.8,sz)}ctx.restore()}
-function csRays(cx,cy,n,len,rot,col,alpha,wid){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(cx,cy);ctx.rotate(rot);for(let i=0;i<n;i++){ctx.rotate(Math.PI*2/n);const w=(wid||.05)*(i%2?1:.55);const gr=ctx.createLinearGradient(0,0,len,0);gr.addColorStop(0,rgba(col,alpha));gr.addColorStop(1,rgba(col,0));ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,-len*w);ctx.lineTo(len,len*w);ctx.fill()}ctx.restore()}
+const RAYC={};
+function rayCv(n,len,col,wid){const key=[n,len,col.map(Math.round).join(),wid||.05].join('|');let c=RAYC[key];
+ if(!c){const k=.5,sz=Math.ceil(len*2*k);c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.scale(k,k);g.translate(len,len);g.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){g.rotate(Math.PI*2/n);const w=(wid||.05)*(i%2?1:.55);const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,rgba(col,1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.lineTo(len,-len*w);g.lineTo(len,len*w);g.fill()}RAYC[key]=c}return c}
+function csRays(cx,cy,n,len,rot,col,alpha,wid){if(window.__lowq)n=Math.max(6,n>>1);
+ len=Math.round(len/8)*8;const c=rayCv(n,len,col,wid);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,alpha);ctx.translate(cx,cy);ctx.rotate(rot);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,-len,-len,len*2,len*2);ctx.restore()}
+window.csPrewarm=function(c){const tr=c.tr,col=AURA[c.f]||[255,220,100],B=csBox(c,tr?.62:.5);csSil(B.S,B.fr,c.f+c.h[0]);
+ const R=(n,len,cl,w)=>rayCv(n,Math.round(len/8)*8,cl,w);
+ if(tr){R(16,VH*.9,[255,255,255],.03);R(20,VH*1.1,mixw(col,.5),.025);R(28,VH*1.3,col,.04);R(14,VH*1.3,mixw(col,.6),.03);R(36,VH*1.4,[255,240,170],.03);R(18,VH*1.4,mixw(col,.5),.04)}
+ else{R(24,VH*1.4,[255,230,140],.03);R(18,VH*1.4,mixw(col,.5),.04);R(18,VH,[255,220,120],.04)}};
 function csStar(x,y,r,col,rot){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
 function csSpark(x,y,r,a,col){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(col||[255,255,255],a);ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.18,y-r*.18);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.18,y+r*.18);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.18,y+r*.18);ctx.lineTo(x-r,y);ctx.lineTo(x-r*.18,y-r*.18);ctx.closePath();ctx.fill();ctx.restore()}
 function csMotes(t,n,col,speed,top,bot,spread){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const sp=speed*(.5+fr_(i,1)),ph=fr_(i,2),y=bot-((t*sp+ph*(bot-top))%(bot-top)),x=VW/2+(fr_(i,3)-.5)*spread+Math.sin(t*1.3+i)*10,k=1-(bot-y)/(bot-top);ctx.fillStyle=rgba(col,.8*k*(.4+fr_(i,4)*.6));const s=1+Math.floor(fr_(i,5)*3);ctx.fillRect(Math.round(x),Math.round(y),s,s)}ctx.restore()}
@@ -1151,7 +1170,7 @@ function csSpirit(x,baseY,h,w,col,t,alpha,side){ctx.save();ctx.globalCompositeOp
  for(let k=0;k<7;k++){const s=side||(x<VW/2?-1:1);ctx.strokeStyle=rgba(mixw(col,.55+k*.04),(.85-k*.07)*alpha);ctx.lineWidth=Math.max(1.5,w*.07*(1-k*.1));ctx.beginPath();const y0=baseY-h*(.28+k*.075);ctx.moveTo(x-s*w*.05,y0);ctx.quadraticCurveTo(x+s*w*(.6+k*.12),y0-h*.1+Math.sin(t*2+k)*4,x+s*w*(.35+k*.1),y0-h*(.3+k*.025));ctx.stroke()}
  ctx.restore()}
 // 부채꼴 날개 (오라 폭발)
-function csWings(cx,cy,sz,open,col,t){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=rgba(col,1);ctx.shadowBlur=22;for(const side of[-1,1])for(let k=0;k<9;k++){const a=-Math.PI*.5+side*(.25+k*.19*open)+Math.sin(t*3+k)*.02,L=sz*(1-k*.045),w=sz*.07*(1-k*.04);const ex=cx+Math.cos(a)*L,ey=cy+Math.sin(a)*L;const gr=ctx.createLinearGradient(cx,cy,ex,ey);gr.addColorStop(0,rgba(mixw(col,.7),.95));gr.addColorStop(.6,rgba(col,.7));gr.addColorStop(1,rgba(col,0));ctx.fillStyle=gr;const px_=-Math.sin(a)*w,py_=Math.cos(a)*w;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*L*.45+px_,cy+Math.sin(a)*L*.45+py_);ctx.lineTo(ex,ey);ctx.lineTo(cx+Math.cos(a)*L*.45-px_,cy+Math.sin(a)*L*.45-py_);ctx.closePath();ctx.fill()}ctx.restore()}
+function csWings(cx,cy,sz,open,col,t){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=rgba(col,1);ctx.shadowBlur=window.__lowq?0:10;for(const side of[-1,1])for(let k=0;k<9;k++){const a=-Math.PI*.5+side*(.25+k*.19*open)+Math.sin(t*3+k)*.02,L=sz*(1-k*.045),w=sz*.07*(1-k*.04);const ex=cx+Math.cos(a)*L,ey=cy+Math.sin(a)*L;const gr=ctx.createLinearGradient(cx,cy,ex,ey);gr.addColorStop(0,rgba(mixw(col,.7),.95));gr.addColorStop(.6,rgba(col,.7));gr.addColorStop(1,rgba(col,0));ctx.fillStyle=gr;const px_=-Math.sin(a)*w,py_=Math.cos(a)*w;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*L*.45+px_,cy+Math.sin(a)*L*.45+py_);ctx.lineTo(ex,ey);ctx.lineTo(cx+Math.cos(a)*L*.45-px_,cy+Math.sin(a)*L*.45-py_);ctx.closePath();ctx.fill()}ctx.restore()}
 function csBars(h){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,h);ctx.fillRect(0,VH-h,VW,h)}
 function csFlash(a){if(a>.01){ctx.fillStyle='rgba(255,255,255,'+Math.min(1,a).toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}}
 function csPlate(c,u,tr,col){ // 이름판
@@ -1544,13 +1563,13 @@ function renderField(t,dt){
  if(ed)for(const q of [...pv].sort((a,b)=>a.my-b.my)){const b=squadBox(q);if(!b)continue;const top=b[2]-(q.hero?46:q.f==1?32:28),bx=Math.round(b[0]-12),bw=Math.round(b[1]-b[0])+24;hit(FX+bx,FY+Math.round(top),Math.max(bw,28),Math.round(b[3]-top)+8,()=>tapEnt(q.ent),'sq'+q.id)}
  THM.on=true;fieldButtons();THM.on=false}
 function formOf(list){const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;
- return [0,1,2].every(l=>has(0,l))?'Phalanx':[0,1,2].every(c=>has(c,1))?'Column':(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)?'Crane Wing':''}
+ return [0,1,2].every(l=>has(0,l))?'방진':[0,1,2].every(c=>has(c,1))?'종대':(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)?'학익진':''}
 function fieldButtons(){
  const px=FX+W-30,py=FY+4;
  btn(px-30,py,28,13,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed');
  btn(px,py,26,13,muted?'OFF':'SND','#3a4a50','#5a7078','#1c2a30',true,()=>{muted=!muted},'mute');
  if(editing())btn(FX+W-54,FY+H-22,50,17,'AUTO','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')
- if(editing()){const cur=formOf(pv);btn(FX+206,FY+4,46,15,'MERGE','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'absorb');['Phalanx','Crane Wing','Column'].forEach((n,i)=>btn(FX+4+i*67,FY+4,65,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
+ if(editing()){const cur=formOf(pv);btn(FX+206,FY+4,46,15,'MERGE','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'absorb');['방진','학익진','종대'].forEach((n,i)=>btn(FX+4+i*67,FY+4,65,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
 // ---------- 하단 대기 부대 ----------
 const ABBR=['','CAV','HAL','SWD','XBW','SPR','ARC'];
 function drawBench(){
@@ -1562,7 +1581,7 @@ function drawBench(){
   let ix=x+15;
   if(b.hero){ctx.drawImage(PS['w'+b.f],x+3,y+3);tx('H',x+3,y+12,'#ffd040','left',1)}
   else{const ic=iconT(b.tier||0,b.f),k=Math.min(1,16/ic.height,12/ic.width);const w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+2+Math.round((12-w_)/2),y+2+(16-h_),w_,h_);if(b.tier>0)pips(x+cw-3-b.tier*5,y+13,b.tier)}
-  if(cw>=36)tx(b.hero?b.hero.name.split(' ')[0].slice(0,5):ABBR[b.f],ix,y+4,b.hero?'#ffd040':'#fff','left',1,0);
+  if(cw>=36)tx(b.hero?b.hero.name.split(' ')[0].slice(0,5):TYPES[b.f].n.slice(0,2),ix,y+4,b.hero?'#ffd040':'#fff','left',1,0);
   hit(x,y,cw,20,()=>tapEnt(b),'b'+i)}}
 // ---------- 탭·팝업 ----------
 const TABS=[['UNIT','tab_UNIT'],['SHOP','tab_SHOP'],['STAGE','tab_BAG'],['FORM','tab_DEF']];
@@ -1628,7 +1647,8 @@ function render(t,dt){THM.on=true;
  THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);THM.on=false}
 // ---------- 루프 ----------
 let last=performance.now(),acc=0,T=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+let fEma=1/60;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
  if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  updReels(dt);if(seq)updSeq(dt);
  render(T,dt);requestAnimationFrame(loop)}
