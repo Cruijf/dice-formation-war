@@ -127,7 +127,7 @@ window.drawHeroSeq=function(s,t){const c=s.cur,tr=c.tr,col=AURA[c.f]||[255,220,1
  ctx.restore()};
 
 // ===== 영웅 추첨 회전판: 후보를 보여 주고 감속하며 돌다가 당첨 =====
-window.csStartPick=function(s,c){const list=HEROES[c.f][c.tr?'S':'A'],N=list.length,target=Math.max(0,list.findIndex(h=>h[0]==c.h[0])),start=(Math.random()*N)|0;
+window.csStartPick=function(s,c){const list=heroPool(c.f,c.tr?'S':'A',st),N=list.length,target=Math.max(0,list.findIndex(h=>h[0]==c.h[0])),start=(Math.random()*N)|0;
  let K=13;while((start+K)%N!=target)K++;const times=[];let tt=.35;for(let k=0;k<=K;k++){times.push(tt);tt+=.07+.4*Math.pow(k/K,2.1)}
  s.phase='pick';s.pt=0;s.cur=c;s.pick={list,N,target,start,K,times,last:-1,landT:times[K],landed:false};s.pickDur=times[K]+1.5;s.fl={};s.sfxA=0};
 window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;

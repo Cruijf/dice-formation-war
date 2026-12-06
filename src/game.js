@@ -5,29 +5,6 @@ const TYPES={
  1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
-const HEROES={
- 1:{A:[['마대',45,'first',3,'First charge x3'],['방덕',35,'rage',1.5,'Stronger at low HP'],['한수',20,'buff',.3,'Allied cavalry ATK +30%']],S:[['마초',70,'pierce',1,'Pierces the whole lane'],['공손찬',30,'buff',.6,'Allied cavalry ATK +60%']]},
- 2:{A:[['전위',45,'guard',.15,'Allies take 15% less dmg'],['태사자',35,'first',2.5,'First strike x2.5'],['감녕',20,'rage',2,'Much stronger at low HP']],S:[['장료',45,'aoe',1,'Every 5s: shockwave'],['관우',30,'pierce',1.5,'Crescent blade pierce, power x1.5'],['여포',25,'pierce',1.5,'Pierce, power x1.5']]},
- 3:{A:[['주태',45,'guard',.2,'Allies take 20% less dmg'],['능통',35,'first',2.5,'First strike x2.5'],['하후돈',20,'rage',2,'Much stronger at low HP']],S:[['손책',55,'aoe',1.2,'Every 5s: heavy strike'],['허저',45,'rage',3,'Far stronger at low HP']]},
- 4:{A:[['왕평',45,'guard',.15,'Allies take 15% less dmg'],['마충',35,'first',3,'First shot x3'],['진식',20,'buff',.3,'Allied crossbow ATK +30%']],S:[['강유',70,'aoe',1,'Every 5s: volley'],['제갈량',30,'aoe',2,'Every 5s: bolt storm']]},
- 5:{A:[['고순',45,'guard',.25,'Allies take 25% less dmg'],['문추',35,'rage',1.5,'Stronger at low HP'],['장합',20,'buff',.3,'Allied spear ATK +30%']],S:[['장비',70,'aoe',1.2,'Every 5s: war cry'],['조운',30,'pierce',1.5,'Pierce, power x1.5']]},
- 6:{A:[['엄안',45,'rage',1.5,'Stronger at low HP'],['정봉',35,'first',3,'First shot x3'],['손상향',20,'buff',.3,'Allied archer ATK +30%']],S:[['하후연',70,'aoe',1,'Every 5s: arrow rain'],['황충',30,'rage',3,'Far stronger at low HP']]}};
-const STAGES=[
- {n:'Guangzong (184)',sc:'yel',d:1,r:3,lv:1,e:[[0,1,5,5],[2,1,6,3]]},
- {n:'Yingchuan Fire (184)',sc:'fire',d:1,r:3,lv:1,e:[[0,0,3,2],[0,2,3,2],[1,1,4,4]]},
- {n:'Xiliang Riders (189)',sc:'desert',d:2,r:4,lv:1,h:[[1,1,1,'마대','A']],e:[[0,0,1,1],[0,2,1,1],[0,1,2,2],[2,1,6,4]]},
- {n:'Sishui Pass (190)',sc:'gate',d:2,r:4,lv:2,h:[[1,1,3,'화웅','A']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[2,1,6,4]]},
- {n:'[BOSS] Hulao Pass (190)',sc:'gate2',d:2,r:5,lv:2,h:[[1,1,2,'여포','S']],e:[[0,1,2,2],[1,1,2,2],[2,1,4,4],[0,0,1,1],[0,2,1,1]]},
- {n:'Jieqiao (191)',sc:'steppe',d:2,r:3,lv:2,h:[[1,1,1,'공손찬','A']],e:[[0,0,3,3],[1,0,4,4],[0,2,3,3],[1,2,4,4],[2,1,6,6]]},
- {n:'Puyang (194)',sc:'dusk',d:2,r:3,lv:3,h:[[1,1,2,'여포','A']],e:[[0,0,1,1],[0,1,1,1],[0,2,1,1],[2,0,6,6],[2,2,6,6]]},
- {n:'Wancheng (197)',sc:'castle',d:2,r:4,lv:3,h:[[1,1,5,'장수','A']],e:[[0,0,5,5],[0,1,3,3],[0,2,5,5],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
- {n:'Baima (200)',sc:'river',d:3,r:4,lv:3,h:[[1,1,1,'안량','A']],e:[[0,1,2,4],[1,1,2,4],[2,1,2,4],[0,0,3,3],[0,2,3,3]]},
- {n:'[BOSS] Guandu (200)',sc:'camp',d:3,r:4,lv:4,h:[[1,0,5,'문추','A'],[1,1,5,'장합','S']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[1,0,4,4],[1,1,2,4],[1,2,4,4],[2,0,6,6],[2,1,1,2],[2,2,6,6]]},
- {n:'Bowang Slope (207)',sc:'grassfire',d:3,r:3,lv:4,h:[[1,1,3,'하후돈','A']],e:[[0,0,3,6],[0,1,3,6],[0,2,3,6],[1,1,4,4],[2,0,6,6],[2,2,6,6]]},
- {n:'Changban Bridge (208)',sc:'bridge',d:3,r:3,lv:5,h:[[1,1,3,'허저','S']],e:[[0,0,2,4],[0,1,5,5],[0,2,2,4],[1,0,1,2],[1,2,1,2],[2,1,6,6]]},
- {n:'Sanjiang Naval (208)',sc:'naval',d:3,r:3,lv:5,h:[[2,1,6,'하후연','S']],e:[[0,0,5,5],[0,1,3,6],[0,2,5,5],[1,0,4,4],[1,1,4,4],[1,2,4,4],[2,1,6,6]]},
- {n:'Red Cliffs Eve (208)',sc:'chain',d:3,r:3,lv:6,h:[[1,1,2,'조인','A']],e:[[0,0,1,2],[0,1,2,4],[0,2,1,2],[1,1,3,6],[2,0,6,6],[2,1,6,6],[2,2,6,6]]},
- {n:'[BOSS] Red Cliffs (208)',sc:'chibi',d:3,r:4,lv:7,h:[[1,1,3,'조조','S'],[1,0,2,'장료','S'],[1,2,5,'장합','A']],e:[[0,0,5,5],[0,1,2,4],[0,2,5,5],[1,0,3,6],[1,1,4,4],[1,2,3,6],[2,0,6,6],[2,1,1,3],[2,2,6,6]]}];
 let save={stage:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}}}catch(e){}
 const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
@@ -63,7 +40,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
  case 'tick':tone(220+Math.min(x||0,12)*30,.03,'square',.03);break;
  case 'pop':tone(500,.08,'square',.04,900);break;}}
 let bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
-let TM=[1,2.3,5.3,12.2],EM=[1.55,1.2,1.2,1.55,1.7,1.23,1.1,1.87,2.8,2,1.75,1.37,2.45,1.54,1.16],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let TM=[1,2.3,5.3,12.2],EM=[1.45,1.2,1.17,1.54,1.1,1.35,1.1,1.6,1.1,1.38,1.73,1.7,1.18,2.2,1.47,1.35,1.92,2.4,1.8,2.15,2.0,2.05,2.3,1.7,1.96,2.6],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?17:11,sy:f==1?15:11}}
@@ -71,7 +48,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,sk:mkSk(f,hero?0:tier),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=EM[Math.min(save.stage,14)],um=side=='p'?1+.1*save.up.hp[f]:emv,ua=side=='p'?1+.1*save.up.atk[f]:emv;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK:1):HPB*tm*lvMul(lv))*um;
+ const emv=EM[Math.min(save.stage,EM.length-1)],um=side=='p'?1+.1*save.up.hp[f]:emv,ua=side=='p'?1+.1*save.up.atk[f]:emv;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK:1):HPB*tm*lvMul(lv))*um;
  q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar*(side=='e'?EHK:1):DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
@@ -83,13 +60,22 @@ const slot=(q,f)=>[q.cx-q.dir*f.r*q.lay.sx,q.cy+(f.k-(q.lay.cols-1)/2)*q.lay.sy]
 function startStage(){
  st=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,st.d,save.stage+3,st.sc));THM.on=o_}mode='roll';rrLeft=st.d>=2?1:0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
- enemyP=mkEnemy();
+ enemyP=mkEnemy();banner={t:0,txt:st.k,sub:st.yr+'년 · '+st.ds+' · 아군 '+facs(st)};
  resetReels();lastLog='Press ROLL DICE to throw dice one by one and gather troops.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
-const ENH={'화웅':[3,'first',2.5,'First strike x2.5'],'장수':[5,'guard',.2,'Allies take 20% less dmg'],'안량':[1,'rage',1.5,'Stronger at low HP'],'조인':[2,'guard',.2,'Allies take 20% less dmg'],'조조':[3,'guard',.3,'Allies take 30% less dmg'],'공손찬':[1,'buff',.3,'Allied cavalry ATK +30%']};
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
- if(!h){const e=ENH[name];h={name,w:35,sk:e[1],val:e[2],desc:e[3],tier}}return h}
-function mkEnemy(){const hs=(st.h||[]).map(([c,l,f,nm,tr])=>mkSquad('e',f,1,st.lv,enemyHero(nm,tr),c,l,0,0));return hs.concat(st.e.map(([c,l,f,n],k)=>{const m=n/f,tr=m<1.6?0:m<3.4?1:m<7?2:3;return mkSquad('e',f,n,st.lv,null,c,l,(jit(k,0)-.5)*10,(jit(k,1)-.5)*8,null,0,tr)}))}
+return h}
+function mkEnemy(){
+ const used=new Set(),key=(c,l)=>c*3+l;
+ const hs=(st.h||[]).map(([c,l,f,nm,tr])=>{used.add(key(c,l));return mkSquad('e',f,1,st.lv,enemyHero(nm,tr),c,l,0,0)});
+ // 영웅·부대가 같은 칸에 겹치지 않게 배치: 빈 칸으로 옮기고, 칸이 부족하면 같은 병종끼리 합쳐 승급(단계↑)
+ const sq=[];
+ for(const [c0,l0,f,n] of [...st.e].sort((a,b)=>b[3]-a[3])){
+  let spot=null;if(!used.has(key(c0,l0)))spot=[c0,l0];
+  else{let best=1e9;for(let c=0;c<3;c++)for(let l=0;l<3;l++)if(!used.has(key(c,l))){const d=Math.abs(c-c0)*1.3+Math.abs(l-l0);if(d<best){best=d;spot=[c,l]}}}
+  if(spot){used.add(key(spot[0],spot[1]));sq.push({c:spot[0],l:spot[1],f,n})}
+  else{const m=sq.filter(o=>o.f==f).sort((a,b)=>Math.abs(a.c-c0)+Math.abs(a.l-l0)-Math.abs(b.c-c0)-Math.abs(b.l-l0))[0]||sq[sq.length-1];m.n+=n}}
+ return hs.concat(sq.map((o,k)=>{const m=o.n/o.f,tr=m<1.6?0:m<3.4?1:m<7?2:3;return mkSquad('e',o.f,o.n,st.lv,null,o.c,o.l,(jit(k,0)-.5)*10,(jit(k,1)-.5)*8,null,0,tr)}))}
 const mkMine=b=>mkSquad('p',b.f,b.f,lvOf(b.f),b.hero,bandC(b.x),bandL(b.y),0,0,[b.x,b.y],b.id,b.tier||0);
 function rebuildPV(){pv=army.map(b=>{const q=mkMine(b);q.ent=b;return q})}
 // 배치 구역 안에서 다른 부대와 겹치지 않는 가장 가까운 자리
@@ -100,7 +86,7 @@ function freeSpot(x,y,ign){[x,y]=zc(x,y);const ok=(px,py)=>army.every(o=>o===ign
 function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}return best}
 function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero)pendingFx.push(e);
  parts.push({ring:1,x:e.x,y:e.y,r:2,dr:70,life:.45,max:.45,col:'#ffffff'});sfx('pop');rebuildPV()}
-function pickHero(f,tier){const list=HEROES[f][tier];let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
+function pickHero(f,tier){const list=heroPool(f,tier,st);let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
 function addUnits(f){placeNew({f,n:f,tier:0})}
 // ===== 흡수: 같은 병종·같은 단계 2부대 → 한 단계 위 1부대 (천→가죽→구리→철) =====
 const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;

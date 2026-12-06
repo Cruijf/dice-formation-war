@@ -57,7 +57,7 @@ const PIX=(()=>{
 
   Object.assign(GLYPHS,{'J':['00111','00001','00001','10001','01110'],'Q':['01110','10001','10101','10010','01101'],'Z':['11111','00010','00100','01000','11111'],
    '>':['10000','01000','00100','01000','10000'],'<':['00001','00010','00100','00010','00001'],'+':['00100','00100','11111','00100','00100'],'.':['00000','00000','00000','00000','00100'],
-   ',':['00000','00000','00000','00100','01000'],'?':['01110','10001','00110','00000','00100'],'%':['11001','11010','00100','01011','10011'],'=':['00000','11111','00000','11111','00000'],"'":['00100','00100','00000','00000','00000'],'*':['00000','10101','01110','10101','00000'],'#':['01010','11111','01010','11111','01010']});
+   ',':['00000','00000','00000','00100','01000'],'?':['01110','10001','00110','00000','00100'],'%':['11001','11010','00100','01011','10011'],'=':['00000','11111','00000','11111','00000'],"'":['00100','00100','00000','00000','00000'],'*':['00000','10101','01110','10101','00000'],'#':['01010','11111','01010','11111','01010'],'·':['00000','00000','00100','00000','00000'],'—':['00000','00000','11111','00000','00000'],'~':['00000','01001','10110','00000','00000'],'(':['00010','00100','00100','00100','00010'],')':['01000','00100','00100','00100','01000'],'[':['00110','00100','00100','00100','00110'],']':['01100','00100','00100','00100','01100']});
   const KFONT='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","NanumGothic","WenQuanYi Zen Hei","Unifont",sans-serif';
   const gcache={},tcache={};
   function kmask(ch){if(gcache[ch])return gcache[ch];const c=document.createElement('canvas');c.width=12;c.height=12;const g=c.getContext('2d',{willReadFrequently:true});
@@ -69,10 +69,29 @@ const PIX=(()=>{
   const pureLatin=s=>{for(const ch of s)if(ch!==' '&&!isLat(ch))return false;return true};
   const runsOf=str=>{const runs=[];let cur=null;for(const ch of str){const lat=isLat(ch);const k=ch===' '?(cur?cur.k:'l'):lat?'l':'k';if(!cur||cur.k!==k){cur={k,s:''};runs.push(cur)}cur.s+=ch}return runs};
   const isMixed=str=>!pureLatin(str)&&!(window.THM&&THM.vec)&&/[A-Za-z0-9]/.test(str);
-  function width(str,sc=1){str=String(str);if(isMixed(str)){const rs=runsOf(str);return rs.reduce((a,r)=>a+(r.k==='l'?width(r.s,sc)+sc:width(r.s,sc)),0)-sc}if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
+  const hasK=str=>!(window.THM&&THM.vec)&&window.HG&&/[\uAC00-\uD7A3]/.test(str);
+  const adv=ch=>HG.isHangul(ch)?10:GLYPHS[ch.toUpperCase()]?6:4;
+  function width(str,sc=1){str=String(str);if(hasK(str)){let w=0;for(const ch of str)w+=adv(ch)*sc;return w-sc}if(isMixed(str)){const rs=runsOf(str);return rs.reduce((a,r)=>a+(r.k==='l'?width(r.s,sc)+sc:width(r.s,sc)),0)-sc}if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
   // outline: 0 없음 / 1 그림자 / 2 8방향 외곽선
   function drawText(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
     const str = String(text), totalW = width(str, sc);
+    if (hasK(str)) { // 도트 한글(HG) + 5x5 영문 혼합
+      let sx = Math.round(align === 'center' ? x - totalW / 2 : align === 'right' ? x - totalW : x);
+      const sy = Math.round(y);
+      const pass = (ox, oy, col) => {
+        let cx = sx + ox; ctx.fillStyle = col;
+        for (const ch of str) {
+          if (HG.isHangul(ch)) { for (const [px, py] of HG.bitmap(ch)) ctx.fillRect(cx + px * sc, sy + oy + py * sc, sc, sc); }
+          else { const g = GLYPHS[ch.toUpperCase()]; if (g) for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (g[r][c] === '1') ctx.fillRect(cx + c * sc, sy + oy + (r + 3) * sc, sc, sc); }
+          cx += adv(ch) * sc;
+        }
+      };
+      if (shadow && outline !== 0) {
+        if (outline === 2) { for (const [ox, oy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) pass(ox * sc, oy * sc, shadow); }
+        else { pass(sc, sc, shadow); pass(0, sc, shadow); }
+      }
+      pass(0, 0, color); return;
+    }
     if (!pureLatin(str) && !(window.THM && THM.vec) && /[A-Za-z0-9]/.test(str)) { // 한글+영문 혼합: 구간별로 폰트를 나눠 그림
       const runs = runsOf(str);
       const ws = runs.map(r => r.k === 'l' ? width(r.s, sc) + sc : width(r.s, sc)), tot = ws.reduce((a, b) => a + b, 0) - sc;

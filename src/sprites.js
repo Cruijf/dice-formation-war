@@ -163,7 +163,7 @@ const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염
  '고순':['black','red','hair','red','short','',''],'문추':['bronze','red','hair2','red','long','',''],'장합':['iron','purple','hair','purple','','',''],'장비':['black','black','hair','black','long','','wild'],'조운':['white','white','hair','white','','',''],
  '엄안':['iron','red','hair','red','long','white',''],'정봉':['green','green','hair2','green','','',''],'손상향':['red','pink','hair','red','','',''],'하후연':['black','red','hair','red','','',''],'황충':['bronze','red','hair','red','long','white','']};
 const HSP={};
-window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||['iron','red','hair','red','','',''];
+window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||(window.HSKIN&&HSKIN(name))||['iron','red','hair','red','','',''];
  const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
   T=RAMP[k[0]=='white'?'white':k[0]=='black'?'black':k[0]=='green'?'green':k[0]=='red'?'red':k[0]=='blue'?'blue':k[0]=='bronze'?'orange':k[0]=='leather'?'blue':'blue'];
  const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;const names=Object.keys(anims),cw=Math.ceil(D.W*SHR),ch=Math.ceil(D.H*SHR),at=mk(cw*5,ch*names.length),ag=at.getContext('2d');const A={};

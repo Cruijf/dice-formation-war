@@ -186,7 +186,7 @@ function drawTop(){
  ctx.drawImage(PS.helmet,168,9);tx('UNITS',182,12);tx(String(army.length),216,9,'#f8e6b8','left',2);
  ctx.drawImage(PS.redDie,432,9);tx('DICE',446,12);tx(st.d+'',476,9,'#f8e6b8','left',2);tx('ROUND',504,12);tx((mode=='roll'?Math.min(st.r,st.r-rollsLeft+1):st.r)+'/'+st.r,536,9,'#f8e6b8','left',2);
  tx('STAGE '+(save.stage+1)+'/'+STAGES.length,702,6,'#f8e6b8','center');
- ctx.fillStyle='#141c20';ctx.fillRect(656,15,92,7);for(let s=0;s<STAGES.length;s++){ctx.fillStyle=s<save.stage?'#f8e6b8':s==save.stage?(Math.floor(T*3)%2?'#f8a848':'#c07828'):'#3b4e54';ctx.fillRect(658+s*6,17,4,3)}}
+ ctx.fillStyle='#141c20';ctx.fillRect(656,15,92,7);for(let s=0;s<STAGES.length;s++){ctx.fillStyle=s<save.stage?'#f8e6b8':s==save.stage?(Math.floor(T*3)%2?'#f8a848':'#c07828'):'#3b4e54';ctx.fillRect(Math.round(657+s*3.5),17,2,3)}}
 // ---------- 트레이 ----------
 function drawTray(t){
  drawFloor(t);
@@ -310,11 +310,12 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
 
   tx('Gold is spent only here. +10% per level',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='STAGE'){PIX.drawText(ctx,'STAGE SELECT',x+w/2,y+7,c,sh,'center',1);
-  const cw=(w-24)/5,chh=60;STAGES.forEach((s_,i)=>{const cx=x+12+(i%5)*cw,cy=y+24+Math.floor(i/5)*(chh+6),cur=i==save.stage;
+  const cw=(w-24)/5,chh=44;STAGES.forEach((s_,i)=>{const cx=x+12+(i%5)*cw,cy=y+22+Math.floor(i/5)*(chh+4),cur=i==save.stage;
    bev(ctx,cx,cy,cw-4,chh,cur?'#c8782a':i<save.stage?'#6a8a4a':'#9a8a70',cur?'#f0a850':i<save.stage?'#8aaa6a':'#b0a088','#3b2414','#180c08');
-   tx(String(i+1),cx+(cw-4)/2,cy+6,'#fff4d8','center',2,0);tx(s_.n.replace('[BOSS] ','* ').replace(/ \(\d+\)$/,''),cx+(cw-4)/2,cy+26,cur?'#fff4d8':'#3b2414','center',1,0);
-   tx((s_.n.match(/\((\d+)\)$/)||[0,''])[1]+'  DICE '+s_.d,cx+(cw-4)/2,cy+46,cur?'#ffe890':'#7a4a24','center',1,0);hit(cx,cy,cw-4,chh,()=>{pickStage(i);return true},'st'+i)});
-  tx('Pick any stage to start (1-3 dice)',x+w/2,y+h-13,'#5a4430','center',1,0)}
+   const boss=/^\[BOSS\]/.test(s_.n);tx(String(i+1),cx+10,cy+4,'#fff4d8','left',1,0);if(boss)tx('BOSS',cx+cw-10,cy+4,'#ffd040','right',1,0);
+   tx(s_.k,cx+(cw-4)/2,cy+16,cur?'#fff4d8':'#3b2414','center',1,0);
+   tx(s_.yr+'  DICE '+s_.d,cx+(cw-4)/2,cy+31,cur?'#ffe890':'#7a4a24','center',1,0);hit(cx,cy,cw-4,chh,()=>{pickStage(i);return true},'st'+i)});
+  {const c_=STAGES[save.stage];tx(c_.k+' — '+c_.ds,x+w/2,y+h-26,'#3b2414','center',1,0);tx('아군: '+facs(c_)+(c_.ex&&c_.ex.length?' · 특별 출전 '+c_.ex.join(' '):''),x+w/2,y+h-13,'#1e6a2c','center',1,0)}}
  else if(ui.tab=='FORM'){PIX.drawText(ctx,'FORMATION',x+w/2,y+7,c,sh,'center',1);
   const cur=formOf(pv);Object.keys(FORMS).forEach((n,i)=>{const ry=y+22+i*52,on=editing(),F=FORMS[n],act=cur==n;
    bev(ctx,x+6,ry,w-12,48,act?'#bcd8a0':on?'#d8c5a3':'#b8a88a',act?'#dcf0c0':'#ecdcb8','#a88c62','#180c08');
@@ -324,6 +325,8 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
    if(on)hit(x+6,ry,w-12,48,()=>{applyForm(n);return true},'fm'+i)});
   tx(editing()?'Tap to auto-arrange your units':'Formations unlock after your rolls',x+w/2,y+h-26,'#5a4430','center',1,0);
   tx('All: flank +20%, rear +40%, cavalry first charge x2.2',x+w/2,y+h-13,'#5a4430','center',1,0)}}
+const FN={H:'한군',C:'반동탁 연합',Y:'원소군',W:'위',S:'촉',O:'오'};
+function facs(s){return[...s.al].map(t=>FN[t]).join('·')}
 // ---------- 모달 ----------
 function drawModal(dt){const m=ui.modal;if(!m)return;m.t+=dt;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,VW,VH);
  const w=240,lines=m.lines.filter(Boolean),h=48+lines.length*14+26,x=CX-w/2,y=(VH-h)/2|0;
