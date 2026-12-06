@@ -100,6 +100,36 @@ const RAW=`
 미방|5|A|S|184|219|35|guard|.2
 장익|5|A|S|222|264|35|guard|.2
 간옹|6|A|S|184|220|30|buff|.3
+마등|1|A|D|184|212|35|first|3
+조진|1|A|W|200|231|35|first|3
+하후패|1|A|W|228|262|30|rage|1.5
+원담|1|A|Y|190|205|30|first|2.5
+주창|2|A|S|200|219|40|guard|.15
+만총|2|A|W|190|242|35|guard|.15
+주연|2|A|O|200|250|35|guard|.15
+장흠|3|A|O|195|220|35|first|2.5
+이각|3|A|D|189|198|30|rage|1.5
+곽사|3|A|D|189|198|30|rage|1.5
+원술|3|A|CD|189|199|30|buff|.3
+포신|3|A|C|189|192|30|first|2.5
+황보숭|3|A|H|184|195|40|guard|.2
+순욱|4|S|W|190|212|35|buff|.3
+순유|4|A|W|196|214|35|buff|.3
+정욱|4|A|W|190|220|35|buff|.3
+서서|4|A|SW|207|220|35|buff|.3
+진궁|4|A|DC|189|198|35|buff|.3
+허유|4|A|Y|190|200|30|buff|.3
+저수|4|A|Y|190|200|35|buff|.3
+노식|4|A|H|184|192|40|buff|.3
+장소|4|A|O|195|235|35|buff|.3
+장완|4|A|S|214|246|35|buff|.3
+비의|4|A|S|220|253|35|buff|.3
+학소|5|A|W|225|230|35|guard|.2
+장억|5|A|S|220|264|35|guard|.2
+주준|5|A|H|184|195|40|guard|.2
+올돌골|5|A|N|225|226|30|guard|.25
+고간|6|A|Y|195|206|30|first|2.5
+타사대왕|6|A|N|225|226|30|aoe|1
 `;
 const TN={1:'기병',2:'극병',3:'검병',4:'연노병',5:'창병',6:'궁병'};
 const AOE={1:'돌격파',2:'충격파',3:'강타',4:'일제 사격',5:'함성',6:'화살비'};
@@ -118,11 +148,13 @@ for(const h of HLIST)HEROES[h.f][h.tier].push([h.name,h.w,h.sk,h.val,h.desc]);
 // 아군이 뽑을 수 있는 영웅: 스테이지 아군 진영(al)+연도(yr)에 맞는 인물 + 이벤트 특별 출전(ex). 없으면 반대 등급, 그래도 없으면 시기 무시.
 window.heroPool=function(f,tier,s){
  s=s||(window.st)||{};const al=s.al||'',yr=s.yr||0,ex=s.ex||[],no=s.no||[];
- const ok=h=>!no.includes(h.name)&&(ex.includes(h.name)||[...h.tags].some(t=>al.includes(t))&&yr>=h.y0&&yr<=h.y1);
+ const ok=h=>!no.includes(h.name)&&!(window.usedH&&usedH.has(h.name))&&(ex.includes(h.name)||[...h.tags].some(t=>al.includes(t))&&yr>=h.y0&&yr<=h.y1);
  const pick=t=>HLIST.filter(h=>h.f==f&&h.tier==t&&ok(h));
  let l=pick(tier);if(!l.length)l=pick(tier=='S'?'A':'S');
- if(!l.length)l=HLIST.filter(h=>h.f==f&&h.tier==tier&&[...h.tags].some(t=>al.includes(t)));
- if(!l.length)l=HLIST.filter(h=>h.f==f&&h.tier==tier);
+ const nu=h=>!(window.usedH&&usedH.has(h.name));
+ if(!l.length)l=HLIST.filter(h=>h.f==f&&h.tier==tier&&nu(h)&&[...h.tags].some(t=>al.includes(t)));
+ if(!l.length)l=HLIST.filter(h=>h.f==f&&h.tier==tier&&nu(h));
+ if(!l.length)l=HLIST.filter(h=>h.f==f&&nu(h)&&[...h.tags].some(t=>al.includes(t)));
  return l.map(h=>[h.name,h.w,h.sk,h.val,h.desc])};
 // 영웅 개인 스킨(HK에 없는 인물): 진영색 + 이름 해시
 const FC={W:['black','blue'],S:['green','green'],O:['red','orange'],Y:['bronze','red'],D:['iron','purple'],C:['iron','blue'],H:['leather','red'],N:['leather','orange']};
