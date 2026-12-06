@@ -115,3 +115,37 @@ window.drawHeroSeq=function(s,t){const c=s.cur,tr=c.tr,col=AURA[c.f]||[255,220,1
  // 장면 전환 번쩍임
  for(const b of[spotE,skyE,spaceE])csFlash(Math.max(0,.55-Math.abs(pt-b)*3.2));
  ctx.restore()};
+
+// ===== 영웅 추첨 회전판: 후보를 보여 주고 감속하며 돌다가 당첨 =====
+window.csStartPick=function(s,c){const list=HEROES[c.f][c.tr?'S':'A'],N=list.length,target=Math.max(0,list.findIndex(h=>h[0]==c.h[0])),start=(Math.random()*N)|0;
+ let K=13;while((start+K)%N!=target)K++;const times=[];let tt=.35;for(let k=0;k<=K;k++){times.push(tt);tt+=.07+.4*Math.pow(k/K,2.1)}
+ s.phase='pick';s.pt=0;s.cur=c;s.pick={list,N,target,start,K,times,last:-1,landT:times[K],landed:false};s.pickDur=times[K]+1.5;s.fl={};s.sfxA=0};
+window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
+ ctx.fillStyle=tr?'#14060c':'#0a0a14';ctx.fillRect(0,0,VW,VH);
+ const bg=ctx.createRadialGradient(VW/2,VH*.5,10,VW/2,VH*.5,VH*.8);bg.addColorStop(0,tr?'rgba(255,90,50,.35)':'rgba(255,210,90,.3)');bg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,VW,VH);
+ csRays(VW/2,VH*.5,18,VH,t*.25,tr?[255,140,90]:[255,220,120],.12,.04);
+ txt(tr?'S급 영웅 추첨!':'A급 영웅 추첨!',VW/2,56,tr?48:36,tr?'#ff9a60':'#ffe080');
+ txt(TYPES[c.f].n+' 영웅 후보',VW/2,92,18,'#fff');
+ // 현재 칸
+ let k=0;while(k<P.K&&pt>=P.times[k+1])k++;if(pt<P.times[0])k=-1;
+ const cur=k<0?-1:(P.start+k)%N,landed=pt>=P.landT;
+ if(cur!=P.last&&cur>=0){P.last=cur;sfx(landed?'reveal':'pop');}
+ if(landed&&!P.landed){P.landed=true;sfx('boom');shk=Math.max(shk,8)}
+ const cw=214,gap=22,tw=N*cw+(N-1)*gap,x0=(VW-tw)/2,y0=120,ch=268,sum=P.list.reduce((a,h)=>a+h[1],0);
+ for(let i=0;i<N;i++){const h=P.list[i],x=x0+i*(cw+gap),on=cur==i,win=landed&&i==P.target,dim=landed&&!win,lift=win?-14-Math.sin(pt*8)*3:on?-8:0;
+  ctx.save();ctx.globalAlpha=dim?.35:1;ctx.translate(x+cw/2,y0+ch/2+lift);const sc=win?1.08+.02*Math.sin(pt*10):on?1.03:1;ctx.scale(sc,sc);ctx.translate(-cw/2,-ch/2);
+  if(on||win){ctx.shadowColor=win?'#fff060':'#ffd040';ctx.shadowBlur=win?36:22}
+  const g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,on||win?(tr?'#7a2418':'#5a4412'):'#241c2c');g.addColorStop(1,on||win?(tr?'#3a0e0c':'#2a2008'):'#120e18');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);ctx.shadowBlur=0;
+  ctx.strokeStyle=win?'#fff060':on?'#ffd040':'#5a4a6a';ctx.lineWidth=win?5:on?4:2;ctx.strokeRect(1,1,cw-2,ch-2);
+  const S=heroSprite(c.f,h[0]),fr=S.a.idle[0],z=Math.max(2,Math.floor(Math.min(150/fr[3],150/fr[2])));
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cw/2,170,fr[2]*z*.32,8,0,0,7);ctx.fill();
+  if(!(landed&&!win&&false))csDraw(S,fr,cw/2,170,z,false);
+  if(on&&!landed){ctx.save();ctx.globalAlpha=.25;csDraw(S,fr,cw/2,170,z,true);ctx.restore()}
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=dim?.35:1;ctx.translate(0,lift);txt(h[0],x+cw/2,y0+206,34,win?'#fff8c0':'#fff');txt(h[4],x+cw/2,y0+236,12,'#ffe8a0');txt(Math.round(h[1]/sum*100)+'%',x+cw-24,y0+22,14,'#ffd850');ctx.restore()}
+ if(landed){const q=clamp01((pt-P.landT)/.5);ctx.save();ctx.globalAlpha=q;txt('당첨! '+c.h[0],VW/2,VH-30,32,'#ffee90');ctx.restore();
+  for(let i=0;i<14;i++){const a=i*.45+t*2,r=40+((pt-P.landT)*180)%160;csSpark(VW/2+Math.cos(a)*r*2.2,y0+ch/2+Math.sin(a)*r*.9,6+fr_(i,2)*8,.7*(1-((pt-P.landT)%1)),[255,240,160])}}
+ else{ctx.save();ctx.globalAlpha=.7+.3*Math.sin(t*12);txt('누가 뽑힐까…',VW/2,VH-30,24,'#ffe0a0');ctx.restore()}
+ if(pt<.25){csFlash((.25-pt)*3)}if(landed&&pt-P.landT<.3)csFlash((.3-(pt-P.landT))*1.6)};
+const _csSkip=window.csSkip;
+window.csSkip=function(s){if(s&&s.phase=='pick'){const P=s.pick;if(s.pt<P.landT)s.pt=P.landT;else if(s.pt<P.landT+.9)s.pt=P.landT+.9;else s.pt=s.pickDur+.1;return}_csSkip(s)};

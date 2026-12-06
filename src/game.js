@@ -294,8 +294,9 @@ function endRound(){const cnt={};rd.vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const 
 function afterRound(){rollsLeft--;rd={idx:0,vals:[]};if(rollsLeft<=0)goPlace()}
 function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'진형 정비!',sub:'부대를 끌어서 위치를 바꿀 수 있어요'};sfx('horn');lastLog='부대를 마우스·터치로 끌어서\n배치 구역 안에 놓으세요.\n끝나면 BATTLE!'}
 function updSeq(dt){const s=seq;s.pt+=dt;
- if(s.phase=='hype'&&s.pt>1.1){s.phase='hero';s.pt=0;s.cur=s.queue.shift();s.fl={};s.sfxA=0;shk=10}
- else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){if(s.queue.length){s.cur=s.queue.shift();s.pt=0;s.fl={};s.sfxA=0}else{seq=null;fireHeroFx();afterRound()}}}
+ if(s.phase=='hype'&&s.pt>1.1){csStartPick(s,s.queue.shift());shk=10}
+ else if(s.phase=='pick'&&s.pt>s.pickDur){s.phase='hero';s.pt=0;s.fl={};s.sfxA=0}
+ else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){if(s.queue.length){csStartPick(s,s.queue.shift())}else{seq=null;fireHeroFx();afterRound()}}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
  const list=[...army].sort((a,b)=>((b.hero?100:0)+TM[b.tier||0]*10)-((a.hero?100:0)+TM[a.tier||0]*10)),slots=[];
