@@ -1182,6 +1182,72 @@ window.rollRelic=function(boss,exclude){const W=boss?{C:40,R:42,L:18}:{C:62,R:30
 
 </script>
 <script>
+// 영웅 명대사: 스테이지 특화 대사 > 영웅 기본 대사 > 병종 기본 대사
+(function(){
+const D={ // 영웅 기본
+'관우':'내 청룡도를 받아라!','장비':'나는 연인 장익덕이다!','조운':'온몸이 모두 담이로다!','제갈량':'천하삼분의 계책이 있소.','유비':'백성이 있어야 나라가 있소.',
+'여포':'천하에 나를 막을 자 누구냐!','조조':'차라리 내가 천하를 버릴지언정!','주유':'하늘은 어찌 주유를 낳고 또 제갈량을 낳았는가.','손권':'큰 뜻을 품은 자만이 강동을 지킨다.','손견':'강동의 호랑이가 나가신다!',
+'손책':'강동은 내가 평정한다!','마초':'서량의 비마가 왔다!','황충':'노장의 활솜씨를 보여 주마!','사마의':'참고 기다리는 자가 이긴다.','하후돈':'부모에게 받은 몸, 버릴 수 없다!',
+'하후연':'번개처럼 달려 적을 친다!','허저':'호치가 여기 있다!','전위':'주공은 내가 지킨다!','장료':'내 이름만 들어도 아이가 울음을 그친다.','곽가':'병은 신속함을 귀히 여긴다.',
+'가후':'살아남는 자가 이기는 법.','방통':'봉추의 계책을 들어 보시오.','법정':'때를 놓치지 마십시오.','감녕':'방울 소리가 들리거든 도망쳐라!','태사자':'한번 한 약속은 반드시 지킨다!',
+'황개':'내 몸이 부서져도 좋다!','여몽':'선비는 사흘만 떨어져도 눈을 비비고 본다.','육손':'때가 오면 한 번에 쓸어버린다.','노숙':'동맹이 곧 강동의 살길입니다.','강유':'제갈 승상의 뜻을 잇겠다!',
+'위연':'내게 만 명만 주시오!','마대':'형님의 원수를 갚는다!','관평':'아버님을 따라 싸우겠소!','관흥':'아버지의 이름을 욕되게 하지 않겠다!','장합':'교묘한 전술은 나의 것이다!',
+'서황':'군령은 산과 같다!','악진':'선봉은 내가 선다!','이전':'공을 다툴 마음은 없소.','우금':'엄정한 군율이 곧 승리다.','방덕':'관을 메고 싸우겠다!',
+'원소':'사세삼공의 가문이 어찌 물러서랴!','문추':'내 창을 받아 보아라!','안량':'하북의 명장이 여기 있다!','공손찬':'백마의장이 나선다!','등애':'험한 길일수록 기회가 있다.',
+'종회':'촉을 평정하는 것은 내 몫이다.','맹획':'승복할 수 없다! 다시 붙자!','축융':'남만의 불꽃을 맛보아라!','화웅':'제후 놈들, 목을 내놓아라!','고순':'함진영, 돌격하라!',
+'조인':'성은 반드시 지킨다!','장수':'한 번 속았을 뿐이다!','사마소':'천하는 이미 정해졌다.','주태':'몸에 새긴 상처가 곧 충성이다.','손상향':'오라버니의 이름으로 맞서겠어요!',
+'엄안':'늙은 장수에게도 목은 있다!','왕평':'신중함이 나를 지킨다.','마량':'백미의 지혜를 보여 드리지요.','조휴':'천리마의 아들이 달린다!','능통':'아버지의 원수, 여기서 갚는다!'};
+const T=['','돌격! 길을 뚫어라!','방패를 들고 버텨라!','베어라, 한 걸음도 물러서지 마라!','시위를 당겨라!','창을 모아라, 진을 지켜라!','화살을 비처럼 쏘아라!'];
+const S={ // 스테이지별 특화 대사: [영웅명][스테이지 k]
+'제갈량':{'박망파':'불길이 하후돈의 진영을 삼킬 것이오.','적벽 전야':'동남풍만 불면 되오.','적벽대전':'동남풍을 불게 해주겠소.','화용도':'관 장군께서 길을 지키고 계시오.','남만 정벌':'맹획을 일곱 번 사로잡겠소.','오장원':'사람이 계책을 짜도 하늘이 이루는 법이오.','정군산':'법정의 계책이 맞아떨어졌소.'},
+'관우':{'호뢰관':'술이 식기 전에 돌아오겠소.','사수관':'술이 식기 전에 화웅의 목을 베어 오겠소.','백마 전투':'안량의 목은 내 것이오.','화용도':'옛 은혜를 어찌 잊겠소.','번성 수공':'강물이 우금의 군을 삼켰다!','하비 전투':'형님을 위해 목숨을 바치겠소.','형주 함락':'내 어찌 소인배에게 무릎 꿇으랴.'},
+'장비':{'호뢰관':'여포, 이 장익덕이 상대해 주마!','장판교':'내가 장익덕이다! 죽을 자는 덤벼라!','하비 전투':'삼형제가 다시 뭉쳤다!'},
+'유비':{'호뢰관':'아우들아, 함께 가자!','적벽대전':'한실 부흥의 대의를 위하여!','이릉 대전':'아우의 원수를 갚겠다!','장판교':'백성을 두고 어찌 달아나겠소.'},
+'조운':{'장판교':'어린 주군을 품에 안고 적진을 뚫었다!','박망파':'적을 유인하겠습니다.','정군산':'온몸이 모두 담이로다!','번성 수공':'사사로움 없이 나라를 위하여!'},
+'황충':{'정군산':'노장의 활이 하후연을 쏘리라!','적벽대전':'아직 시위를 당길 힘이 있소!','번성 수공':'노익장을 보여 주겠소!'},
+'마초':{'정군산':'서량의 비마, 다시 달린다!','적벽대전':'아버님의 원수를 갚으리라!'},
+'방통':{'적벽 전야':'연환계로 배를 묶으십시오.','적벽대전':'연환계가 통했소이다.'},
+'황개':{'적벽 전야':'고육지책이외다, 어서 매를 치시오!','적벽대전':'불붙은 배를 몰아라!','삼강구 수전':'내가 선봉에 서겠소.'},
+'주유':{'적벽대전':'모든 준비는 동남풍뿐이다.','적벽 전야':'지금 공격할 때가 아니오.','삼강구 수전':'수전은 우리 강동의 것이다.','남군 공방':'남군을 반드시 취하겠다.'},
+'조조':{'적벽대전':'내가 한낱 풋내기에게 패하다니!','관도 대전':'원소의 곡식 창고를 불사르라!','완성 전투':'전위를 잃은 이 한을 잊지 않겠다.','화용도':'관우가 길을 열어 주었구나.','하비 전투':'여포를 사로잡아라!'},
+'손견':{'현산 전투':'황조 따위가 감히!','사수관':'동탁의 목을 베어 오리라!'},
+'손책':{'적벽대전':'아우여, 강동을 부탁한다.'},
+'손권':{'합비 전투':'10만 대군으로 뭉개 주마!','적벽대전':'조조와 끝까지 싸우겠소.'},
+'여포':{'호뢰관':'삼영전여포, 누가 와도 좋다!','복양 전투':'조조 따위가 나를 막는가!','하비 전투':'백문루에서 난 끝내 지지 않았다!','사수관':'사수관은 내가 막는다!'},
+'장료':{'합비 전투':'800으로 10만을 쳐부수겠다!','적벽대전':'위나라의 명예를 걸겠다!','하비 전투':'제 주군을 따르겠소.'},
+'사마의':{'오장원':'공명이 죽어야 천하가 안정된다.','정군산':'지금은 때가 아니다.'},
+'감녕':{'합비 전투':'백기로 야습하리라!','삼강구 수전':'강 위의 도적, 비단 돛을 달았다!'},
+'태사자':{'합비 전투':'신정의 약속을 지키겠소.'},
+'육손':{'이릉 대전':'불길을 놓아 연영을 태워라!','형주 함락':'이제야 때가 되었소.'},
+'여몽':{'형주 함락':'백의도강, 형주를 취하라!'},
+'관평':{'번성 수공':'아버님과 함께 번성을 친다!'},
+'관흥':{'이릉 대전':'아버지의 원수 오나라를 베리라!'},
+'위연':{'정군산':'선봉은 내게 맡기십시오!'},
+'강유':{'촉한 멸망':'한실의 마지막 불꽃이 되겠다!','오장원':'승상의 뜻을 이으리라.'},
+'조인':{'남군 공방':'성벽을 지켜라, 한 발도 물러서지 마라!','번성 수공':'번성을 사수하라!'},
+'허저':{'장판교':'호치가 길을 막겠다!'},
+'전위':{'완성 전투':'주공이 달아날 때까지 내가 막는다!'},
+'하후돈':{'박망파':'눈알도 먹은 몸, 두려울 게 무엇이냐!'},
+'하후연':{'정군산':'나는 번개처럼 달려 적을 친다!'},
+'등애':{'촉한 멸망':'음평의 험로를 넘어 성도로!'},
+'종회':{'촉한 멸망':'검각을 돌파하라!'},
+'맹획':{'남만 정벌':'아직도 승복할 수 없다!'},
+'축융':{'남만 정벌':'불의 창을 받아라!'},
+'화웅':{'사수관':'제후 놈들의 목을 베리라!'},
+'안량':{'백마 전투':'관우? 내 칼을 받아라!'},
+'문추':{'관도 대전':'안량 형의 원수를 갚겠다!'},
+'원소':{'관도 대전':'대군으로 조조를 짓밟아라!'},
+'공손찬':{'계교 전투':'백마의종, 돌격하라!'},
+'법정':{'정군산':'지금 산을 내려가 치십시오!'},
+'곽가':{'관도 대전':'열 가지 승산이 있소.'},
+'가후':{'완성 전투':'장수 장군, 항복을 위장하십시오.'},
+'마대':{'오장원':'위연의 목을 베어라!'}};
+window.heroQuote=function(name,stage){const k=stage&&stage.k,q=S[name];if(q&&q[k])return q[k];return D[name]||null};
+window.typeQuote=f=>T[f]||'';
+})();
+
+</script>
+<script>
 'use strict';
 const VW=800,VH=450,W=596,H=356,FX=164,FY=46,ZX0=28,ZX1=268,ZY0=156,ZY1=340,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],HPB=400,DPB=10,MAXN=6,EHK=.5,TIERN=['천','가죽','구리','철'],MAT4=['cloth','leather','bronze','iron'];
 const HC=Math.ceil(W/12),HR=Math.ceil(H/12);
@@ -1597,11 +1663,14 @@ function csWings(cx,cy,sz,open,col,t){ctx.save();ctx.globalCompositeOperation='l
 function csBars(h){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,h);ctx.fillRect(0,VH-h,VW,h)}
 function csFlash(a){if(a>.01){ctx.fillStyle='rgba(255,255,255,'+Math.min(1,a).toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}}
 function csPlate(c,u,tr,col){ // 이름판
- const k=easeOut(clamp01(u*2.2)),y=VH*(tr?.8:.74),w=(tr?340:250)*k,h=tr?86:64;ctx.save();ctx.globalAlpha=clamp01(u*4);
+ const k=easeOut(clamp01(u*2.2)),y=VH*.72,w=(tr?340:250)*k,h=tr?74:64;ctx.save();ctx.globalAlpha=clamp01(u*4);
  const gr=ctx.createLinearGradient(0,y-h/2,0,y+h/2);gr.addColorStop(0,tr?'#5a1410':'#3a2a10');gr.addColorStop(.5,tr?'#9c2a18':'#6a4a18');gr.addColorStop(1,tr?'#3a0c0a':'#2a1c08');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(VW/2-w,y-h/2);ctx.lineTo(VW/2+w,y-h/2);ctx.lineTo(VW/2+w+18,y);ctx.lineTo(VW/2+w,y+h/2);ctx.lineTo(VW/2-w,y+h/2);ctx.lineTo(VW/2-w-18,y);ctx.closePath();ctx.fill();
  ctx.strokeStyle=tr?'#ffd850':'#e8c060';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.stroke();ctx.restore();
  if(u>.25){ctx.save();ctx.globalAlpha=clamp01((u-.25)*5);txt(c.h[0],VW/2,y+(tr?16:12),tr?64:44,'#fff');ctx.restore()}
  if(u>.45){ctx.save();ctx.globalAlpha=clamp01((u-.45)*5);txt(c.h[4],VW/2,y+h/2+26,18,tr?'#ffe8a0':'#ffe080');ctx.restore()}}
+function csQuote(c,u,tr){const q=heroQuote(c.h[0],st);if(!q||u<.55)return;const a=clamp01((u-.55)*4),y=VH-24,sz=q.length<=30?24:12;
+ ctx.save();ctx.globalAlpha=a*.75;ctx.fillStyle='#0a0610';ctx.fillRect(0,y-26,VW,40);ctx.restore();
+ ctx.save();ctx.globalAlpha=a;txt('\u201c'+q+'\u201d',VW/2,y,sz,'#fff6c8');ctx.restore()}
 function csStars(n,x,y,u,col,gap){for(let i=0;i<n;i++){const ku=clamp01((u-i*.09)*4);if(ku<=0)continue;const sc=overshoot(ku);ctx.save();ctx.shadowColor='#ffd850';ctx.shadowBlur=12;csStar(x+(i-(n-1)/2)*gap,y,13*sc,col,0);ctx.restore()}}
 // ----------------------------------------------------------------
 function csSpot(c,u,t,B){ // 1) 조명 속 실루엣
@@ -1653,7 +1722,7 @@ function csReveal(c,u,t,tr,col,B){ // 5) 공개
   for(let i=0;i<10;i++){const a=t*1.7+i*2.1,r=130+fr_(i,3)*90;csSpark(VW/2+Math.cos(a)*r*1.4,VH*.45+Math.sin(a*1.3)*r*.55,6+fr_(i,4)*9,.5+.5*Math.sin(t*6+i),[255,250,210])}}
  csStars(tr?5:3,VW/2,tr?VH*.1:VH*.17,Math.max(0,u-.12),tr?'#ffd850':'#f0c050',tr?34:30);
  txt((tr?'S급 영웅':'A급 영웅')+' - '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
- csPlate(c,Math.max(0,u-.1)*1.4,tr,col);
+ csPlate(c,Math.max(0,u-.1)*1.4,tr,col);csQuote(c,u,tr);
  if(tr){const q=clamp01(u*3);ctx.save();ctx.translate(VW*.12,VH*.2);ctx.rotate(-.18);ctx.scale(overshoot(q),overshoot(q));ctx.fillStyle='#b01818';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#ffd850';ctx.lineWidth=4;ctx.stroke();ctx.font='bold 70px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S',2,26);ctx.fillStyle='#fff0a0';ctx.fillText('S',0,24);ctx.restore()}
  if(u<.25){csFlash((.25-u)*2.4)}}
 function mixc2(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
@@ -1697,7 +1766,7 @@ window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
  const cur=k<0?-1:(P.start+k)%N,landed=pt>=P.landT;
  if(cur!=P.last&&cur>=0){P.last=cur;sfx(landed?'reveal':'pop');}
  if(landed&&!P.landed){P.landed=true;sfx('boom');shk=Math.max(shk,8)}
- const cw=214,gap=22,tw=N*cw+(N-1)*gap,x0=(VW-tw)/2,y0=120,ch=268,sum=P.list.reduce((a,h)=>a+h[1],0);
+ const cw=214,gap=22,tw=N*cw+(N-1)*gap,x0=(VW-tw)/2,y0=118,ch=256,sum=P.list.reduce((a,h)=>a+h[1],0);
  for(let i=0;i<N;i++){const h=P.list[i],x=x0+i*(cw+gap),on=cur==i,win=landed&&i==P.target,dim=landed&&!win,lift=win?-14-Math.sin(pt*8)*3:on?-8:0;
   ctx.save();ctx.globalAlpha=dim?.35:1;ctx.translate(x+cw/2,y0+ch/2+lift);const sc=win?1.08+.02*Math.sin(pt*10):on?1.03:1;ctx.scale(sc,sc);ctx.translate(-cw/2,-ch/2);
   if(on||win){ctx.shadowColor=win?'#fff060':'#ffd040';ctx.shadowBlur=win?36:22}
@@ -1710,7 +1779,7 @@ window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
   if(rv>0){ctx.save();ctx.globalAlpha=rv;csDraw(S,fr,cw/2,170,z,false);ctx.restore()}
   ctx.restore();
   const rt=landed?clamp01((pt-P.landT)/.45):0;ctx.save();ctx.globalAlpha=dim?.35:1;ctx.translate(0,lift);if(rt<1){ctx.save();ctx.globalAlpha*=1-rt;txt('???',x+cw/2,y0+206,34,'#8a82a0');ctx.restore()}ctx.globalAlpha*=rt;if(rt>0){txt(h[0],x+cw/2,y0+206,h[0].length<=7?34:h[0].length<=10?27:18,win?'#fff8c0':'#fff');txt(h[4],x+cw/2,y0+236,8,'#ffe8a0');txt(Math.round(h[1]/sum*100)+'%',x+cw-24,y0+22,14,'#ffd850')}ctx.restore()}
- if(landed){const q=clamp01((pt-P.landT)/.5);ctx.save();ctx.globalAlpha=q;txt('당첨! '+c.h[0],VW/2,VH-30,32,'#ffee90');ctx.restore();
+ if(landed){const q=clamp01((pt-P.landT)/.5);ctx.save();ctx.globalAlpha=q;txt('당첨! '+c.h[0],VW/2,VH-58,32,'#ffee90');ctx.restore();{const qq=heroQuote(c.h[0],st);if(qq&&pt-P.landT>.5){ctx.save();ctx.globalAlpha=clamp01((pt-P.landT-.5)*3);txt(qq,VW/2,VH-22,qq.length<=30?24:12,'#fff6c8');ctx.restore()}}
   for(let i=0;i<14;i++){const a=i*.45+t*2,r=40+((pt-P.landT)*180)%160;csSpark(VW/2+Math.cos(a)*r*2.2,y0+ch/2+Math.sin(a)*r*.9,6+fr_(i,2)*8,.7*(1-((pt-P.landT)%1)),[255,240,160])}}
  else{ctx.save();ctx.globalAlpha=.7+.3*Math.sin(t*12);txt('누가 나올까...',VW/2,VH-30,24,'#ffe0a0');ctx.restore()}
  if(pt<.25){csFlash((.25-pt)*3)}if(landed&&pt-P.landT<.3)csFlash((.3-(pt-P.landT))*1.6)};
