@@ -106,7 +106,7 @@ function addUnits(f){placeNew({f,n:f,tier:0})}
 const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
 function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
- parts.push({txt:'승급! '+TIERN[b.tier],x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
+ parts.push({txt:'승급!',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
 function absorbAll(){let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
  lastLog=n?`흡수 ${n}회! 부대 수가 줄고 장비가 승급했어요.`:'흡수할 같은 병종·같은 단계 부대가 없어요.';renderUI();return n}
 // ===== 전투 =====
@@ -311,9 +311,9 @@ function autoPlace(){
 // ===== 진형 샘플: 보유 부대를 진형 유형에 맞춰 자동 배치 =====
 // 셀=[열(0전·1중·2후), 줄(0위·1중·2아래), 선호 M근접/R원거리/A무엇이든]
 const FORMS={
- '방진':{d:'전열 3줄 모두 근접으로 채우고 원거리는 뒤에서 지원',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
- '학익진':{d:'위·아래 날개에 병력을 모으고 가운데는 한 곳만',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
- '종대':{d:'가운데 줄에 전·중·후열로 길게, 남는 병력은 양옆',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
+ '방진':{d:'전열 3줄 모두 근접으로 채우고 원거리는 뒤에서 지원',fx:'전열이 받는 피해 -20%',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
+ '학익진':{d:'위·아래 날개에 병력을 모으고 가운데는 한 곳만',fx:'후방 공격 +70% (기본 +40%)',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
+ '종대':{d:'가운데 줄에 전·중·후열로 길게, 남는 병력은 양옆',fx:'가운데 줄 부대 공격력 +20%',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
 const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
 function applyForm(name){
  const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+TM[e.tier||0]*10+e.n;
