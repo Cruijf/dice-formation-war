@@ -69,7 +69,8 @@ const editing=()=>mode=='edit'&&phase=='prep'&&!seq&&!ui.modal;
 function tapEnt(b){if(!editing())return false;
  if(!selE){selE=b;sfx('pop');return true}
  if(selE===b){selE=null;return true}
- const a=selE;[a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];selE=null;sfx('pop');renderUI();return true}
+ const a=selE;if(canAbsorb(a,b)){absorb(a,b);selE=null;return true}
+ [a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];selE=null;sfx('pop');renderUI();return true}
 function tapGround(x,y){if(!editing()||!selE)return false;
  const[fx,fy]=IP(x-FX,y-FY),p=freeSpot(fx,fy,selE);selE.x=p[0];selE.y=p[1];selE=null;sfx('pop');renderUI();return true}
 function onPress(x,y){ac();
@@ -86,7 +87,10 @@ screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();if(seq&&seq.pha
 screen.addEventListener('pointermove',e=>{const[x,y]=pos(e);
  if(drag){if(!drag.moved&&Math.hypot(x-drag.x0,y-drag.y0)<5)return;drag.moved=true;selE=drag.ent;const[fx,fy]=IP(x-FX,y-FY),p=zc(fx+drag.ox,fy+drag.oy);drag.ent.x=p[0];drag.ent.y=p[1];renderUI();return}
  let o=null;for(let i=hits.length-1;i>=0;i--){if(inR(hits[i],x,y)){o=hits[i];break}}hov=o?o.id:null;screen.style.cursor=o&&o.id!='ground'?(o.id&&o.id.startsWith('sq')?'grab':'pointer'):'default'});
-function endDrag(){if(!drag)return;const d=drag;drag=null;if(!d.moved){tapEnt(d.ent);return}const p=freeSpot(d.ent.x,d.ent.y,d.ent);d.ent.x=p[0];d.ent.y=p[1];selE=null;sfx('pop');renderUI()}
+function endDrag(){if(!drag)return;const d=drag;drag=null;if(!d.moved){tapEnt(d.ent);return}
+ const tg=army.find(o=>canAbsorb(d.ent,o)&&Math.hypot(o.x-d.ent.x,o.y-d.ent.y)<26);if(tg){absorb(d.ent,tg);selE=null;return}
+ const same=army.find(o=>o!==d.ent&&!o.hero&&!d.ent.hero&&o.f==d.ent.f&&Math.hypot(o.x-d.ent.x,o.y-d.ent.y)<26);if(same){lastLog='같은 병종이라도 장비 단계가 같아야 흡수할 수 있어요.';}
+ const p=freeSpot(d.ent.x,d.ent.y,d.ent);d.ent.x=p[0];d.ent.y=p[1];selE=null;sfx('pop');renderUI()}
 screen.addEventListener('pointerup',endDrag);screen.addEventListener('pointercancel',()=>{drag=null});
 // ---------- 부품 ----------
 function btn(x,y,w,h,label,fill,hi,lo,on,fn,id,sub){bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');
@@ -182,8 +186,9 @@ function drawTray(t){
 function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch)>maxw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out}
 // ---------- 전장 ----------
 function shadow(X,Y,r){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
+const SPT=[];const spTier=t=>SPT[t]||(SPT[t]=buildSprites(MAT4[t]));
 function drawFig(f,t){
- if(f.dead||f.gone)return;const q=f.q,k=q.hero?2:1,S=q.hero?heroSprite(q.f,q.hero.name):SP[q.f];
+ if(f.dead||f.gone)return;const q=f.q,k=q.hero?2:1,S=q.hero?heroSprite(q.f,q.hero.name):spTier(q.tier||0)[q.f];
  const lunge=f.atkT>0?f.face*2:0,e=P(f.x,f.y),X=e[0],Y=e[1];
  shadow(Math.round(X),Math.round(Y),Math.round(5*k));
  const A=S.a;let name='idle';if(f.atkA>0)name='atk';else if(f.mv)name=(q.f==1&&f.chg&&A.gal)?'gal':'walk';
@@ -198,6 +203,7 @@ function drawFlag(q){const al=q.figs.filter(f=>!f.dead&&!f.gone);if(!al.length||
  const hp=al.reduce((a,f)=>a+f.hp,0)/q.hpMax;
  ctx.fillStyle='#000';ctx.fillRect(mx-7,y-1,14,9);ctx.fillStyle=q.hero?'#f0c040':q.side=='p'?'#3a6ad0':'#d04040';ctx.fillRect(mx-6,y,12,7);
  PIX.drawText(ctx,String(q.f),mx-2,y+1,q.hero?'#000':'#fff',null,'left',1);
+ if(!q.hero&&q.tier>0){const nm=TIERN[q.tier],cl=['#c8b090','#c89050','#e08a40','#c0d0e8'][q.tier];ctx.fillStyle='#000';ctx.fillRect(mx-9,y+9,18,9);ctx.fillStyle=cl;ctx.fillRect(mx-8,y+10,16,7);tx(nm,mx,y+10,'#1c1008','center',1,0)}
  ctx.fillStyle='#000';ctx.fillRect(mx-7,y+9,14,3);ctx.fillStyle=hp>.5?'#60d060':hp>.25?'#e0c040':'#e04040';ctx.fillRect(mx-6,y+10,Math.round(12*clamp(hp,0,1)),1)}
 function drawParts(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
@@ -248,7 +254,7 @@ function fieldButtons(){
  btn(px-30,py,28,13,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed');
  btn(px,py,26,13,muted?'OFF':'SND','#3a4a50','#5a7078','#1c2a30',true,()=>{muted=!muted},'mute');
  if(editing())btn(FX+W-54,FY+H-22,50,17,'AUTO','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')
- if(editing()){const cur=formOf(pv);['방진','학익진','종대'].forEach((n,i)=>btn(FX+4+i*50,FY+4,48,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
+ if(editing()){const cur=formOf(pv);btn(FX+156,FY+4,44,15,'흡수','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'absorb');['방진','학익진','종대'].forEach((n,i)=>btn(FX+4+i*50,FY+4,48,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
 // ---------- 하단 대기 부대 ----------
 function drawBench(){
  const ents=army,n=ents.length,step=Math.min(48,Math.floor(594/Math.max(n,12))),cw=step-2;
@@ -257,7 +263,7 @@ function drawBench(){
   const on=b===selE;
   bev(ctx,x,y,cw,20,on?'#6a5420':'#244878',on?'#f0c040':'#5898e8',on?'#3a2c10':'#142848',b.hero?'#f0c040':'#10141c');
   ctx.drawImage(PS['w'+b.f],x+3,y+3);
-  tx(b.hero?'H':'X'+b.n,x+3,y+14,b.hero?'#ffd040':'#f8e688','left',1);
+  tx(b.hero?'H':TIERN[b.tier||0],x+3,y+14,b.hero?'#ffd040':'#f8e688','left',1);
   if(cw>=36)tx(b.hero?b.hero.name.slice(0,2):TYPES[b.f].n.slice(0,2),x+15,y+4,b.hero?'#ffd040':'#fff','left',1,0);
   hit(x,y,cw,20,()=>tapEnt(b),'b'+i)}}
 // ---------- 탭·팝업 ----------
@@ -326,6 +332,6 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  updReels(dt);if(seq)updSeq(dt);
  render(T,dt);requestAnimationFrame(loop)}
-function init(){Object.assign(SP,buildSprites());buildIcons();bakeShell();startStage();requestAnimationFrame(loop)}
+function init(){Object.assign(SP,buildSprites());SPT[1]=SP;buildIcons();bakeShell();startStage();requestAnimationFrame(loop)}
 init();
 window.__dbg={get st(){return st},get mode(){return mode},get phase(){return phase},get army(){return army},roll,goPlace,autoPlace,fight,get rollsLeft(){return rollsLeft},get seq(){return seq},reels,get ui(){return ui},hits,get selE(){return selE},get pv(){return pv}};

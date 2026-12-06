@@ -141,14 +141,14 @@ function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h
   if(n/tot<.45)continue;let i=best;if(dark>=2){for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const j=(yy*w+xx)*4;if(sg[j+3]>40&&sg[j]+sg[j+1]+sg[j+2]<150){i=j;yy=y1+1;break}}}
   const q=(y*ow+x)*4;od.data[q]=sg[i];od.data[q+1]=sg[i+1];od.data[q+2]=sg[i+2];od.data[q+3]=255}
  og.putImageData(od,0,0);return o}
-function buildOne(f,team){const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;
+function buildOne(f,team,mat){const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;
  const names=Object.keys(anims),cw=Math.ceil(D.W*SHR),ch=Math.ceil(D.H*SHR),N=5,at=mk(cw*N,ch*names.length),ag=at.getContext('2d');const A={};
  names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<anims[nm];i++){const c=mk(D.W,D.H),g=c.getContext('2d');
-  const o={g,type:f,prop:'S',mat:team=='h'?'iron':'leather',team,fx:D.fx,fy:D.fy,pose:pose(f,nm,i)};
+  const o={g,type:f,prop:'S',mat:mat||'leather',team,fx:D.fx,fy:D.fy,pose:pose(f,nm,i)};
   if(f==1)ride(o);else foot(o);outline(c);const sc=shrink(c,SHR);ag.drawImage(sc,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,(D.fx+.5)*SHR,(D.fy+1)*SHR])}});
  return{at,A}}
-window.buildSprites=function(){const out={};
- for(let f=1;f<=6;f++){const v={};let A;for(const t of['p','e','h']){const o=buildOne(f,t);v[t]=o.at;A=o.A}
+window.buildSprites=function(mat){const out={};
+ for(let f=1;f<=6;f++){const v={};let A;for(const t of['p','e']){const o=buildOne(f,t,mat);v[t]=o.at;A=o.A}
   const w=mk(v.p.width,v.p.height),g=w.getContext('2d');g.drawImage(v.p,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);v.w=w;out[f]={v,a:A}}
  return out};
 RAMP.black=['#0c0c14','#24243a','#464664','#8484a8'];RAMP.white=['#9aa4b8','#d0d8e8','#f0f4fc','#ffffff'];RAMP.blue=['#1c3a88','#2c58c8','#4a86f4','#a8ccff'];

@@ -1,5 +1,5 @@
 'use strict';
-const VW=800,VH=450,W=596,H=356,FX=164,FY=46,ZX0=28,ZX1=268,ZY0=156,ZY1=340,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],HPB=400,DPB=10,MAXN=6;
+const VW=800,VH=450,W=596,H=356,FX=164,FY=46,ZX0=28,ZX1=268,ZY0=156,ZY1=340,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],HPB=400,DPB=10,MAXN=6,TM=[1,2.3,5.3,12.2],TIERN=['천','가죽','구리','철'],MAT4=['cloth','leather','bronze','iron'];
 const HC=Math.ceil(W/12),HR=Math.ceil(H/12);
 const TYPES={
  1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
@@ -67,12 +67,12 @@ let curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?17:11,sy:f==1?15:11}}
-function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0){
- const q={id:++SID,side,f,n,hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
- q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:n,rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1):1;
+function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
+ const q={id:++SID,side,f,n,tier,hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
+ q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const um=side=='p'?1+.1*save.up.hp[f]:1,ua=side=='p'?1+.1*save.up.atk[f]:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar:HPB*n/f*lvMul(lv))*um;
- q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar:DPB*t.iv*t.m*lvMul(lv)/f)*ua;
+ const um=side=='p'?1+.1*save.up.hp[f]:1,ua=side=='p'?1+.1*save.up.atk[f]:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar:HPB*tm*lvMul(lv))*um;
+ q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar:DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
   const fg={q,r,k,x:0,y:0,hp:hp/nf,max:hp/nf,cd:rnd(0,t.iv),face:q.dir,dead:false,gone:false,tg:null,rt:rnd(0,.3),kx:0,ky:0,flash:0,atkT:0,atkA:0,ph:eid?((eid*37+i*11)%60)/10:rnd(0,6),mv:false,first:true,chg:false,dust:0};
@@ -86,8 +86,8 @@ function startStage(){
  enemyP=mkEnemy();
  resetReels();lastLog='굴리기 버튼으로 주사위를 한 개씩 돌려 병력을 모으세요.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
-function mkEnemy(){return st.e.map(([c,l,f,n],k)=>mkSquad('e',f,n,st.lv,null,c,l,(jit(k,0)-.5)*10,(jit(k,1)-.5)*8))}
-const mkMine=b=>mkSquad('p',b.f,b.n,lvOf(b.f),b.hero,bandC(b.x),bandL(b.y),0,0,[b.x,b.y],b.id);
+function mkEnemy(){return st.e.map(([c,l,f,n],k)=>{const m=n/f,tr=m<1.6?0:m<3.4?1:m<7?2:3;return mkSquad('e',f,n,st.lv,null,c,l,(jit(k,0)-.5)*10,(jit(k,1)-.5)*8,null,0,tr)})}
+const mkMine=b=>mkSquad('p',b.f,b.f,lvOf(b.f),b.hero,bandC(b.x),bandL(b.y),0,0,[b.x,b.y],b.id,b.tier||0);
 function rebuildPV(){pv=army.map(b=>{const q=mkMine(b);q.ent=b;return q})}
 // 배치 구역 안에서 다른 부대와 겹치지 않는 가장 가까운 자리
 const zc=(x,y)=>[clamp(x,ZX0,ZX1),clamp(y,ZY0,ZY1)];
@@ -95,12 +95,17 @@ function freeSpot(x,y,ign){[x,y]=zc(x,y);const ok=(px,py)=>army.every(o=>o===ign
  for(let r=6;r<160;r+=6)for(let k=0;k<Math.max(8,Math.round(r/3));k++){const a=k/Math.max(8,Math.round(r/3))*6.283+r,p=zc(x+Math.cos(a)*r,y+Math.sin(a)*r*.8);if(ok(p[0],p[1]))return p}
  return[x,y]}
 function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}return best}
-function placeNew(e){e.id=++EID;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero)pendingFx.push(e);
+function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero)pendingFx.push(e);
  parts.push({ring:1,x:e.x,y:e.y,r:2,dr:70,life:.45,max:.45,col:'#ffffff'});sfx('pop');rebuildPV()}
 function pickHero(f,tier){const list=HEROES[f][tier];let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
-function addUnits(f,n){
- for(const b of army){if(b.hero||b.f!=f||b.n>=MAXN)continue;const add=Math.min(n,MAXN-b.n);b.n+=add;n-=add;if(!n)return}
- while(n>0){const k=Math.min(n,MAXN);placeNew({f,n:k});n-=k}}
+function addUnits(f){placeNew({f,n:f,tier:0})}
+// ===== 흡수: 같은 병종·같은 단계 2부대 → 한 단계 위 1부대 (천→가죽→구리→철) =====
+const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
+function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
+ parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
+ parts.push({txt:'승급! '+TIERN[b.tier],x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
+function absorbAll(){let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
+ lastLog=n?`흡수 ${n}회! 부대 수가 줄고 장비가 승급했어요.`:'흡수할 같은 병종·같은 단계 부대가 없어요.';renderUI();return n}
 // ===== 전투 =====
 function fight(){
  if(phase!='prep'||seq||mode!='edit')return;ac();
@@ -251,7 +256,7 @@ function updReels(dt){for(const r of reels){const s=r.sp;if(!s){r.glow=Math.max(
   if(u>=1){dx.R=s.R1;dx.z=0;bounceFx(r,1);fin(r)}}}}
 function fin(r){const s=r.sp,dx=r.dx;dx.z=0;dx.tilt=0;dx.R=FROT[s.v];dx.x=s.tx;dx.y=s.ty;r.sp=null;onStop(r.i,s.v)}
 function onStop(i,v){const r=reels[i];r.val=v;r.glow=1;rd.vals.push(v);sfx('thud');sfx('reveal');shk=Math.max(shk,4);
- save.xp[v]++;addUnits(v,v);persist();rdLog.push(`${TYPES[v].n} ${v}기 합류`);lastLog=rdLog.join('\n');
+ save.xp[v]++;addUnits(v);persist();rdLog.push(`${TYPES[v].n} ${v}기 합류`);lastLog=rdLog.join('\n');
  rd.idx++;if(rd.idx>=st.d)endRound()}
 function endRound(){const cnt={};rd.vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[];
  for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A',h=pickHero(+v,tier);placeNew({f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}});
@@ -265,7 +270,7 @@ function updSeq(dt){const s=seq;s.pt+=dt;
  else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){if(s.queue.length){s.cur=s.queue.shift();s.pt=0;s.fl={};s.sfxA=0}else{seq=null;fireHeroFx();afterRound()}}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
- const list=[...army].sort((a,b)=>((b.hero?100:0)+b.n/b.f*10)-((a.hero?100:0)+a.n/a.f*10)),slots=[];
+ const list=[...army].sort((a,b)=>((b.hero?100:0)+TM[b.tier||0]*10)-((a.hero?100:0)+TM[a.tier||0]*10)),slots=[];
  for(let l=0;l<3;l++)slots.push([PX[0],LY[l]]);for(let l=0;l<3;l++)slots.push([PX[1],LY[l]]);for(let l=0;l<3;l++)slots.push([PX[2],LY[l]]);
  const take=pred=>{const k=list.findIndex(pred);return k<0?null:list.splice(k,1)[0]},put=(e,s)=>{if(e){e.x=s[0]+rnd(-5,5);e.y=s[1]+rnd(-5,5)}};
  for(let l=0;l<3;l++){const ef=st.e.filter(s=>s[1]==l).sort((a,b)=>a[0]-b[0])[0],want=ef?Object.keys(BEATS).find(k=>BEATS[k]==ef[2]):null;
@@ -282,7 +287,7 @@ const FORMS={
  '종대':{d:'가운데 줄에 전·중·후열로 길게, 남는 병력은 양옆',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
 const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
 function applyForm(name){
- const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+e.n/e.f*10+e.n;
+ const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+TM[e.tier||0]*10+e.n;
  const rest=[...army].sort((a,b)=>pw(b)-pw(a)),cellMem=F.cells.map(()=>[]);
  const take=k=>{const i=rest.findIndex(e=>k=='A'||(k=='M')==M(e));return i<0?null:rest.splice(i,1)[0]};
  F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});
