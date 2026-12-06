@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>병사 도트 시안</title>
+<style>
+body{margin:0;background:#1d2a30;color:#f4e6cc;font:14px/1.5 "Malgun Gothic","Noto Sans KR",sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px;color:#f8d878;border-bottom:1px solid #4a5a60;padding-bottom:4px}
+p{margin:4px 0;color:#c8d4d8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.cell{background:linear-gradient(#6c9ad0 0,#6c9ad0 48%,#78a850 48%,#8cc060 100%);border:2px solid #0e1518;border-radius:4px;padding:6px 4px 2px;text-align:center}
+.cell.sand{background:#b89870}
+.cell canvas{image-rendering:pixelated;display:block;margin:0 auto}
+.cell small{display:block;color:#fff;text-shadow:1px 1px #000;font-size:12px}
+.tag{display:inline-block;background:#f8d878;color:#2a1a0a;font-weight:bold;border-radius:3px;padding:0 6px;margin-right:6px}
+</style></head><body>
+<h1>병사 도트 시안 (1.5배 크기)</h1>
+<p>세 가지 스타일(A·B·C)을 같은 조건으로 그렸습니다. 어느 스타일이 마음에 드는지 알려주세요. 섞어서 고르셔도 됩니다.</p>
+<div id="root"></div>
+<script src="../src/sprites.js"></script>
+<script src="soldiers.js"></script>
+<script>
+const NAMES={3:'검병',2:'극병',5:'창병',4:'연노병',6:'궁병',1:'기병'},Z=4;
+const root=document.getElementById('root');
+function cell(c,label,z,cls){const d=document.createElement('div');d.className='cell '+(cls||'');c.style.width=c.width*z+'px';c.style.height=c.height*z+'px';d.appendChild(c);const s=document.createElement('small');s.textContent=label;d.appendChild(s);return d}
+function sec(title,desc){const h=document.createElement('h2');h.textContent=title;root.appendChild(h);if(desc){const p=document.createElement('p');p.textContent=desc;root.appendChild(p)}const r=document.createElement('div');r.className='row';root.appendChild(r);return r}
+// 1) 현재 vs 시안 크기 비교
+{const r=sec('현재 크기와 비교','왼쪽이 현재(1배) 검병·기병, 오른쪽이 시안(1.5배)입니다. 실제 게임 화면과 같은 배율(5배 확대)로 비교합니다.');
+ const S=buildSprites();for(const f of[3,1]){const fr=S[f].a.idle[0],c=document.createElement('canvas');c.width=fr[2];c.height=fr[3];c.getContext('2d').drawImage(S[f].v.p,fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);r.appendChild(cell(c,'현재 '+NAMES[f],Z))}
+ for(const s of['A','B','C']){r.appendChild(cell(makeSoldier(3,s,'leather','p'),s+' 검병',Z))}}
+// 2) 스타일별 6병종
+for(const s of['A','B','C']){const r=sec('스타일 '+SOLDIER_META.ST[s].name,'가죽 장비 기준, 6병종(아군 청색).');
+ for(const t of[3,2,5,4,6,1])r.appendChild(cell(makeSoldier(t,s,'leather','p'),NAMES[t],Z))}
+// 3) 재료 성장
+for(const s of['A','B','C']){const r=sec('성장 단계 · 스타일 '+s,'천 → 가죽 → 구리 → 철 (갑옷·투구·무기 날이 함께 바뀝니다). 위: 검병, 아래: 기병·창병.');
+ for(const m of['cloth','leather','bronze','iron'])r.appendChild(cell(makeSoldier(3,s,m,'p'),SOLDIER_META.MAT[m].name,Z));
+ const r2=document.createElement('div');r2.className='row';r2.style.marginTop='8px';root.appendChild(r2);
+ for(const m of['cloth','leather','bronze','iron'])r2.appendChild(cell(makeSoldier(1,s,m,'p'),'기병 '+SOLDIER_META.MAT[m].name,4));
+ const r3=document.createElement('div');r3.className='row';r3.style.marginTop='8px';root.appendChild(r3);
+ for(const m of['cloth','leather','bronze','iron'])r3.appendChild(cell(makeSoldier(5,s,m,'p'),'창병 '+SOLDIER_META.MAT[m].name,Z))}
+// 4) 적군 색
+{const r=sec('적군(붉은색) 예시','A·B·C 철 검병.');for(const s of['A','B','C'])r.appendChild(cell(makeSoldier(3,s,'iron','e'),s+' 적 검병',Z))}
+</script></body></html>
