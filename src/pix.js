@@ -59,8 +59,10 @@ const PIX=(()=>{
     g.font='bold 10px '+KFONT;g.textBaseline='top';g.fillStyle='#fff';g.fillText(ch,1,0);const d=g.getImageData(0,0,12,12),o=g.createImageData(12,12);
     for(let i=0;i<d.data.length;i+=4){if(d.data[i+3]>96){o.data[i]=o.data[i+1]=o.data[i+2]=255;o.data[i+3]=255}}g.clearRect(0,0,12,12);g.putImageData(o,0,0);return gcache[ch]=c}
   function ktint(ch,col){const k=ch+col;if(tcache[k])return tcache[k];const m=kmask(ch),c=document.createElement('canvas');c.width=12;c.height=12;const g=c.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,12,12);return tcache[k]=c}
+  const mctx=document.createElement('canvas').getContext('2d');mctx.font='bold 10px '+KFONT;
   const isLat=ch=>!!GLYPHS[ch.toUpperCase()];
-  function width(str,sc=1){let w=0;for(const ch of String(str))w+=(isLat(ch)?6:10)*sc;return w-sc}
+  const pureLatin=s=>{for(const ch of s)if(ch!==' '&&!isLat(ch))return false;return true};
+  function width(str,sc=1){str=String(str);if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
   // outline: 0 없음 / 1 그림자 / 2 8방향 외곽선
   function drawText(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
     const str = String(text), totalW = width(str, sc);
@@ -68,18 +70,25 @@ const PIX=(()=>{
     if (align === 'center') sx = Math.round(x - totalW / 2);
     else if (align === 'right') sx = Math.round(x - totalW);
     const sy = Math.round(y);
-    const mixed = [...str].some(ch => ch !== ' ' && !GLYPHS[ch.toUpperCase()]);
+    if (!pureLatin(str)) { // 한글 포함: 벡터 글꼴(기기 해상도로 선명하게)
+      ctx.save();ctx.font='bold '+(10*sc)+'px '+KFONT;ctx.textBaseline='top';ctx.textAlign='left';
+      const ty=sy-sc;
+      if (shadow && outline !== 0) {
+        ctx.fillStyle = shadow;
+        if (outline === 2) { for (const [ox, oy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) ctx.fillText(str, sx + ox * sc, ty + oy * sc); }
+        else { ctx.fillText(str, sx + sc, ty + sc); }
+      }
+      ctx.fillStyle = color; ctx.fillText(str, sx, ty); ctx.restore(); return;
+    }
     const pass = (ox, oy, col) => {
       let cx = sx + ox;
       for (const ch of str) {
         const g = GLYPHS[ch.toUpperCase()];
         if (g) {
           ctx.fillStyle = col;
-          const ly = sy + oy + (mixed ? 2 * sc : 0);
-          for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (g[r][c] === '1') ctx.fillRect(cx + c * sc, ly + r * sc, sc, sc);
+          for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (g[r][c] === '1') ctx.fillRect(cx + c * sc, sy + oy + r * sc, sc, sc);
           cx += 6 * sc;
-        } else if (ch === ' ') cx += 4 * sc;
-        else { ctx.drawImage(ktint(ch, col), 0, 0, 12, 12, cx, sy + oy - sc, 12 * sc, 12 * sc); cx += 10 * sc; }
+        } else cx += 4 * sc;
       }
     };
     if (shadow && outline !== 0) {
