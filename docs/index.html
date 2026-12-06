@@ -1005,6 +1005,21 @@ function autoPlace(){
  for(let l=0;l<3;l++)put(take(x=>x.f==6)||take(()=>true),slots[6+l]);
  for(const e of list){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1]}
  selE=null;renderUI()}
+// ===== 진형 샘플: 보유 부대를 진형 유형에 맞춰 자동 배치 =====
+// 셀=[열(0전·1중·2후), 줄(0위·1중·2아래), 선호 M근접/R원거리/A무엇이든]
+const FORMS={
+ '방진':{d:'전열 3줄 모두 근접으로 채우고 원거리는 뒤에서 지원',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
+ '학익진':{d:'위·아래 날개에 병력을 모으고 가운데는 한 곳만',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
+ '종대':{d:'가운데 줄에 전·중·후열로 길게, 남는 병력은 양옆',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
+const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
+function applyForm(name){
+ const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+e.n/e.f*10+e.n;
+ const rest=[...army].sort((a,b)=>pw(b)-pw(a)),cellMem=F.cells.map(()=>[]);
+ const take=k=>{const i=rest.findIndex(e=>k=='A'||(k=='M')==M(e));return i<0?null:rest.splice(i,1)[0]};
+ F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});
+ let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
+ F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
+ selE=null;lastLog='진형 '+name+' 배치 완료. 끌어서 더 다듬을 수 있어요.';renderUI()}
 function endBattle(win){
  const reward=win?30+10*save.stage:10;save.gold+=reward;
  if(win){const last=save.stage>=STAGES.length-1;if(!last)save.stage++;persist();
@@ -1382,7 +1397,8 @@ function fieldButtons(){
  const px=FX+W-30,py=FY+4;
  btn(px-30,py,28,13,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed');
  btn(px,py,26,13,muted?'OFF':'SND','#3a4a50','#5a7078','#1c2a30',true,()=>{muted=!muted},'mute');
- if(editing())btn(FX+W-54,FY+H-22,50,17,'AUTO','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')}
+ if(editing())btn(FX+W-54,FY+H-22,50,17,'AUTO','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')
+ if(editing()){const cur=formOf(pv);['방진','학익진','종대'].forEach((n,i)=>btn(FX+4+i*50,FY+4,48,15,n,cur==n?'#2f7a3c':'#4a5a7a',cur==n?'#58c868':'#7a8ab0',cur==n?'#14481e':'#222c44',true,()=>{applyForm(n)},'form'+i))}}
 // ---------- 하단 대기 부대 ----------
 function drawBench(){
  const ents=army,n=ents.length,step=Math.min(48,Math.floor(594/Math.max(n,12))),cw=step-2;
@@ -1424,8 +1440,14 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
    tx('DICE '+s_.d,cx+(cw-4)/2,cy+46,cur?'#ffe890':'#7a4a24','center',1,0);hit(cx,cy,cw-4,chh,()=>{pickStage(i);return true},'st'+i)});
   tx('원하는 스테이지를 골라 바로 시작할 수 있어요 (주사위 1~3개)',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='FORM'){PIX.drawText(ctx,'FORMATION',x+w/2,y+7,c,sh,'center',1);
-  const L=['방진: 전열 3곳 모두 배치','  전열이 받는 피해 -20%','학익진: 좌우 줄 2곳+, 가운데 비움','  측면·후방 공격 강화','종대: 중열 3곳 모두 배치','  중열 공격력 +20%','','측면 +20%, 후방 +40%','기병 돌격 첫 타 2.2배','병력이 많이 죽으면 궤주'];
-  L.forEach((s_,i)=>tx(s_,x+12,y+26+i*17,i%3==0&&i<6?'#7a2410':c,'left',1,0))}}
+  const cur=formOf(pv);Object.keys(FORMS).forEach((n,i)=>{const ry=y+22+i*52,on=editing(),F=FORMS[n],act=cur==n;
+   bev(ctx,x+6,ry,w-12,48,act?'#bcd8a0':on?'#d8c5a3':'#b8a88a',act?'#dcf0c0':'#ecdcb8','#a88c62','#180c08');
+   for(let ll=0;ll<3;ll++)for(let cc=0;cc<3;cc++){const occ=F.mini.some(m=>m[0]==cc&&m[1]==ll);ctx.fillStyle=occ?'#c03030':'#a8987a';ctx.fillRect(x+14+(2-cc)*12,ry+8+ll*12,10,10);if(occ){ctx.fillStyle='#ff9080';ctx.fillRect(x+14+(2-cc)*12,ry+8+ll*12,10,2)}}
+   tx(n+(act?'  (적용 중)':''),x+60,ry+8,'#7a2410','left',1,0);
+   const words=F.d.match(/.{1,17}/g)||[F.d];words.forEach((t_,k)=>tx(t_,x+60,ry+20+k*11,'#3b2414','left',1,0));
+   if(on)hit(x+6,ry,w-12,48,()=>{applyForm(n);return true},'fm'+i)});
+  tx(editing()?'눌러서 보유 부대를 진형대로 자동 배치':'굴림을 마친 뒤 진형을 적용할 수 있어요',x+w/2,y+h-26,'#5a4430','center',1,0);
+  tx('측면 +20%, 후방 +40%  /  기병 돌격 첫 타 2.2배',x+w/2,y+h-13,'#5a4430','center',1,0)}}
 // ---------- 모달 ----------
 function drawModal(dt){const m=ui.modal;if(!m)return;m.t+=dt;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,VW,VH);
  const w=240,lines=m.lines.filter(Boolean),h=48+lines.length*14+26,x=CX-w/2,y=(VH-h)/2|0;

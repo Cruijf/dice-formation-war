@@ -274,6 +274,21 @@ function autoPlace(){
  for(let l=0;l<3;l++)put(take(x=>x.f==6)||take(()=>true),slots[6+l]);
  for(const e of list){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1]}
  selE=null;renderUI()}
+// ===== 진형 샘플: 보유 부대를 진형 유형에 맞춰 자동 배치 =====
+// 셀=[열(0전·1중·2후), 줄(0위·1중·2아래), 선호 M근접/R원거리/A무엇이든]
+const FORMS={
+ '방진':{d:'전열 3줄 모두 근접으로 채우고 원거리는 뒤에서 지원',cells:[[0,0,'M'],[0,1,'M'],[0,2,'M'],[1,1,'R'],[1,0,'R'],[1,2,'R'],[2,1,'A'],[2,0,'A'],[2,2,'A']],mini:[[0,0],[0,1],[0,2],[1,1],[2,1]]},
+ '학익진':{d:'위·아래 날개에 병력을 모으고 가운데는 한 곳만',cells:[[0,0,'M'],[0,2,'M'],[1,0,'M'],[1,2,'M'],[2,1,'R',1],[2,0,'R'],[2,2,'R']],mini:[[0,0],[1,0],[0,2],[1,2],[2,1]]},
+ '종대':{d:'가운데 줄에 전·중·후열로 길게, 남는 병력은 양옆',cells:[[0,1,'M'],[1,1,'R'],[2,1,'A'],[1,0,'M'],[1,2,'M'],[2,0,'R'],[2,2,'R']],mini:[[0,1],[1,1],[2,1],[1,0],[1,2]]}};
+const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
+function applyForm(name){
+ const F=FORMS[name];if(!F||!army.length)return;const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+e.n/e.f*10+e.n;
+ const rest=[...army].sort((a,b)=>pw(b)-pw(a)),cellMem=F.cells.map(()=>[]);
+ const take=k=>{const i=rest.findIndex(e=>k=='A'||(k=='M')==M(e));return i<0?null:rest.splice(i,1)[0]};
+ F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});
+ let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
+ F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
+ selE=null;lastLog='진형 '+name+' 배치 완료. 끌어서 더 다듬을 수 있어요.';renderUI()}
 function endBattle(win){
  const reward=win?30+10*save.stage:10;save.gold+=reward;
  if(win){const last=save.stage>=STAGES.length-1;if(!last)save.stage++;persist();
