@@ -40,7 +40,7 @@ function hatX(r,o,x,y,w,h,K){const k=o.skin,ex=k.extra,T=(o.T||TEAM[o.team]);
  if(ex=='scholar'){r(x-1,y-8,w+2,7,RAMP.white[2]);r(x-1,y-8,w+2,1,RAMP.white[3]);r(x,y-10,w,2,RAMP.white[1]);r(x+w/2-1,y-11,2,1,RAMP.gold[2]);r(x-1,y-2,w+2,1,RAMP.blue[1]);r(x-4,y-1,3,6,RAMP.white[1])}
  if(ex=='fan'){r(x+w+1,y+h+2,2,5,RAMP.wood[1]);for(let i=0;i<5;i++)r(x+w-1+i,y+h-2-Math.abs(i-2),1,4,i%2?RAMP.white[3]:RAMP.white[2])}}
 // ---------- 머리 ----------
-function head(r,o,x,y){const P=PROP[o.prop],K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=K.t,ty=o.type,w=P.hw,h=P.hh,sk=RAMP.skin,hr=o.hair||(ty==2||ty==5?RAMP.hair:RAMP.hair2);
+function head(r,o,x,y){const P=PROP[o.prop],K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=K.t,ty=o.type,w=P.hw,h=P.hh,hr=o.hair||(ty==2||ty==5?RAMP.hair:RAMP.hair2);const sk=(o.skin&&o.skin.face)||RAMP.skin;
  // 뒷머리
  r(x-1,y+2,2,h-3,hr[0]);r(x-1,y+2,1,h-4,hr[1]);
  // 얼굴
@@ -96,13 +96,40 @@ function weapon(r,o,fx,ty,hx,hy){const P=PROP[o.prop],K=(o.K||MATS[o.mat]),T=(o.
  if(o.type==6){const bx=fx+(P.tw>>1)+3,by=ty+2;for(let tt=-9;tt<=9;tt++){const x=bx+Math.round(3-tt*tt/27);r(x,by+tt,2,1,t==0?RAMP.wood[1]:t==1?RAMP.leather[2]:K.ramp[2])}
   line(r,bx,by-9,bx-3,by,'#fff4d8');line(r,bx,by+9,bx-3,by,'#fff4d8');r(bx-3,by,11,1,'#e8e0c8');r(bx+8,by-1,3,3,bl[2]);r(bx-4,by-1,2,3,T[2]);
   cyl(r,fx-(P.tw>>1)-3,ty-3,3,10,RAMP.leather);r(fx-(P.tw>>1)-2,ty-5,1,3,'#e8e0c8');r(fx-(P.tw>>1),ty-4,1,2,'#e8e0c8')}}
+// ---------- 영웅 전용 무기 (인물 상징물) ----------
+function hpole(r,bx,by,tx,ty,c0,c1){line(r,bx,by,tx,ty,c0,2);line(r,bx,by,tx,ty,c1,1)}
+function tassel(r,x,y,c){r(x,y,2,2,c[2]);r(x,y+2,2,3,c[1]);r(x+1,y+3,1,3,c[0])}
+function sword(r,bx,by,len,bl,tc){line(r,bx,by,bx+Math.round(len*.28),by-len,bl[1],2);line(r,bx+1,by,bx+Math.round(len*.28)+1,by-len,bl[3],1);r(bx-2,by-1,6,2,RAMP.gold[2]);r(bx-1,by+1,2,3,RAMP.wood[0]);r(bx+len*.28-.5,by-len-2,2,2,bl[3]);if(tc)tassel(r,bx+2,by+2,tc)}
+const HWF={
+ fangtian(r,o,bx,by,tx,ty,K){hpole(r,bx,by,tx,ty,'#4a1410','#8a2a1c');const b=RAMP.iron,g=RAMP.gold;
+  r(tx,ty-9,2,9,b[2]);r(tx,ty-9,1,9,b[3]);r(tx,ty-11,2,2,b[3]); // 중앙 창날
+  for(const sd of[-1,1]){const x=sd<0?tx-4:tx+3;r(x,ty-6,2,6,b[1]);r(x+(sd<0?0:1),ty-6,1,6,b[3]);r(x+(sd<0?1:-1),ty-7,1,1,b[3]);r(x+(sd<0?1:-1),ty,1,1,b[0])} // 월아 두 날
+  r(tx-3,ty-1,8,2,g[2]);r(tx-3,ty-1,8,1,g[3]);tassel(r,tx,ty+1,RAMP.red)},
+ crescent(r,o,bx,by,tx,ty,K){hpole(r,bx,by,tx,ty,'#3a2410','#6a4620');const b=RAMP.green,i=RAMP.iron,g=RAMP.gold;
+  for(let k=0;k<14;k++){const w=Math.round(2+4*Math.sin(k/13*3.14));r(tx-1,ty-k,w,1,i[1]);r(tx-1+w-1,ty-k,1,1,i[3]);r(tx-1,ty-k,1,1,b[2])}
+  r(tx+1,ty-15,2,2,i[3]);for(let k=0;k<3;k++)r(tx-3,ty-3-k*4,2,2,g[2]); // 용 이빨 장식
+  r(tx-2,ty+1,5,2,g[2]);tassel(r,tx,ty+3,RAMP.red)},
+ serpent(r,o,bx,by,tx,ty,K){hpole(r,bx,by,tx,ty,'#1c1018','#3a2a34');const i=RAMP.iron;
+  for(let k=0;k<15;k++){const x=tx-1+Math.round(1.6*Math.sin(k*1.2));r(x,ty-k,3,1,i[k%2?1:2]);r(x+2,ty-k,1,1,i[3])}
+  r(tx,ty-17,1,3,i[3]);r(tx-2,ty+1,5,2,RAMP.gold[1]);tassel(r,tx,ty+3,['#1c1018','#3a2a34','#5c4a58','#8a7a88'])},
+ dragon(r,o,bx,by,tx,ty,K){hpole(r,bx,by,tx,ty,'#6a4620','#bc884a');const i=RAMP.iron,tc=o.skin&&o.skin.tc||RAMP.white;
+  r(tx,ty-10,3,10,i[2]);r(tx,ty-10,1,10,i[3]);r(tx+1,ty-12,1,2,i[3]);r(tx-1,ty-1,5,2,RAMP.gold[2]);r(tx-1,ty-1,5,1,RAMP.gold[3]);tassel(r,tx,ty+1,tc)},
+ fan(r,o,bx,by,tx,ty,K){const cx=bx+3,cy=by-4,col=(o.skin&&o.skin.fanc)||RAMP.white;
+  r(cx,cy,2,7,RAMP.wood[1]);r(cx,cy,1,7,RAMP.wood[2]);r(cx-1,cy+7,4,1,RAMP.gold[2]);
+  for(let i=-4;i<=4;i++){const h=7-Math.abs(i)*.6|0;r(cx+1+i,cy-h,1,h,i%2?col[2]:col[3]);r(cx+1+i,cy-h,1,1,i%2?'#1a1a2a':'#3a3a4a')}
+  r(cx-3,cy-4,2,1,col[1]);r(cx+5,cy-4,2,1,col[1])},
+ sword(r,o,bx,by,tx,ty,K){sword(r,bx+1,by,17,RAMP.iron,(o.skin&&o.skin.tc)||RAMP.red)},
+ twin(r,o,bx,by,tx,ty,K){sword(r,bx+1,by,15,RAMP.iron,RAMP.green);const x=bx-9,y=by+2;line(r,x,y,x+4,y-9,RAMP.iron[1],2);line(r,x+1,y,x+5,y-9,RAMP.iron[3],1);r(x-2,y-1,5,2,RAMP.gold[2]);tassel(r,x+1,y+1,RAMP.green)},
+ broad(r,o,bx,by,tx,ty,K){const i=RAMP.iron;line(r,bx,by,bx+3,by-10,RAMP.wood[1],2);for(let k=0;k<13;k++){const w=2+(k>3&&k<11?2:0);r(bx+3+(k>>2),by-8-k,w,1,i[k%3?1:2]);r(bx+3+(k>>2)+w-1,by-8-k,1,1,i[3])}r(bx+2,by-9,5,2,RAMP.gold[2])}};
+function heroWeapon(r,o,bx,by,tx,ty,K){(HWF[o.hw]||HWF.sword)(r,o,bx,by,tx,ty,K)}
+const K_=o=>o.K||MATS[o.mat];
 function foot(o){const P=PROP[o.prop],g=o.g,r=R(g),fx=o.fx,fy=o.fy,ty=fy-P.lh-P.th,hx=fx-(P.hw>>1)+1,hy=ty-P.hh+2,pz=o.pose;
  legs(r,o,fx,fy);g.save();g.translate(pz.lean||0,-(pz.bob||0));body(r,o,fx,ty);
  const hand=[fx+(P.tw>>1)+1+(pz.hx||0),ty+P.th-3+(pz.hy||0)];
  if(o.type==6||o.type==4){cyl(r,fx+1,ty+1,hand[0]-fx+3,3,(o.T||TEAM[o.team]))}
- head(r,o,hx,hy);weapon(r,o,fx,ty,hand[0],hand[1]);r(hand[0]-1,hand[1]-1,3,3,(o.K||MATS[o.mat]).t>=3?RAMP.iron[2]:RAMP.skin[2]);g.restore()}
+ head(r,o,hx,hy);if(o.hw){const hl=o.hw=='fan'?0:o.hw=='sword'||o.hw=='twin'||o.hw=='broad'?0:1;if(o.hw=='fan'||o.hw=='sword'||o.hw=='twin'||o.hw=='broad')heroWeapon(r,o,hand[0],hand[1],hand[0],hand[1]-14,K_(o));else heroWeapon(r,o,hand[0]-1,hand[1]+8,hand[0]+3,hand[1]-17,K_(o))}else weapon(r,o,fx,ty,hand[0],hand[1]);r(hand[0]-1,hand[1]-1,3,3,(o.K||MATS[o.mat]).t>=3?RAMP.iron[2]:RAMP.skin[2]);g.restore()}
 // ---------- 기병 ----------
-function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=K.t,fy=o.fy,H=RAMP.horse,fx=o.fx,ly=fy-13;
+function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=K.t,fy=o.fy,H=o.horse||RAMP.horse,fx=o.fx,ly=fy-13;
  const pz=o.pose,ld=pz.ld||[0,0,0,0],ll=pz.ll||[0,0,0,0];[[-8,H[0]],[3,H[0]],[-12,H[1]],[8,H[1]]].forEach(([x,col],j)=>{cyl(r,fx+x+ld[j],ly+2,3,11-ll[j],[col,col,H[2],H[3]]);r(fx+x+ld[j],fy-2-ll[j],3,2,'#1c1018')});g.save();g.translate(0,-(pz.bob||0));
  line(r,fx-14,ly-2,fx-19,ly+7,RAMP.mane[1],2);line(r,fx-19,ly+7,fx-18,ly+11,RAMP.mane[0],2);
  blk(r,fx-14,ly-6,28,11,H);r(fx-12,ly-6,24,2,H[3]);r(fx-10,ly+3,22,2,H[0]);
@@ -120,7 +147,7 @@ function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||
  const sit=ly-6,tw=P.tw,th=P.th,rx=fx-2,ty=sit-th+1,x=rx-(tw>>1);
  cyl(r,rx-4,sit-2,3,5,RAMP.leather);cyl(r,rx,sit-2,3,5,RAMP.leather);r(rx-4,sit+2,4,2,RAMP.leather[0]);
  const oo=Object.assign({},o);body(r,oo,rx,ty);const hx=rx-(P.hw>>1)+1,hy=ty-P.hh+2;head(r,oo,hx,hy);
- const hh=[rx+(tw>>1)+2+(pz.hx||0),ty+th-2+(pz.hy||0)];line(r,hh[0]-3,hh[1]+7,hh[0]+8,hh[1]-24,RAMP.wood[1],2);line(r,hh[0]-3,hh[1]+7,hh[0]+7,hh[1]-24,RAMP.wood[2],1);line(r,hh[0]+8,hh[1]-24,hh[0]+10,hh[1]-30,K.blade[1],3);r(hh[0]+9,hh[1]-32,2,3,K.blade[3]);r(hh[0]+5,hh[1]-22,5,2,T[2]);r(hh[0]+6,hh[1]-20,3,4,T[0]);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore()}
+ const hh=[rx+(tw>>1)+2+(pz.hx||0),ty+th-2+(pz.hy||0)];if(o.hw){heroWeapon(r,o,hh[0]-2,hh[1]+5,hh[0]+4,hh[1]-14,K);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore();return}line(r,hh[0]-3,hh[1]+7,hh[0]+8,hh[1]-24,RAMP.wood[1],2);line(r,hh[0]-3,hh[1]+7,hh[0]+7,hh[1]-24,RAMP.wood[2],1);line(r,hh[0]+8,hh[1]-24,hh[0]+10,hh[1]-30,K.blade[1],3);r(hh[0]+9,hh[1]-32,2,3,K.blade[3]);r(hh[0]+5,hh[1]-22,5,2,T[2]);r(hh[0]+6,hh[1]-20,3,4,T[0]);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore()}
 
 // ---------- 애니메이션 프레임 ----------
 const DEF={3:{W:40,H:50,fx:15,fy:47},2:{W:40,H:50,fx:15,fy:47},5:{W:40,H:50,fx:15,fy:47},4:{W:40,H:50,fx:15,fy:47},6:{W:40,H:50,fx:15,fy:47},1:{W:52,H:62,fx:20,fy:59}};
@@ -162,14 +189,19 @@ const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염
  '왕평':['iron','green','hair2','green','short','',''],'마충':['bronze','red','hair','red','','',''],'진식':['leather','blue','hair2','blue','','',''],'강유':['blue','white','hair','blue','','',''],'제갈량':['white','white','hair','white','long','','scholar'],
  '고순':['black','red','hair','red','short','',''],'문추':['bronze','red','hair2','red','long','',''],'장합':['iron','purple','hair','purple','','',''],'장비':['black','black','hair','black','long','','wild'],'조운':['white','white','hair','white','','',''],
  '엄안':['iron','red','hair','red','long','white',''],'정봉':['green','green','hair2','green','','',''],'손상향':['red','pink','hair','red','','',''],'하후연':['black','red','hair','red','','',''],'황충':['bronze','red','hair','red','long','white','']};
+const HW={'여포':'fangtian','관우':'crescent','장비':'serpent','조운':'dragon','마초':'dragon','강유':'dragon','제갈량':'fan','사마의':'fan','방통':'fan','유비':'twin','조조':'sword','주유':'sword','손권':'sword','손책':'sword','손견':'broad','허저':'broad','감녕':'broad','황개':'broad'};
+const HTC={'조운':RAMP.white,'마초':RAMP.red,'강유':RAMP.blue,'조조':RAMP.purple,'주유':RAMP.blue,'손권':RAMP.green,'손책':RAMP.orange};
+const HFC={'사마의':['#6a6a78','#9a9aa8','#c4c4d0','#e8e8f0'],'방통':['#8a7a50','#c4b080','#e8d8a8','#fff4d0']};
+const HHORSE={'마초':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'공손찬':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'마대':null};
+const HFACE={'관우':['#8a2418','#c04030','#e06048','#f09080'],'장비':['#4a2c20','#6a4030','#8a5a44','#a87458']};
 const HSP={};
 window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||(window.HSKIN&&HSKIN(name))||['iron','red','hair','red','','',''];
- const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
+ const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6],tc:HTC[name],fanc:HFC[name],face:HFACE[name]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
   T=RAMP[k[0]=='white'?'white':k[0]=='black'?'black':k[0]=='green'?'green':k[0]=='red'?'red':k[0]=='blue'?'blue':k[0]=='bronze'?'orange':k[0]=='leather'?'blue':'blue'];
- const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;const names=Object.keys(anims),cw=Math.ceil(D.W*SHR),ch=Math.ceil(D.H*SHR),at=mk(cw*5,ch*names.length),ag=at.getContext('2d');const A={};
+ const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;const names=Object.keys(anims),cw=D.W,ch=D.H,at=mk(cw*5,ch*names.length),ag=at.getContext('2d');const A={};
  names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<anims[nm];i++){const c=mk(D.W,D.H),g=c.getContext('2d');
-  const o={g,type:f,prop:'S',mat:'iron',team:'p',K,T,cape:RAMP[k[1]],hair:RAMP[k[2]],plume:RAMP[k[3]],skin,fx:D.fx,fy:D.fy,pose:pose(f,nm,i)};
-  if(f==1)ride(o);else foot(o);outline(c);ag.drawImage(shrink(c,SHR),i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,(D.fx+.5)*SHR,(D.fy+1)*SHR])}});
+  const o={g,type:f,prop:'S',mat:'iron',team:'p',K,T,cape:RAMP[k[1]],hair:RAMP[k[2]],plume:RAMP[k[3]],skin,fx:D.fx,fy:D.fy,pose:pose(f,nm,i),hw:HW[name],horse:HHORSE[name]};
+  if(f==1)ride(o);else foot(o);outline(c);ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx+.5,D.fy+1])}});
  const w=mk(at.width,at.height),g=w.getContext('2d');g.drawImage(at,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);
  return HSP[key]={v:{h:at,w},a:A}};
 window.SAGA={RAMP,MATS,TEAM,foot,ride,outline,mk};
