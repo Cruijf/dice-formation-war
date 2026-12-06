@@ -58,9 +58,10 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
  case 'fanfare':[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'square',.07,f,i*.13));break;
  case 'win':[523,659,784,1047].forEach((f,i)=>tone(f,.4,'square',.07,f,i*.15));break;
  case 'lose':[392,330,262,196].forEach((f,i)=>tone(f,.4,'triangle',.1,f,i*.2));break;
+ case 'bounce':noise(.06,.12-(x||0)*.02,rnd(500,900),'bandpass');tone(150-(x||0)*10,.07,'square',.05,80);break;
  case 'tick':tone(220+Math.min(x||0,12)*30,.03,'square',.03);break;
  case 'pop':tone(500,.08,'square',.04,900);break;}}
-let bg,selE=null;
+let bg,selE=null,tparts=[],tshk=0;
 let curTag='',teamR=1,st,bench=[],grid=Array(9).fill(null),pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
@@ -194,27 +195,55 @@ const TEAM={p:'#4a7ee0',e:'#d84a4a',h:'#f0c040'};
 const SP={};
 // ===== 주사위 릴 =====
 let mode='roll',rd={idx:0,vals:[]},rdLog=[];
-const VM=12;
-const reels=[0,1,2].map(i=>({i,pos:0,val:0,sp:null,seed:i*7+3,ov:{},glow:0,spd:0}));
-const symAt=(r,c)=>{if(r.ov[c]!=null)return r.ov[c];let h=Math.imul(c+r.seed*131,2654435761)>>>0;h=(h^(h>>>15))>>>0;h=Math.imul(h,2246822519)>>>0;h=(h^(h>>>13))>>>0;return 1+h%6};
-function resetReels(){for(const r of reels){r.sp=null;r.val=0;r.ov={};r.glow=0;r.pos=0}}
+const reels=[0,1,2].map(i=>({i,val:0,sp:null,glow:0,dx:null}));
+// ----- 3D 주사위 물리(트레이 바닥에서 던져 튕기며 굴러 멈춘다) -----
+const PI=Math.PI,M3={
+ mul:(a,b)=>{const o=Array(9);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o},
+ rx:a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},ry:a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},
+ ax:(x,y,z,a)=>{const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const c=Math.cos(a),s=Math.sin(a),t=1-c;return[t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c]},
+ T:a=>[a[0],a[3],a[6],a[1],a[4],a[7],a[2],a[5],a[8]],
+ lerp:(a,b,k)=>{const o=a.map((v,i)=>v+(b[i]-v)*k);let r0=o.slice(0,3),r1=o.slice(3,6);const n=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return v.map(x=>x/l)};
+  r0=n(r0);const d=r0[0]*r1[0]+r0[1]*r1[1]+r0[2]*r1[2];r1=n(r1.map((x,i)=>x-d*r0[i]));
+  return[...r0,...r1,r0[1]*r1[2]-r0[2]*r1[1],r0[2]*r1[0]-r0[0]*r1[2],r0[0]*r1[1]-r0[1]*r1[0]]}};
+const I3=[1,0,0,0,1,0,0,0,1],FROT={1:I3,6:M3.rx(PI),2:M3.ry(-PI/2),5:M3.ry(PI/2),3:M3.rx(PI/2),4:M3.rx(-PI/2)};
+const FLOOR={x:14,y:56,w:110,h:112},DSZ={1:64,2:48,3:46};
+const SLOTS={1:[[69,112]],2:[[41,112],[97,112]],3:[[41,86],[97,86],[69,142]]};
+const GR=700,BH=[38,17,7,2.5];
+function resetReels(){for(const r of reels){r.sp=null;r.val=0;r.glow=0;r.dx=null}}
 function roll(){
  if(phase!='prep'||mode!='roll'||seq||rollsLeft<=0||reels.some(r=>r.sp))return;ac();
  const i=rd.idx,v=1+Math.floor(Math.random()*6),r=reels[i],d=st.d;
- if(i==0){rdLog=[];for(const x of reels){x.val=0;x.ov={}}}
- let tA=.9,tB=1.1,pw=3,reach=false,mv=0;
- if(d==2&&i==1){reach=true;mv=rd.vals[0];tA=1.1;tB=2.3;pw=4;banner={t:0,txt:'찬스!',sub:'같은 눈이면 영웅!'}}
- else if(d==3&&i==2&&rd.vals[0]==rd.vals[1]){reach=true;mv=rd.vals[0];tA=1.3;tB=3.4;pw=4;banner={t:0,txt:'리치!',sub:'같은 눈이 나오면 영웅!'};sfx('boom')}
- r.ov={};r.sp={t:0,p0:r.pos,tA,tB,pw,v,reach,mv,pA:null,D:0,lastF:Math.floor(r.pos),hb:0};
+ if(i==0){rdLog=[];for(const x of reels){x.val=0;x.dx=null}}
+ let reach=false,mv=0,tT=0;
+ if(d==2&&i==1){reach=true;mv=rd.vals[0];tT=1.5;banner={t:0,txt:'찬스!',sub:'같은 눈이면 영웅!'}}
+ else if(d==3&&i==2&&rd.vals[0]==rd.vals[1]){reach=true;mv=rd.vals[0];tT=2.6;banner={t:0,txt:'리치!',sub:'같은 눈이 나오면 영웅!'};sfx('boom')}
+ const tg=SLOTS[d][i],z0=62+rnd(0,16),segs=[Math.sqrt(2*z0/GR)];for(const h of BH)segs.push(2*Math.sqrt(2*h/GR));
+ const Tf=segs.reduce((a,b)=>a+b,0),ang=rnd(0,PI*2);
+ r.sp={t:0,v,reach,mv,tT,ph:'fly',segs,Tf,z0,sx:clamp(tg[0]+rnd(-34,34),FLOOR.x+20,FLOOR.x+FLOOR.w-20),sy:FLOOR.y-6,tx:tg[0],ty:tg[1],
+  axis:[Math.cos(ang),Math.sin(ang),rnd(-.6,.6)],TH:PI*2*(3+Math.floor(rnd(0,3)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
+ r.val=0;r.dx={x:r.sp.sx,y:r.sp.sy,z:z0,R:M3.mul(M3.ax(...r.sp.axis,r.sp.TH),r.sp.Rfin),sz:DSZ[d],tilt:.5};
  sfx('rattle')}
-function updReels(dt){for(const r of reels){const s=r.sp;if(!s){r.glow=Math.max(0,r.glow-dt);continue}
- s.t+=dt;let pos,sp;
- if(s.t<s.tA){pos=s.p0+VM*s.t;sp=VM}else{
-  if(s.pA===null){s.pA=s.p0+VM*s.tA;s.D=Math.round(s.pA+VM*s.tB/s.pw)-s.pA;s.Tn=s.pA+s.D;r.ov[s.Tn]=s.v;if(s.reach&&s.v!=s.mv)r.ov[s.Tn-1]=s.mv}
-  const u=Math.min(1,(s.t-s.tA)/s.tB);pos=s.pA+s.D*(1-Math.pow(1-u,s.pw));sp=s.D*s.pw*Math.pow(1-u,s.pw-1)/s.tB;
-  if(u>=1){r.pos=s.Tn;r.sp=null;r.spd=0;onStop(r.i,s.v);continue}}
- r.pos=pos;r.spd=sp;const f=Math.floor(pos);if(f!=s.lastF){s.lastF=f;sfx('tick',sp)}
- if(s.reach&&s.t-s.hb>.5){s.hb=s.t;sfx('drum')}}}
+function bounceFx(r,k){const dx=r.dx;sfx('bounce',k);tshk=Math.max(tshk,[4,2.5,1.5,1][k]||1);
+ for(let n=0;n<(k==0?10:5);n++)tparts.push({x:dx.x,y:dx.y+dx.sz*.3,vx:rnd(-50,50),vy:rnd(-40,-8),g:120,life:.35,max:.35,col:n%2?'#d8c898':'#a89870'});
+ tparts.push({ring:1,x:dx.x,y:dx.y+dx.sz*.35,r:3,dr:50,life:.3,max:.3})}
+function updReels(dt){for(const r of reels){const s=r.sp;if(!s){r.glow=Math.max(0,r.glow-dt);continue}const dx=r.dx;
+ if(s.ph=='fly'){s.t+=dt;const u=Math.min(1,s.t/s.Tf);
+  let t=s.t,k=0,acc=0;while(k<s.segs.length&&t>acc+s.segs[k]){acc+=s.segs[k];k++}
+  if(k!=s.seg&&s.t<s.Tf){s.seg=k;bounceFx(r,k-1)}
+  let z=0;if(s.t<s.Tf){if(k==0)z=Math.max(0,s.z0-.5*GR*t*t);else{const tt=t-acc,T=s.segs[k],h=BH[k-1];z=h*4*(tt/T)*(1-tt/T)}}
+  const e=1-Math.pow(1-u,1.5);dx.x=s.sx+(s.tx-s.sx)*e;dx.y=s.sy+(s.ty-s.sy)*e;dx.z=z;dx.tilt=Math.min(.55,z/10)*(1-.0*u);
+  const th=s.TH*Math.pow(1-u,1.6);dx.R=M3.mul(M3.ax(...s.axis,th),s.Rfin);
+  if(s.t>=s.Tf){dx.z=0;dx.R=s.Rfin;bounceFx(r,4);if(s.reach){s.ph='teeter';s.t2=0;sfx('drum')}else{fin(r)}}}
+ else if(s.ph=='teeter'){s.t2+=dt;const k=Math.min(1,s.t2/s.tT),ok=s.v==s.mv;
+  let A=.18+.42*Math.min(1,k*1.6);if(ok&&k>.8)A*=Math.max(0,1-(k-.8)/.2);
+  s.phi=A*Math.sin(s.t2*8+k*6);dx.R=M3.mul(M3.rx(s.phi),s.Rfin);dx.z=Math.abs(s.phi)*5;dx.tilt=Math.min(.55,dx.z/10);
+  if(s.t2-s.hb>.5){s.hb=s.t2;sfx('drum')}
+  if(s.t2%.25<dt)sfx('tick',8);
+  if(s.t2>=s.tT){if(ok){dx.R=s.Rfin;dx.z=0;fin(r)}else{s.ph='tip';s.t2=0;s.R0=dx.R;s.R1=FROT[s.v];s.TH2=PI*2+PI*.5;s.axis=[rnd(-1,1),rnd(-1,1),rnd(-.4,.4)]}}}
+ else if(s.ph=='tip'){s.t2+=dt;const u=Math.min(1,s.t2/.6),spin=M3.mul(M3.ax(...s.axis,s.TH2*Math.pow(1-u,1.4)),s.R1);
+  dx.R=M3.lerp(s.R0,spin,Math.min(1,u*4));dx.z=16*Math.sin(Math.PI*Math.min(1,u*1.15));dx.tilt=.5*Math.min(1,dx.z/8);
+  if(u>=1){dx.R=s.R1;dx.z=0;bounceFx(r,1);fin(r)}}}}
+function fin(r){const s=r.sp,dx=r.dx;dx.z=0;dx.tilt=0;dx.R=FROT[s.v];dx.x=s.tx;dx.y=s.ty;r.sp=null;onStop(r.i,s.v)}
 function onStop(i,v){const r=reels[i];r.val=v;r.glow=1;rd.vals.push(v);sfx('thud');sfx('reveal');shk=Math.max(shk,4);
  save.xp[v]++;addUnits(v,v);persist();rdLog.push(`${TYPES[v].n} ${v}기 합류`);lastLog=rdLog.join('\n');
  rd.idx++;if(rd.idx>=st.d)endRound()}
