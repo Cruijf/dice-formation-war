@@ -66,8 +66,9 @@ function upgrade(k,f){const lv=save.up[k][f],c=upCost(k,f);if(lv>=UPMAX){return}
 function pickStage(i){if(phase!='prep'||seq||spinning())return;save.stage=i;persist();ui.tab=null;startStage()}
 // ----- 진형 수정(편집): 배치 구역 안에서 드래그/탭으로 자유 배치 -----
 const editing=()=>mode=='edit'&&phase=='prep'&&!seq&&!ui.modal;
+const skInfo=b=>{if(b.hero)return b.hero.name+' ('+b.hero.tier+'급 영웅)\n'+b.hero.desc;const t=b.tier||0,L=[TYPES[b.f].n+' · '+TIERN[t]+' 단계 (흡수로 승급)'];for(let i=0;i<3;i++)L.push((t>i?'● ':'○ ')+SKN[b.f][i]+(t>i?': '+SKD[b.f][i]:'  ['+TIERN[i+1]+']'));return L.join('\n')};
 function tapEnt(b){if(!editing())return false;
- if(!selE){selE=b;sfx('pop');return true}
+ if(!selE){selE=b;sfx('pop');lastLog=skInfo(b);renderUI();return true}
  if(selE===b){selE=null;return true}
  const a=selE;if(canAbsorb(a,b)){absorb(a,b);selE=null;return true}
  [a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];selE=null;sfx('pop');renderUI();return true}
@@ -201,7 +202,7 @@ function squadBox(q){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const f of q.figs){if
 function drawFlag(q){const al=q.figs.filter(f=>!f.dead&&!f.gone);if(!al.length||(q.rout&&phase!='prep'))return;
  let mx=0,my=1e9;for(const f of al){const e=P(f.x,f.y);mx+=e[0];if(e[1]<my)my=e[1]}mx=Math.round(mx/al.length);const y=Math.round(my-(q.hero?42:q.f==1?30:24));
  const hp=al.reduce((a,f)=>a+f.hp,0)/q.hpMax;
- ctx.fillStyle='#000';ctx.fillRect(mx-7,y-1,14,9);ctx.fillStyle=q.hero?'#f0c040':q.side=='p'?'#3a6ad0':'#d04040';ctx.fillRect(mx-6,y,12,7);
+ ctx.fillStyle='#000';ctx.fillRect(mx-7,y-1,14,9);ctx.fillStyle=q.hero?(q.side=='p'?'#f0c040':'#ff5a3c'):q.side=='p'?'#3a6ad0':'#d04040';ctx.fillRect(mx-6,y,12,7);
  PIX.drawText(ctx,String(q.f),mx-2,y+1,q.hero?'#000':'#fff',null,'left',1);
  if(!q.hero&&q.tier>0){const nm=TIERN[q.tier],cl=['#c8b090','#c89050','#e08a40','#c0d0e8'][q.tier];ctx.fillStyle='#000';ctx.fillRect(mx-9,y+9,18,9);ctx.fillStyle=cl;ctx.fillRect(mx-8,y+10,16,7);tx(nm,mx,y+10,'#1c1008','center',1,0)}
  ctx.fillStyle='#000';ctx.fillRect(mx-7,y+9,14,3);ctx.fillStyle=hp>.5?'#60d060':hp>.25?'#e0c040':'#e04040';ctx.fillRect(mx-6,y+10,Math.round(12*clamp(hp,0,1)),1)}
@@ -215,7 +216,7 @@ function drawParts(dt){
 function drawProj(){for(const p of projs){const k=p.t/p.T,k2=Math.min(1,k+.05),h=Math.hypot(p.x1-p.x0,p.y1-p.y0),ah=p.arc?16+h*.12:0;
   const pos=kk=>{const e=P(p.x0+(p.x1-p.x0)*kk,p.y0+(p.y1-p.y0)*kk);return[e[0],e[1]-Math.sin(kk*Math.PI)*ah-8]};
   const a=pos(k),b=pos(k2),g=P(p.x0+(p.x1-p.x0)*k,p.y0+(p.y1-p.y0)*k);
-  ctx.fillStyle='#0004';ctx.fillRect(Math.round(g[0]),Math.round(g[1]),2,1);ctx.strokeStyle=p.arc?'#f4ecc8':'#ffe080';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0]+(b[0]-a[0])*1.6,a[1]+(b[1]-a[1])*1.6);ctx.stroke()}}
+  ctx.fillStyle='#0004';ctx.fillRect(Math.round(g[0]),Math.round(g[1]),2,1);ctx.strokeStyle=p.fire?'#ff8a20':p.arc?'#f4ecc8':'#ffe080';ctx.lineWidth=p.fire?2:1;if(p.fire&&Math.random()<.6)parts.push({x:p.x0+(p.x1-p.x0)*k,y:p.y0+(p.y1-p.y0)*k,oy:-10-Math.sin(k*Math.PI)*(p.arc?16+h*.12:0),vx:rnd(-6,6),vy:rnd(-10,6),g:0,life:.3,max:.3,col:'#ffb040',sz:1});ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0]+(b[0]-a[0])*1.6,a[1]+(b[1]-a[1])*1.6);ctx.stroke()}}
 function drawHeroFx(dt){for(let i=heroFx.length-1;i>=0;i--){const f=heroFx[i];f.t+=dt;if(f.t>1.9){heroFx.splice(i,1);continue}
  const e=P(f.x,f.y),X=Math.round(e[0]),Y=Math.round(e[1]),k=f.t/1.9;
  if(!f.sp){f.sp=1;for(let n=0;n<32;n++)parts.push({x:f.x+rnd(-12,12),y:f.y+rnd(-4,4),oy:-4,vx:rnd(-34,34),vy:rnd(-120,-30),g:60,life:1.2,max:1.2,col:n%3?'#ffe060':'#fff',sz:n%4==0?2:1});sfx('fanfare');shk=Math.max(shk,8)}
@@ -278,7 +279,7 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
  const c='#3b2414',sh='#f8eed8';
  if(ui.tab=='UNIT'){PIX.drawText(ctx,'UNITS',x+w/2,y+7,c,sh,'center',1);
   for(let f=1;f<=6;f++){const ry=y+20+(f-1)*34;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,32);ctx.drawImage(PS['w'+f],x+10,ry+11);
-   tx(f+' '+TYPES[f].n+'  LV'+lvOf(f),x+28,ry+7,c,'left',1,0);tx(`${TYPES[BEATS[f]].n}에 강함 · 등장 ${save.xp[f]}회`,x+28,ry+19,'#7a4a24','left',1,0);
+   tx(f+' '+TYPES[f].n+'  LV'+lvOf(f),x+28,ry+7,c,'left',1,0);tx(`${TYPES[BEATS[f]].n}에 강함 · 등장 ${save.xp[f]}회`,x+28,ry+18,'#7a4a24','left',1,0);tx(SKN[f].map((n,i)=>TIERN[i+1]+' '+n).join(' · '),x+28,ry+27,'#2a6a3a','left',1,0);
    tx(`공격 +${save.up.atk[f]*10}%  체력 +${save.up.hp[f]*10}%`,x+w-12,ry+13,'#5a4430','right',1,0)}
   tx('우세 +50%  열세 -30%  (1은 6을 이김)',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='SHOP'){PIX.drawText(ctx,'MERCHANT',x+w/2-60,y+7,c,sh,'center',1);ctx.drawImage(PS.coin,x+w-86,y+6);tx(String(save.gold),x+w-72,y+4,'#7a4a10','left',2,0);
