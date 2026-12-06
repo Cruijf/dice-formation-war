@@ -59,10 +59,12 @@ function renderUI(){rebuildPV()}
 function openModal(lines,btn,cb,kind){ui.modal={lines,btn,cb,kind,t:0}}
 const spinning=()=>reels.some(r=>r.sp);
 const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
-const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning();
+const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(!rd.hold[i])n++;return n};
+const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 const upCost=(k,f)=>40+35*save.up[k][f],UPMAX=10;
 function upgrade(k,f){const lv=save.up[k][f],c=upCost(k,f);if(lv>=UPMAX){return}if(save.gold<c){sfx('tick',2);return}save.gold-=c;save.up[k][f]++;persist();sfx('pop')}
+function upRR(){const lv=save.up.rr||0,c=rrUpCost();if(lv>=RRMAX)return;if(save.gold<c){sfx('tick',2);return}save.gold-=c;save.up.rr=lv+1;persist();sfx('pop')}
 function pickStage(i){if(phase!='prep'||seq||spinning())return;save.stage=i;persist();ui.tab=null;startStage()}
 // ----- 진형 수정(편집): 배치 구역 안에서 드래그/탭으로 자유 배치 -----
 const editing=()=>mode=='edit'&&phase=='prep'&&!seq&&!ui.modal;
@@ -156,6 +158,8 @@ function drawFloor(t){const d=st.d,sl=SLOTS[d],S=DSZ[d],ox=tshk>.3?Math.round((M
   const dx=r.dx;if(!dx)continue;
   const k=Math.max(0,1-dx.z/90),sw=Math.round(S*.46*(1-dx.z/260));ctx.fillStyle='rgba(0,0,0,'+(.34*k).toFixed(2)+')';const sy=Math.round(dx.y+S*.34);ctx.fillRect(Math.round(dx.x)-sw+3,sy,sw*2-4,3);ctx.fillRect(Math.round(dx.x)-sw+1,sy+1,sw*2,2);
   if(!r.sp&&r.val){const q=S>>1;ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(Math.round(dx.x)-q+2,Math.round(dx.y)-q+3,S,S);ctx.drawImage(dieTex(r.val,S),Math.round(dx.x)-q,Math.round(dx.y)-q);
+   if(rd.stage=='hold'){const h=rd.hold[i];ctx.strokeStyle=h?'#ffd040':'rgba(255,255,255,.35)';ctx.lineWidth=h?3:1;ctx.strokeRect(Math.round(dx.x)-q-2,Math.round(dx.y)-q-2,S+4,S+4);hit(Math.round(dx.x)-q-4,Math.round(dx.y)-q-4,S+8,S+8,()=>{toggleHold(i);return true},'hd'+i);
+    if(h){ctx.fillStyle='#000';ctx.fillRect(Math.round(dx.x)-13,Math.round(dx.y)-q-1,26,11);ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(dx.x)-12,Math.round(dx.y)-q,24,9);tx('고정',Math.round(dx.x),Math.round(dx.y)-q-2,'#3b2414','center',1,0)}}
    if(r.glow>0){const gl=Math.min(1,r.glow);ctx.strokeStyle='rgba(255,220,80,'+((.55+.45*Math.sin(t*12))*gl).toFixed(2)+')';ctx.lineWidth=2;ctx.strokeRect(Math.round(dx.x)-q-1,Math.round(dx.y)-q-1,S+2,S+2)}}
   else drawCube(dx)}
  if(reels.some(r=>r.sp&&r.sp.ph=='teeter')){ctx.strokeStyle='rgba(255,70,50,'+(.45+.45*Math.sin(t*14)).toFixed(2)+')';ctx.lineWidth=2;ctx.strokeRect(15,57,128,122)}
@@ -164,6 +168,7 @@ function drawFloor(t){const d=st.d,sl=SLOTS[d],S=DSZ[d],ox=tshk>.3?Math.round((M
  const cw=Math.floor(130/Math.max(d,1));
  for(let i=0;i<d;i++){const r=reels[i],x0=14+i*cw,ic=r.val&&!r.sp?ICON[r.val]:null;
   if(i>0){ctx.fillStyle='#4a3220';ctx.fillRect(x0,186,1,34)}
+  if(rd.stage=='hold'){hit(x0,186,cw,34,()=>{toggleHold(i);return true},'hs'+i);if(rd.hold[i]){ctx.fillStyle='rgba(255,208,64,.25)';ctx.fillRect(x0+1,186,cw-1,34);ctx.strokeStyle='#ffd040';ctx.lineWidth=1;ctx.strokeRect(x0+1.5,186.5,cw-2,33)}}
   if(!ic){tx('-',x0+cw/2,198,'#5a4430','center',2,0);continue}
   if(d>=3){const iw=ic.width,ih=ic.height;ctx.drawImage(ic,Math.round(x0+4),Math.round(199-ih/2),iw,ih);tx('x'+r.val,x0+iw+8,194,'#f8e688','left',1,0);tx(TYPES[r.val].n,x0+cw/2,208,'#ffffff','center',1,0);continue}
   const s2=Math.max(1,Math.min(Math.floor(34/ic.height),Math.floor((cw-30)/ic.width)||1,3));const iw=ic.width*s2,ih=ic.height*s2;
@@ -186,8 +191,10 @@ function drawTray(t){
  const tot=st.r;for(let i=0;i<tot;i++){const px=79-(tot*12-4)/2+i*12,py=226,a=i<rollsLeft;ctx.fillStyle='#1c120a';ctx.fillRect(px,py,8,8);ctx.fillStyle=a?'#e8d8b8':'#4a3220';ctx.fillRect(px+1,py+1,6,6);if(a){ctx.fillStyle='#fff';ctx.fillRect(px+2,py+2,2,2)}}
  tx('남은 주사위 '+rollsLeft,79,238,'#f4e6cc','center');
  if(mode=='edit')btn(14,250,130,24,'BATTLE!','#247834','#58c868','#14481e',editing()&&army.length>0,()=>fight(),'fight0');
- else btn(14,250,130,24,spinning()?'굴러가는 중':'주사위 던지기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
- btn(14,278,130,16,'던지기 스킵','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
+ else if(rd.stage=='hold'){const free=rd.rr>0,okc=freeDice()>0&&(free||save.gold>=rrCost());btn(14,250,130,24,free?'재굴림 ('+rd.rr+')':'재굴림 '+rrCost()+'G','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'roll')}
+ else btn(14,250,130,24,spinning()||rd.stage=='rr'?'굴러가는 중':'주사위 던지기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
+ if(mode=='roll'&&rd.stage=='hold')btn(14,278,130,16,'확정','#2f7a3c','#58c868','#14481e',!spinning(),confirmRoll,'skip');
+ else btn(14,278,130,16,'던지기 스킵','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
  const lines=wrapLines(String(lastLog||''),128).slice(-8);lines.forEach((l,i)=>tx(l,14,306+i*12,'#f0e8c8','left',1,0));
  for(let i=1;i<=6;i++){const lx=14+(i-1)*22;tx(String(i),lx,427,'#3b2818',null,1,0);ctx.drawImage(PS['w'+i],lx+7,424)}}
 function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch)>maxw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out}
@@ -247,6 +254,7 @@ function renderField(t,dt){
  if(!prep){let a=0,b=0,am=1,bm=1;for(const q of squads){const s=q.figs.reduce((x,f)=>x+(f.dead||f.gone?0:f.hp),0);if(q.side=='p'){a+=s;am+=q.hpMax}else{b+=s;bm+=q.hpMax}}
   teamR=clamp(a/am,0,1);const bx=Math.round(W/2-70);ctx.fillStyle='#000';ctx.fillRect(bx-1,3,142,9);ctx.fillStyle='#4a7ee0';const wa=Math.round(69*clamp(a/am,0,1));ctx.fillRect(bx+70-wa,5,wa,5);ctx.fillStyle='#d84a4a';const wb=Math.round(69*clamp(b/bm,0,1));ctx.fillRect(bx+71,5,wb,5);ctx.fillStyle='#fff';ctx.fillRect(bx+70,3,1,9)}
  if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 드래그해서 배치 · 끝나면 BATTLE!',W/2,12,'#fff4d8','center',1,2);
+ else if(prep&&mode=='roll'&&rd.stage=='hold'&&!seq)tx('남길 주사위를 눌러 고정 → 재굴림 또는 확정',W/2,12,'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&!reels.some(r=>r.val)&&rd.idx==0&&!seq)tx('주사위를 굴려 병력을 모으세요',W/2,12,'#fff4d8','center',1,2);
  {const fx=n=>n&&FORMS[n]?'진형: '+n+' · '+FORMS[n].fx:'';const pf=prep&&pv.length?formOf(pv):(!prep&&forms.p)||'';if(pf)tx(fx(pf),6,26,'#ffe890','left',1,2);if(!prep&&forms.e)tx('적 '+fx(forms.e),6,38,'#ff9a88','left',1,2)}
  if(banner){banner.t+=dt;const k=banner.t;if(k>2.4)banner=null;else{ctx.globalAlpha=k>1.8?1-(k-1.8)/.6:1;const z=Math.min(1,k*5);txt(banner.txt,W/2,H/2-22,banner.big?34:26*(.6+z*.4),banner.big?(result&&result.win?'#ffd040':'#ff6060'):'#fff');if(banner.sub)txt(banner.sub,W/2,H/2+4,10,'#ffe890');ctx.globalAlpha=1}}
@@ -296,7 +304,12 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
     bev(ctx,bx,ry+3,bw,26,lv>=UPMAX?'#6a7a4a':on?'#855836':'#9a8a70',lv>=UPMAX?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
     tx(`${nm} Lv${lv}`,bx+bw/2,ry+7,on||lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);tx(lv>=UPMAX?'MAX':cost+'G',bx+bw/2,ry+18,on?'#ffe890':lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);
     hit(bx,ry+3,bw,26,()=>{upgrade(k,f);return true},'up'+k+f)})}
-  tx('골드는 상점에서만 사용합니다. 레벨당 +10%',x+w/2,y+h-13,'#5a4430','center',1,0)}
+  {const ry=y+22+6*34,lv=save.up.rr||0,cost=rrUpCost(),on=lv<RRMAX&&save.gold>=cost;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,32);ctx.drawImage(PS.redDie,x+10,ry+11);
+   tx('재굴림 횟수',x+28,ry+11,c,'left',1,0);tx('라운드마다 던진 주사위를 고르고 다시 던져요',x+110,ry+11,'#7a4a24','left',1,0);
+   const bx=x+w-150,bw=138;bev(ctx,bx,ry+3,bw,26,lv>=RRMAX?'#6a7a4a':on?'#855836':'#9a8a70',lv>=RRMAX?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
+   tx(`${1+lv}회 → ${2+lv}회`,bx+bw/2,ry+7,on||lv>=RRMAX?'#fff4d8':'#6a5a48','center',1,0);tx(lv>=RRMAX?'MAX':cost+'G',bx+bw/2,ry+18,on?'#ffe890':lv>=RRMAX?'#fff4d8':'#6a5a48','center',1,0);
+   hit(bx,ry+3,bw,26,()=>{upRR();return true},'uprr')}
+  tx('골드는 강화·재굴림 구매에 사용합니다. 레벨당 +10%',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='STAGE'){PIX.drawText(ctx,'STAGE SELECT',x+w/2,y+7,c,sh,'center',1);
   const cw=(w-24)/5,chh=60;STAGES.forEach((s_,i)=>{const cx=x+12+(i%5)*cw,cy=y+24+Math.floor(i/5)*(chh+6),cur=i==save.stage;
    bev(ctx,cx,cy,cw-4,chh,cur?'#c8782a':i<save.stage?'#6a8a4a':'#9a8a70',cur?'#f0a850':i<save.stage?'#8aaa6a':'#b0a088','#3b2414','#180c08');
@@ -343,4 +356,4 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  render(T,dt);requestAnimationFrame(loop)}
 function init(){Object.assign(SP,buildSprites());SPT[1]=SP;buildIcons();bakeShell();startStage();requestAnimationFrame(loop)}
 init();
-window.__dbg={get st(){return st},get mode(){return mode},get phase(){return phase},get army(){return army},roll,goPlace,autoPlace,fight,get rollsLeft(){return rollsLeft},get seq(){return seq},reels,get ui(){return ui},hits,get selE(){return selE},get pv(){return pv}};
+window.__dbg={confirmRoll,toggleHold,doReroll,get rd(){return rd},get st(){return st},get mode(){return mode},get phase(){return phase},get army(){return army},roll,goPlace,autoPlace,fight,get rollsLeft(){return rollsLeft},get seq(){return seq},reels,get ui(){return ui},hits,get selE(){return selE},get pv(){return pv}};
