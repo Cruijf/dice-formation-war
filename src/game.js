@@ -7,8 +7,8 @@ const TYPES={
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 const HEROES={
  1:{A:[['마대',45,'first',3,'첫 돌격 3배'],['방덕',35,'rage',1.5,'체력 낮을수록 강해짐'],['한수',20,'buff',.3,'아군 기병 공격 +30%']],S:[['마초',70,'pierce',1,'레인 전체 관통'],['공손찬',30,'buff',.6,'아군 기병 공격 +60%']]},
- 2:{A:[['전위',45,'guard',.15,'아군 받는 피해 −15%'],['태사자',35,'first',2.5,'첫 공격 2.5배'],['감녕',20,'rage',2,'체력 낮을수록 크게 강해짐']],S:[['장료',70,'aoe',1,'5초마다 충격파'],['여포',30,'pierce',1.5,'관통, 위력 1.5배']]},
- 3:{A:[['주태',45,'guard',.2,'아군 받는 피해 −20%'],['능통',35,'first',2.5,'첫 공격 2.5배'],['하후돈',20,'rage',2,'체력 낮을수록 크게 강해짐']],S:[['손책',70,'aoe',1.2,'5초마다 강타'],['관우',30,'pierce',1.5,'관통, 위력 1.5배']]},
+ 2:{A:[['전위',45,'guard',.15,'아군 받는 피해 −15%'],['태사자',35,'first',2.5,'첫 공격 2.5배'],['감녕',20,'rage',2,'체력 낮을수록 크게 강해짐']],S:[['장료',45,'aoe',1,'5초마다 충격파'],['관우',30,'pierce',1.5,'청룡언월도 관통, 위력 1.5배'],['여포',25,'pierce',1.5,'관통, 위력 1.5배']]},
+ 3:{A:[['주태',45,'guard',.2,'아군 받는 피해 −20%'],['능통',35,'first',2.5,'첫 공격 2.5배'],['하후돈',20,'rage',2,'체력 낮을수록 크게 강해짐']],S:[['손책',55,'aoe',1.2,'5초마다 강타'],['허저',45,'rage',3,'체력 낮을수록 엄청나게 강해짐']]},
  4:{A:[['왕평',45,'guard',.15,'아군 받는 피해 −15%'],['마충',35,'first',3,'첫 사격 3배'],['진식',20,'buff',.3,'아군 연노병 공격 +30%']],S:[['강유',70,'aoe',1,'5초마다 일제 사격'],['제갈량',30,'aoe',2,'5초마다 연노 폭우']]},
  5:{A:[['고순',45,'guard',.25,'아군 받는 피해 −25%'],['문추',35,'rage',1.5,'체력 낮을수록 강해짐'],['장합',20,'buff',.3,'아군 창병 공격 +30%']],S:[['장비',70,'aoe',1.2,'5초마다 고함'],['조운',30,'pierce',1.5,'관통, 위력 1.5배']]},
  6:{A:[['엄안',45,'rage',1.5,'체력 낮을수록 강해짐'],['정봉',35,'first',3,'첫 사격 3배'],['손상향',20,'buff',.3,'아군 궁병 공격 +30%']],S:[['하후연',70,'aoe',1,'5초마다 화살비'],['황충',30,'rage',3,'체력 낮을수록 엄청나게 강해짐']]}};
@@ -112,7 +112,7 @@ function fight(){
  squads=[...mine,...en];heroes=mine.filter(q=>q.hero);projs=[];phase='battle';btime=0;result=null;
  banner={t:0,txt:'전투 개시!',sub:`${forms.p?'아군 '+forms.p:''}${forms.p&&forms.e?' · ':''}${forms.e?'적군 '+forms.e:''}`};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
 function buildHash(){for(const s of['p','e'])for(const c of HS[s])c.length=0;
- for(const q of squads)for(const f of q.figs){if(f.dead||f.gone)continue;HS[q.side][clamp(f.y/12|0,0,HR-1)*HC+clamp(f.x/12|0,0,HC-1)].push(f)}}
+ for(const q of squads){if(q.rout)continue;for(const f of q.figs){if(f.dead||f.gone)continue;HS[q.side][clamp(f.y/12|0,0,HR-1)*HC+clamp(f.x/12|0,0,HC-1)].push(f)}}}
 function near(s,x,y,R){let best=null,bd=R*R;const x0=Math.max(0,(x-R)/12|0),x1=Math.min(HC-1,(x+R)/12|0),y0=Math.max(0,(y-R)/12|0),y1=Math.min(HR-1,(y+R)/12|0);
  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++)for(const f of HS[s][yy*HC+xx]){if(f.dead||f.gone)continue;const d=(f.x-x)**2+(f.y-y)**2;if(d<bd){bd=d;best=f}}return best}
 function dmgFrom(a,v,base){
@@ -142,7 +142,7 @@ function updProj(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.t+=dt
   if(v){const q=p.f.q,d=dmgFrom(p.f,v,q.dmg);hurt(v,d,p.f);if(q.hero){for(const o of[near(v.q.side,v.x+8,v.y,12),near(v.q.side,v.x-8,v.y,12)])if(o&&o!==v)hurt(o,d*.6,p.f)}}
   else parts.push({x:p.x1,y:p.y1,vx:0,vy:0,life:3,max:3,col:'#e8e0c0',sz:1,stick:1});
   projs.splice(i,1)}}}
-function chooseTg(q){let best=null,bs=1e9;for(const e of squads){if(e.side==q.side||!e.al.length)continue;
+function chooseTg(q){let best=null,bs=1e9;for(const e of squads){if(e.side==q.side||!e.al.length||e.rout)continue;
   let s=Math.hypot(e.mx-q.mx,e.my-q.my);if(BEATS[q.f]==e.f)s-=70;if(Math.abs(e.my-q.my)<30)s-=25;if(q.f==1&&(e.f==4||e.f==6))s-=90;if(BEATS[e.f]==q.f)s+=50;
   if(s<bs){bs=s;best=e}}return best}
 function updSquad(q,dt){
@@ -192,7 +192,7 @@ function step(dt){
  for(const q of squads)updSquad(q,dt);
  for(const q of squads)for(const f of q.figs)updFig(f,dt);
  separate();updProj(dt);
- if(!result){const live=s=>squads.some(q=>q.side==s&&q.figs.some(f=>!f.dead&&!f.gone));
+ if(!result){const live=s=>squads.some(q=>q.side==s&&!q.rout&&q.figs.some(f=>!f.dead&&!f.gone));
   const P=live('p'),E=live('e');
   if(!P||!E||btime>150){let win=!E;if(P&&E){const r=s=>squads.filter(q=>q.side==s).reduce((a,q)=>a+q.figs.reduce((b,f)=>b+(f.dead||f.gone?0:f.hp),0)/q.hpMax,0);win=r('p')>r('e')}
    result={win,t:0};banner={t:0,txt:win?'승리!':'패배…',sub:'',big:1};sfx(win?'win':'lose')}}
@@ -261,8 +261,8 @@ function endRound(){const cnt={};rd.vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const 
 function afterRound(){rollsLeft--;rd={idx:0,vals:[]};if(rollsLeft<=0)goPlace()}
 function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'진형 정비!',sub:'부대를 끌어서 위치를 바꿀 수 있어요'};sfx('horn');lastLog='부대를 마우스·터치로 끌어서\n배치 구역 안에 놓으세요.\n끝나면 BATTLE!'}
 function updSeq(dt){const s=seq;s.pt+=dt;
- if(s.phase=='hype'&&s.pt>1.1){s.phase='hero';s.pt=0;s.cur=s.queue.shift();sfx('fanfare');shk=10}
- else if(s.phase=='hero'&&s.pt>(s.cur.tr?3:2.3)){if(s.queue.length){s.cur=s.queue.shift();s.pt=0;sfx('fanfare')}else{seq=null;fireHeroFx();afterRound()}}}
+ if(s.phase=='hype'&&s.pt>1.1){s.phase='hero';s.pt=0;s.cur=s.queue.shift();s.fl={};s.sfxA=0;shk=10}
+ else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){if(s.queue.length){s.cur=s.queue.shift();s.pt=0;s.fl={};s.sfxA=0}else{seq=null;fireHeroFx();afterRound()}}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
  const list=[...army].sort((a,b)=>((b.hero?100:0)+b.n/b.f*10)-((a.hero?100:0)+a.n/a.f*10)),slots=[];

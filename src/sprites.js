@@ -158,7 +158,7 @@ const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염
  마초:['white','red','hair2','red','','','lion'],공손찬:['white','white','hair','white','short','',''],
  전위:['black','black','hair','red','short','',''],태사자:['blue','blue','hair','blue','','',''],감녕:['red','red','hair2','red','','','headband'],
  장료:['black','blue','hair','blue','short','',''],여포:['red','black','hair','red','','','feather'],
- 주태:['iron','green','hair','green','short','',''],능통:['blue','blue','hair2','blue','','',''],하후돈:['black','blue','hair','black','','','eyepatch'],손책:['red','orange','hair2','orange','','',''],관우:['green','green','hair','green','long','','' ],
+ 주태:['iron','green','hair','green','short','',''],능통:['blue','blue','hair2','blue','','',''],하후돈:['black','blue','hair','black','','','eyepatch'],손책:['red','orange','hair2','orange','','',''],관우:['green','green','hair','green','long','',''],허저:['bronze','black','hair','black','short','','headband'],
  왕평:['iron','green','hair2','green','short','',''],마충:['bronze','red','hair','red','','',''],진식:['leather','blue','hair2','blue','','',''],강유:['blue','white','hair','blue','','',''],제갈량:['white','white','hair','white','long','','scholar'],
  고순:['black','red','hair','red','short','',''],문추:['bronze','red','hair2','red','long','',''],장합:['iron','purple','hair','purple','','',''],장비:['black','black','hair','black','long','','wild'],조운:['white','white','hair','white','','',''],
  엄안:['iron','red','hair','red','long','white',''],정봉:['green','green','hair2','green','','',''],손상향:['red','pink','hair','red','','',''],하후연:['black','red','hair','red','','',''],황충:['bronze','red','hair','red','long','white','']};
