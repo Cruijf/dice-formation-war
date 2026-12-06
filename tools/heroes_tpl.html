@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영웅 도감 · 등장 연출</title>
+<style>
+body{margin:0;background:#12181c;color:#e8e0c8;font:14px/1.4 sans-serif}
+h1{font-size:18px;margin:14px 16px 4px}p.s{margin:0 16px 10px;color:#9fb0c4;font-size:12px}
+#top{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px}
+canvas{image-rendering:pixelated;background:#000;max-width:100%}
+#ctl{padding:8px 16px}button{background:#2a3a30;color:#ffe890;border:1px solid #58c868;border-radius:4px;padding:6px 12px;margin-right:6px;font-size:13px;cursor:pointer}
+button.on{background:#58c868;color:#102010}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:10px 16px 30px}
+.card{background:#1c2a24;border:2px solid #34503f;border-radius:6px;padding:8px;text-align:center;cursor:pointer}
+.card:hover{border-color:#ffe060}.card.S{border-color:#a8502c;background:#2a2018}.card.sel{outline:2px solid #ffe060}
+.card canvas{background:#6a9a50;width:100%;height:auto}
+.nm{font-size:17px;font-weight:bold;margin-top:4px}.tg{font-size:11px;color:#9fb0c4}.sk{font-size:12px;color:#ffe890;margin-top:2px}
+.tier{display:inline-block;font-size:11px;padding:0 6px;border-radius:3px;background:#a88a20;color:#fff;margin-right:4px}.S .tier{background:#c8481c}
+</style></head><body>
+<h1>영웅 도감 · 등장 연출 샘플</h1><p class="s">카드를 누르면 컷신(왼쪽)과 전장 등장 이펙트(오른쪽)가 재생됩니다. 카드 속 영웅은 대기·걷기·공격 동작이 반복됩니다.</p>
+<div id="ctl"><button id="bA" class="on">PAIR (A급)</button><button id="bS">TRIPLE (S급)</button><button id="rep">▶ 다시 재생</button></div>
+<div id="top"><canvas id="cut" width="800" height="450" style="width:640px"></canvas><canvas id="fld" width="400" height="300" style="width:400px;background:#6a9a50"></canvas></div>
+<div id="grid"></div>
+<script>
+/*SPR*/
+</script>
+<script>
+/*DATA*/
+const NAMES={1:'기병',2:'극병',3:'검병',4:'연노병',5:'창병',6:'궁병'};
+const grid=document.getElementById('grid'),cards=[];
+function mkc(f,h,tier){const d=document.createElement('div');d.className='card '+tier;
+ d.innerHTML='<canvas width="90" height="90"></canvas><div class="nm">'+h[0]+'</div><div class="tg"><span class="tier">'+tier+'급</span>'+NAMES[f]+' · 등장확률 '+h[1]+'%</div><div class="sk">'+h[4]+'</div>';
+ const cv=d.querySelector('canvas');d.onclick=()=>play(f,h,tier);grid.appendChild(d);cards.push({d,cv,f,h,S:heroSprite(f,h[0])})}
+for(const tier of['A','S'])for(let f=1;f<=6;f++)for(const h of HEROES[f][tier])mkc(f,h,tier);
+const fnt=(s,w)=>(w||'bold ')+s+'px sans-serif';
+function txt(g,s,x,y,sz,col){g.font=fnt(sz);g.textAlign='center';g.fillStyle='#000';g.fillText(s,x+2,y+2);g.fillStyle=col;g.fillText(s,x,y)}
+function drawSpr(g,S,anim,i,x,y,z){const fr=S.a[anim][i%S.a[anim].length];g.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),fr[2]*z,fr[3]*z)}
+// 카드 애니메이션 (대기→걷기→공격)
+function tickCards(t){for(const c of cards){const g=c.cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,90,90);const ph=Math.floor(t/1.4)%3,an=['idle','walk','atk'][ph];
+ const n=c.S.a[an].length;drawSpr(g,c.S,an,Math.floor(t*(an=='atk'?7:5))%n,45,72,c.f==1?1.3:1.6)}}
+// 컷신 (게임 drawSeq 재현)
+let cur=null,tier='A',T0=0,fx=null;
+const cut=document.getElementById('cut').getContext('2d'),fl=document.getElementById('fld').getContext('2d');cut.imageSmoothingEnabled=fl.imageSmoothingEnabled=false;
+function play(f,h,t){cur={f,h,tr:(t||tier)=='S'};T0=performance.now()/1000;fx=null;cards.forEach(c=>c.d.classList.toggle('sel',c.h==h))}
+function drawCut(pt){const VW=800,VH=450,g=cut;g.clearRect(0,0,VW,VH);g.fillStyle='#10101c';g.fillRect(0,0,VW,VH);
+ if(!cur){txt(g,'아래 영웅 카드를 눌러 보세요',VW/2,VH/2,24,'#9fb0c4');return}
+ const c=cur,HY=.9;
+ if(pt<HY){g.fillStyle='rgba(0,0,8,.5)';g.fillRect(0,0,VW,VH);const k=Math.min(1,pt/.25);txt(g,c.tr?'TRIPLE!!':'PAIR!',VW/2,VH/2+10,30+k*20,c.tr?'#ff5a30':'#ffd040');return}
+ const p=pt-HY,k=Math.min(1,p/.35),bars=Math.min(40,Math.round(p*160));
+ g.fillStyle='rgba(0,0,0,.84)';g.fillRect(0,0,VW,VH);
+ const gr=g.createRadialGradient(VW/2,VH/2,5,VW/2,VH/2,220);gr.addColorStop(0,c.tr?'rgba(255,100,40,.7)':'rgba(255,220,100,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
+ g.save();g.translate(VW/2,VH/2);g.rotate(pt*.4);g.fillStyle=c.tr?'rgba(255,150,60,.18)':'rgba(255,230,140,.16)';for(let i=0;i<12;i++){g.rotate(.5236);g.beginPath();g.moveTo(0,0);g.lineTo(320,-30);g.lineTo(320,30);g.fill()}g.restore();
+ const S=heroSprite(c.f,c.h[0]),z=Math.max(2,Math.round((c.f==1?(c.tr?6:5):(c.tr?12:11))*(.4+.6*k)));drawSpr(g,S,'idle',Math.floor(pt*4),VW/2,VH/2+70,z);
+ g.fillStyle='#000';g.fillRect(0,0,VW,bars);g.fillRect(0,VH-bars,VW,bars);
+ if(p>.3){txt(g,(c.tr?'S급':'A급')+' 영웅 · '+NAMES[c.f],VW/2,bars+30,16,c.tr?'#ff9060':'#ffd040');txt(g,c.h[0],VW/2,VH-bars-48,48,'#fff');txt(g,c.h[4],VW/2,VH-bars-20,16,'#ffe890')}}
+// 전장 등장 이펙트 (게임 drawHeroFx 재현)
+function drawFx(pt){const g=fl,W=400,H=300;g.clearRect(0,0,W,H);
+ g.fillStyle='#6a9a50';g.fillRect(0,0,W,H);g.fillStyle='#5a8a44';for(let i=0;i<60;i++)g.fillRect((i*73)%W,(i*131)%H,3,2);
+ if(!cur)return;const c=cur,X=200,Y=215,t=((pt%3.2)),k=Math.min(1,t/1.9);
+ if(!fx||fx.id!=T0){fx={id:T0,parts:[],made:false}}
+ if(!fx.made&&t>0){fx.made=1;for(let n=0;n<32;n++)fx.parts.push({x:X+Math.random()*24-12,y:Y+Math.random()*8-4,vx:Math.random()*68-34,vy:-30-Math.random()*90,life:1.2,col:n%3?'#ffe060':'#fff',sz:n%4?2:4,t0:t})}
+ if(t<1.9){
+  if(t<.3){g.fillStyle='rgba(255,244,190,'+(.55*(1-t/.3)).toFixed(2)+')';g.fillRect(0,0,W,H)}
+  const w=Math.round(36*(1-k*.5)),top=Math.min(1,t*5)*230,gr=g.createLinearGradient(0,Y-top,0,Y);gr.addColorStop(0,'rgba(255,240,160,0)');gr.addColorStop(1,'rgba(255,248,200,'+(.9*(1-k)).toFixed(2)+')');g.fillStyle=gr;g.fillRect(X-(w>>1),Y-top,w,top);
+  g.fillStyle='rgba(255,255,255,'+(.8*(1-k)).toFixed(2)+')';g.fillRect(X-3,Y-top,6,top);
+  for(let r=0;r<3;r++){const kk=t-r*.2;if(kk<0||kk>1)continue;g.globalAlpha=1-kk;g.strokeStyle=r==1?'#fff':'#ffd040';g.lineWidth=3;g.beginPath();g.ellipse(X,Y,10+kk*90,4+kk*36,0,0,7);g.stroke()}g.globalAlpha=1;
+  for(const p of fx.parts){const a=t-p.t0;if(a<0||a>p.life)continue;g.globalAlpha=1-a/p.life;g.fillStyle=p.col;g.fillRect(p.x+p.vx*a,p.y+p.vy*a+30*a*a,p.sz,p.sz)}g.globalAlpha=1}
+ if(t>.25)drawSpr(g,heroSprite(c.f,c.h[0]),'idle',Math.floor(pt*4),X,Y,c.f==1?3:4);
+ if(t>.15&&t<1.5){g.globalAlpha=Math.min(1,(1.5-t)*2);txt(g,c.h[0],X,Y-130-t*14,20,'#ffe060');g.globalAlpha=1}
+ if(t>=3.1)fx=null}
+const setT=t=>{tier=t;document.getElementById('bA').className=t=='A'?'on':'';document.getElementById('bS').className=t=='S'?'on':''};
+document.getElementById('bA').onclick=()=>setT('A');document.getElementById('bS').onclick=()=>setT('S');
+document.getElementById('rep').onclick=()=>{if(cur){T0=performance.now()/1000;fx=null}};
+(function loop(){const now=performance.now()/1000;tickCards(now);if(cur&&now-T0>5.5)T0=now,fx=null;const pt=now-T0;drawCut(Math.min(pt,4.5));drawFx(pt);requestAnimationFrame(loop)})();
+play(5,HEROES[5].S[0],'S');
+</script></body></html>

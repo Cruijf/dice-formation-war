@@ -6,8 +6,8 @@
 <title>주사위 진형전</title>
 <style>
 html,body{margin:0;height:100%;background:#0e1518;overflow:hidden}
-body{display:flex;align-items:center;justify-content:center}
-canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+body{position:relative}
+canvas{display:block;position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
 #hint{position:fixed;left:0;right:0;bottom:6px;text-align:center;color:#9fb0c4;font:12px sans-serif;display:none}
 @media (orientation:portrait){#hint{display:block}}
 </style>
@@ -899,9 +899,11 @@ function endBattle(win){
 const screen=document.getElementById('screen'),ctx=screen.getContext('2d');
 const PS=PIX.sprites;
 let SC=2;
-function fit(){const dpr=window.devicePixelRatio||1,k=Math.min(innerWidth*dpr/VW,innerHeight*dpr/VH),dv=k>=1?Math.floor(k):k;
- screen.width=Math.round(VW*dv);screen.height=Math.round(VH*dv);screen.style.width=screen.width/dpr+'px';screen.style.height=screen.height/dpr+'px';SC=dv}
-addEventListener('resize',fit);fit();
+function fit(){const dpr=window.devicePixelRatio||1,de=document.documentElement,cw=de.clientWidth||innerWidth,ch=de.clientHeight||innerHeight,k=Math.min(cw*dpr/VW,ch*dpr/VH),dv=k>=1.5?Math.floor(k*2)/2:k;
+ screen.width=Math.round(VW*dv);screen.height=Math.round(VH*dv);const w=screen.width/dpr,h=screen.height/dpr;screen.style.width=w+'px';screen.style.height=h+'px';
+ screen.style.left=Math.max(0,Math.round((cw-w)/2))+'px';screen.style.top=Math.max(0,Math.round((ch-h)/2))+'px';SC=dv}
+addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(document.documentElement);fit();setTimeout(fit,300);setTimeout(fit,1200);
 const CX=FX+W/2;
 const tx=(s,x,y,col,al,sc,ol)=>PIX.drawText(ctx,s,x,y,col||'#f4e6cc','#14100c',al||'left',sc||1,ol===undefined?1:ol);
 function txt(s,x,y,size,col,al){s=String(s);const ko=/[^\x00-\x7f]/.test(s),sc=ko?(size<=14?1:Math.round(size/12)):(size<=8?1:size<=14?2:Math.round(size/9));
@@ -1199,7 +1201,7 @@ function drawSeq(t){const s=seq;
   ctx.fillStyle='rgba(0,0,0,.84)';ctx.fillRect(0,0,VW,VH);
   const gr=ctx.createRadialGradient(VW/2,VH/2,5,VW/2,VH/2,220);gr.addColorStop(0,c.tr?'rgba(255,100,40,.7)':'rgba(255,220,100,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);
   ctx.save();ctx.translate(VW/2,VH/2);ctx.rotate(t*.4);ctx.fillStyle=c.tr?'rgba(255,150,60,.18)':'rgba(255,230,140,.16)';for(let i=0;i<12;i++){ctx.rotate(.5236);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(320,-30);ctx.lineTo(320,30);ctx.fill()}ctx.restore();
-  {const S=heroSprite(c.f,c.h[0]);if(S){const fr=S.a.idle[0],z=Math.max(2,Math.round((c.tr?12:11)*(.4+.6*k)));ctx.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],Math.round(VW/2-fr[4]*z),Math.round(VH/2+70-fr[5]*z),fr[2]*z,fr[3]*z)}}
+  {const S=heroSprite(c.f,c.h[0]);if(S){const fr=S.a.idle[0],z=Math.max(2,Math.round((c.f==1?(c.tr?6:5):(c.tr?12:11))*(.4+.6*k)));ctx.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],Math.round(VW/2-fr[4]*z),Math.round(VH/2+70-fr[5]*z),fr[2]*z,fr[3]*z)}}
   ctx.fillStyle='#000';ctx.fillRect(0,0,VW,bars);ctx.fillRect(0,VH-bars,VW,bars);
   if(s.pt>.3){txt(`${c.tr?'S급':'A급'} 영웅 · ${TYPES[c.f].n}`,VW/2,bars+18,13,c.tr?'#ff9060':'#ffd040');txt(c.h[0],VW/2,VH-bars-42,40,'#fff');txt(c.h[4],VW/2,VH-bars-16,13,'#ffe890')}}}
 // ---------- 메인 렌더 ----------
