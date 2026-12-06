@@ -8,3 +8,7 @@ def inl(m):
 s = re.sub(r'<script src="([^"]+)"></script>', inl, s)
 out = root / 'dist' / 'game.html'; out.parent.mkdir(exist_ok=True)
 out.write_text(s, encoding='utf-8'); print(out, len(s))
+# GitHub Pages(main 브랜치 /docs)용 사본
+docs = root / 'docs'; docs.mkdir(exist_ok=True)
+(docs / 'index.html').write_text(s, encoding='utf-8'); (docs / '.nojekyll').write_text('')
+print(docs / 'index.html')
