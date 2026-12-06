@@ -77,7 +77,7 @@ const PIX=(()=>{
     const str = String(text), totalW = width(str, sc);
     if (hasK(str)) { // 도트 한글(HG) + 5x5 영문 혼합
       let sx = Math.round(align === 'center' ? x - totalW / 2 : align === 'right' ? x - totalW : x);
-      const sy = Math.round(y);
+      const sy = Math.round(y) - 3 * sc;
       const pass = (ox, oy, col) => {
         let cx = sx + ox; ctx.fillStyle = col;
         for (const ch of str) {

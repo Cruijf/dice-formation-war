@@ -101,15 +101,15 @@ const RAW=`
 장익|5|A|S|222|264|35|guard|.2
 간옹|6|A|S|184|220|30|buff|.3
 `;
-const TN={1:'cavalry',2:'halberd',3:'sword',4:'crossbow',5:'spear',6:'archer'};
-const AOE={1:'charge wave',2:'shockwave',3:'heavy strike',4:'volley',5:'war cry',6:'arrow rain'};
+const TN={1:'기병',2:'극병',3:'검병',4:'연노병',5:'창병',6:'궁병'};
+const AOE={1:'돌격파',2:'충격파',3:'강타',4:'일제 사격',5:'함성',6:'화살비'};
 function desc(sk,val,f){
- if(sk=='guard')return'Allies take '+Math.round(val*100)+'% less dmg';
- if(sk=='first')return(f==1?'First charge x':f==4||f==6?'First shot x':'First strike x')+val;
- if(sk=='rage')return(val>=3?'Far':val>=2?'Much':'')+(val>=2?' stronger':'Stronger')+' at low HP';
- if(sk=='buff')return'Allied '+TN[f]+' ATK +'+Math.round(val*100)+'%';
- if(sk=='aoe')return'Every 5s: '+(f==4&&val>=2?'bolt storm':AOE[f]);
- return val==1?'Pierces the whole lane':'Pierce, power x'+val}
+ if(sk=='guard')return'아군 받는 피해 -'+Math.round(val*100)+'%';
+ if(sk=='first')return(f==1?'첫 돌격 x':f==4||f==6?'첫 사격 x':'첫 일격 x')+val;
+ if(sk=='rage')return'체력이 낮을수록 '+(val>=3?'훨씬 ':val>=2?'더 ':'')+'강해짐';
+ if(sk=='buff')return'아군 '+TN[f]+' 공격 +'+Math.round(val*100)+'%';
+ if(sk=='aoe')return'5초마다 '+(f==4&&val>=2?'연노 폭풍':AOE[f]);
+ return val==1?'한 줄을 관통':'관통, 위력 x'+val}
 const HLIST=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1])}});
 window.HLIST=HLIST;
 // HEROES[병종][등급] = [이름,가중,스킬,수치,설명] (갤러리·호환용)
