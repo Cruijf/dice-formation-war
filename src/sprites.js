@@ -192,7 +192,7 @@ const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염
 const HW={'여포':'fangtian','관우':'crescent','장비':'serpent','조운':'dragon','마초':'dragon','강유':'dragon','제갈량':'fan','사마의':'fan','방통':'fan','유비':'twin','조조':'sword','주유':'sword','손권':'sword','손책':'sword','손견':'broad','허저':'broad','감녕':'broad','황개':'broad'};
 const HTC={'조운':RAMP.white,'마초':RAMP.red,'강유':RAMP.blue,'조조':RAMP.purple,'주유':RAMP.blue,'손권':RAMP.green,'손책':RAMP.orange};
 const HFC={'사마의':['#6a6a78','#9a9aa8','#c4c4d0','#e8e8f0'],'방통':['#8a7a50','#c4b080','#e8d8a8','#fff4d0']};
-const HHORSE={'마초':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'공손찬':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'마대':null};
+const HHORSE={'여포':['#6a1810','#a82a1c','#d85a3a','#f08a60'],'마초':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'공손찬':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'마대':null};
 const HFACE={'관우':['#8a2418','#c04030','#e06048','#f09080'],'장비':['#4a2c20','#6a4030','#8a5a44','#a87458']};
 const HSP={};
 window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||(window.HSKIN&&HSKIN(name))||['iron','red','hair','red','','',''];
