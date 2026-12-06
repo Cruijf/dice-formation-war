@@ -8,7 +8,9 @@ const MAT={
  iron:{m:'#9aa6bc',d:'#566078',l:'#e8f0fc',blade:'#cfd8e8',edge:'#ffffff',t:3,name:'철'}};
 const C={sk:'#ffdcb4',skd:'#e8a880',blush:'#ff98a4',eye:'#2a1a2e',wd:'#c88a48',wdd:'#7a4a24',gold:'#ffd848',pt:'#5a4a78',boot:'#4a3020',straw:'#e8cc7a',strd:'#a88a40'};
 const ST={ // 스타일별 비율
- A:{name:'A 동글이',hw:15,hh:13,ov:2,tw:11,th:9,lh:6,hair:'#4a3020'},
+ A:{name:'A 방울형 (큰 머리 + 작은 몸)',hw:15,hh:13,ov:2,tw:11,th:9,lh:6,hair:'#4a3020'},
+ M:{name:'M 모찌형 (머리와 몸이 한 덩어리)',hw:17,hh:14,ov:5,tw:11,th:8,lh:4,hair:'#4a3020'},
+ H:{name:'H 투구형 (투구가 얼굴보다 큼)',hw:13,hh:10,ov:2,tw:11,th:9,lh:6,hair:'#4a3020',hat:2},
  B:{name:'B 소년 장수',hw:11,hh:10,ov:1,tw:11,th:13,lh:9,hair:'#3a2a1c'},
  C:{name:'C 상투 전포',hw:13,hh:11,ov:1,tw:12,th:12,lh:7,hair:'#2a2030'}};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -24,14 +26,15 @@ function face(r,s,x,y){const S=ST[s],w=S.hw,h=S.hh;
  r(x+1,y,w-2,h,C.sk);r(x,y+1,w,h-2,C.sk);r(x+1,y+h-1,w-2,1,C.skd);r(x+w-2,y+2,2,h-4,C.skd);
  // 머리카락(뒤통수)
  r(x-1,y+1,3,h-3,S.hair);r(x,y,w-3,2,S.hair);
- if(s=='A'){const ey=y+h-7;r(x+w-8,ey,3,4,C.eye);r(x+w-4,ey,3,4,C.eye);r(x+w-8,ey,1,1,'#fff');r(x+w-4,ey,1,1,'#fff');r(x+w-7,ey+2,1,1,'#fff');r(x+w-3,ey+2,1,1,'#fff');
-  r(x+w-10,ey+4,2,1,C.blush);r(x+w-3,ey+4,2,1,C.blush);r(x+w-6,ey+5,2,1,C.skd)}
+ if(s=='A'){const ey=y+h-6;r(x+w-7,ey,2,3,C.eye);r(x+w-3,ey,2,3,C.eye);r(x+w-7,ey,1,1,'#fff');r(x+w-3,ey,1,1,'#fff');r(x+w-9,ey+3,2,1,C.blush);r(x+w-3,ey+3,2,1,C.blush)}
+ if(s=='M'){const ey=y+h-6;r(x+w-8,ey,2,2,C.eye);r(x+w-4,ey,2,2,C.eye);r(x+w-10,ey+3,2,1,C.blush);r(x+w-3,ey+3,2,1,C.blush);r(x+w-6,ey+4,2,1,C.skd)}
+ if(s=='H'){const ey=y+h-5;r(x+w-6,ey,2,2,C.eye);r(x+w-3,ey,2,2,C.eye);r(x+w-8,ey+2,2,1,C.blush)}
  if(s=='B'){const ey=y+h-5;r(x+w-6,ey,2,3,C.eye);r(x+w-3,ey,2,3,C.eye);r(x+w-6,ey,1,1,'#fff');r(x+w-3,ey,1,1,'#fff');
   r(x+w-7,ey-2,3,1,S.hair);r(x+w-4,ey-2,3,1,S.hair);r(x+w-8,ey+2,2,1,C.blush);r(x+w-5,ey+3,1,1,C.skd)}
  if(s=='C'){const ey=y+h-6;r(x+w-7,ey,3,2,C.eye);r(x+w-3,ey,3,2,C.eye);r(x+w-7,ey,1,1,'#fff');r(x+w-3,ey,1,1,'#fff');
   r(x+w-8,ey-2,3,1,S.hair);r(x+w-4,ey-3,3,1,S.hair);r(x+w-9,ey+2,2,1,C.blush);r(x+w-5,ey+3,2,1,C.skd)}}
 // ---------- 투구/머리 장식 ----------
-function head(r,o,x,y){const S=ST[o.style],K=MAT[o.mat],T=TM[o.team],w=S.hw,t=K.t,ty=o.type;
+function head(r,o,x,y){const S=ST[o.style],K=MAT[o.mat],T=TM[o.team],t=K.t,ty=o.type,hb=S.hat||0;let w=S.hw+hb*2;x-=hb;y-=hb;
  if(ty==6){ // 삿갓
   const bw=w+8;r(x-4,y+1,bw,2,C.straw);r(x-4,y+2,bw,1,C.strd);r(x-2,y-3,w+4,4,C.straw);r(x,y-5,w,2,C.straw);r(x+2,y-6,w-4,1,C.strd);
   if(t>=1){r(x-4,y+2,bw,1,K.m)}if(t>=2){for(let i=0;i<bw;i+=4)r(x-4+i,y+1,1,1,K.l)}if(t>=3){r(x-1,y-2,w+2,1,K.m);r(x+w/2-1,y-8,3,3,T.m)}

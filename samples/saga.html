@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>병사 도트 시안 2차</title>
+<style>
+body{margin:0;background:#1d2a30;color:#f4e6cc;font:14px/1.5 "Malgun Gothic","Noto Sans KR",sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px;color:#f8d878;border-bottom:1px solid #4a5a60;padding-bottom:4px}
+p{margin:4px 0;color:#c8d4d8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.cell{background:linear-gradient(#7aa8dc 0,#7aa8dc 50%,#80b058 50%,#94c468 100%);border:2px solid #0e1518;border-radius:4px;padding:6px 4px 2px;text-align:center}
+.cell canvas{image-rendering:pixelated;display:block;margin:0 auto}
+.cell small{display:block;color:#fff;text-shadow:1px 1px #000;font-size:12px}
+</style></head><body>
+<h1>병사 도트 시안 2차 — 작은 키 + 음영 깊이감</h1>
+<p>로망 사가풍처럼 작은 키(2.5~3등신)에 4단계 음영과 색 윤곽선으로 깊이를 줬습니다. 얼굴은 단순하고, 성장은 장비만 천 → 가죽 → 구리 → 철로 바뀝니다.</p>
+<div id="root"></div>
+<script src="../src/sprites.js"></script>
+<script src="saga.js"></script>
+<script>
+const NAMES={3:'검병',2:'극병',5:'창병',4:'연노병',6:'궁병',1:'기병'},Z=5,root=document.getElementById('root');
+function cell(c,label,z){const d=document.createElement('div');d.className='cell';c.style.width=c.width*z+'px';c.style.height=c.height*z+'px';d.appendChild(c);const s=document.createElement('small');s.textContent=label;d.appendChild(s);return d}
+function sec(t,desc){const h=document.createElement('h2');h.textContent=t;root.appendChild(h);if(desc){const p=document.createElement('p');p.textContent=desc;root.appendChild(p)}return row()}
+function row(){const r=document.createElement('div');r.className='row';root.appendChild(r);return r}
+{const r=sec('현재 크기와 비교','왼쪽이 현재 게임의 병사(1배)입니다. 같은 배율로 나란히 놓았습니다.');
+ const S=buildSprites();for(const f of[3,1]){const fr=S[f].a.idle[0],c=document.createElement('canvas');c.width=fr[2];c.height=fr[3];c.getContext('2d').drawImage(S[f].v.p,fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);r.appendChild(cell(c,'현재 '+NAMES[f],Z))}
+ for(const p of['S','T'])r.appendChild(cell(makeSaga(3,p,'leather','p'),p+' 검병',Z))}
+for(const p of['S','T']){const r=sec('비율 '+SAGA_META.PROP[p].name,'6병종 · 가죽 장비 · 아군(청)');for(const t of[3,2,5,4,6,1])r.appendChild(cell(makeSaga(t,p,'leather','p'),NAMES[t],Z))}
+for(const p of['S','T']){const r=sec('장비 성장 · '+SAGA_META.PROP[p].name,'천 → 가죽 → 구리 → 철');
+ for(const m of['cloth','leather','bronze','iron'])r.appendChild(cell(makeSaga(3,p,m,'p'),'검병 '+SAGA_META.MATS[m].name,Z));
+ const r2=row();for(const m of['cloth','leather','bronze','iron'])r2.appendChild(cell(makeSaga(1,p,m,'p'),'기병 '+SAGA_META.MATS[m].name,Z));
+ const r3=row();for(const m of['cloth','leather','bronze','iron'])r3.appendChild(cell(makeSaga(5,p,m,'p'),'창병 '+SAGA_META.MATS[m].name,Z))}
+{const r=sec('적군(붉은색)','철 장비');for(const p of['S','T']){r.appendChild(cell(makeSaga(3,p,'iron','e'),p+' 적 검병',Z));r.appendChild(cell(makeSaga(1,p,'iron','e'),p+' 적 기병',Z))}}
+</script></body></html>
