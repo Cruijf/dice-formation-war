@@ -34,7 +34,7 @@ function bakeShell(){shellBg=document.createElement('canvas');shellBg.width=VW;s
  // 트레이
  bev(g,6,30,146,416,'#5c3c24','#855836','#382212','#140e0a');
  bev(g,10,34,138,15,'#482d1a','#70482b','#2b1a0e','#140e0a');for(const[x,y]of[[13,38],[142,38]])rivet(g,x,y);
- PIX.drawText(g,'DICE TRAY',79,39,'#f4e6cc','#1c120a','center',1);
+ PIX.drawText(g,'주사위 판',79,39,'#f4e6cc','#1c120a','center',1);
  bev(g,10,52,138,246,'#6b462a','#8c5e3a','#422916','#1c120a');wood(g,12,54,134,242);
  bev(g,12,54,134,128,'#1c3a28','#2c5a3c','#0c1c14','#120c06');g.fillStyle='#2e5e3c';g.fillRect(14,56,130,124);
  for(let i=0;i<520;i++){g.fillStyle=hash(i,4)<.5?'#356a46':'#27533a';g.fillRect(14+((hash(i,5)*130)|0),56+((hash(i,6)*124)|0),1,1)}
@@ -178,10 +178,10 @@ function drawTop(){
 function drawTray(t){
  drawFloor(t);
  const tot=st.r;for(let i=0;i<tot;i++){const px=79-(tot*12-4)/2+i*12,py=226,a=i<rollsLeft;ctx.fillStyle='#1c120a';ctx.fillRect(px,py,8,8);ctx.fillStyle=a?'#e8d8b8':'#4a3220';ctx.fillRect(px+1,py+1,6,6);if(a){ctx.fillStyle='#fff';ctx.fillRect(px+2,py+2,2,2)}}
- tx(rollsLeft+' ROLLS LEFT',79,238,'#f4e6cc','center');
+ tx('남은 주사위 '+rollsLeft,79,238,'#f4e6cc','center');
  if(mode=='edit')btn(14,250,130,24,'BATTLE!','#247834','#58c868','#14481e',editing()&&army.length>0,()=>fight(),'fight0');
- else btn(14,250,130,24,spinning()?'ROLLING':'ROLL DICE','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
- btn(14,278,130,16,'SKIP ROLLS','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
+ else btn(14,250,130,24,spinning()?'굴러가는 중':'주사위 던지기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
+ btn(14,278,130,16,'던지기 스킵','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
  const lines=wrapLines(String(lastLog||''),128).slice(-8);lines.forEach((l,i)=>tx(l,14,306+i*12,'#f0e8c8','left',1,0));
  for(let i=1;i<=6;i++){const lx=14+(i-1)*22;tx(String(i),lx,427,'#3b2818',null,1,0);ctx.drawImage(PS['w'+i],lx+7,424)}}
 function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch)>maxw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out}

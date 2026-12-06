@@ -84,7 +84,7 @@ function startStage(){
  st=STAGES[Math.min(save.stage,STAGES.length-1)];bg=mkScene(W,H,st.d,save.stage+3,st.sc);mode='roll';rd={idx:0,vals:[]};rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  enemyP=mkEnemy();
- resetReels();lastLog='굴리기 버튼으로 주사위를 한 개씩 돌려 병력을 모으세요.';renderUI()}
+ resetReels();lastLog='주사위 던지기 버튼으로 주사위를 한 개씩 던져 병력을 모으세요.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
 const ENH={화웅:[3,'first',2.5,'첫 공격 2.5배'],장수:[5,'guard',.2,'아군 받는 피해 −20%'],안량:[1,'rage',1.5,'체력 낮을수록 강해짐'],조인:[2,'guard',.2,'아군 받는 피해 −20%'],조조:[3,'guard',.3,'아군 받는 피해 −30%'],공손찬:[1,'buff',.3,'아군 기병 공격 +30%']};
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
