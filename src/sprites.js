@@ -1,5 +1,5 @@
 // sprites.js — 병종 6종 코드 도트 스프라이트(이미지 파일 없음). buildSprites() → {1..6:{v:{p,e,h,w},a:{idle,walk,atk,gal?}}}
-// 프레임 [sx,sy,sw,sh,ax,ay] 는 2배 확대 아틀라스 좌표(앵커=발밑). 오른쪽을 바라봄.
+// 프레임 [sx,sy,sw,sh,ax,ay] 1배 아틀라스 좌표(앵커=발밑). 오른쪽을 바라봄.
 (()=>{
 const K='#161018';
 const TM={p:{m:'#3f6fe0',d:'#2849a8',l:'#8ab0ff'},e:{m:'#d84040',d:'#962228',l:'#ff8a78'},h:{m:'#f0c030',d:'#a87414',l:'#fff2a8'}};
@@ -128,11 +128,11 @@ const DEF={
  4:{fn:drawXbow,W:32,H:32,fx:11,fy:29},6:{fn:drawBow,W:34,H:32,fx:11,fy:29},1:{fn:drawCav,W:54,H:42,fx:20,fy:37}};
 // 2번(극병)만 키가 커서 fy 보정
 function buildOne(f,team){const D=DEF[f],T=TM[team],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;
- const names=Object.keys(anims),cw=D.W*2,ch=D.H*2,N=Math.max(...Object.values(anims)),at=mk(cw*N,ch*names.length),ag=at.getContext('2d');ag.imageSmoothingEnabled=false;const A={};
+ const names=Object.keys(anims),cw=D.W,ch=D.H,N=Math.max(...Object.values(anims)),at=mk(cw*N,ch*names.length),ag=at.getContext('2d');ag.imageSmoothingEnabled=false;const A={};
  names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<anims[nm];i++){const c=mk(D.W,D.H),g=c.getContext('2d');
   const P={k:nm,i,ph:nm=='walk'||nm=='gal'?i:-1,b:nm=='idle'?(i>>1):nm=='walk'?(i%2?0:1):0};
   if(f==2){g.translate(0,2)}
-  D.fn(g,T,P);outline(c);ag.drawImage(c,0,0,D.W,D.H,i*cw,row*ch,cw,ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx*2+1,(D.fy+(f==2?2:0))*2+1])}});
+  D.fn(g,T,P);outline(c);ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx+.5,D.fy+(f==2?2:0)+1])}});
  return{at,A}}
 window.buildSprites=function(){const out={};
  for(let f=1;f<=6;f++){const v={},A0=null;let A;for(const t of['p','e','h']){const o=buildOne(f,t);v[t]=o.at;A=o.A}
