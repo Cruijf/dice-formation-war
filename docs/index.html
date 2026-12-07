@@ -1188,16 +1188,16 @@ STAGES.forEach((s,i)=>s.w=i<2?1:i<10?2:3);
 
 </script>
 <script>
-// relics.js — 삼국지 보물(유물). 도감에 영구 해금되고, 원정 시작 전에 슬롯 수만큼 장착한다.
-// 효과 e: atk/hp 전체 증가율, fatk/fhp 병종별, hero 영웅 공격·체력, heal 웨이브 사이 추가 회복, gold 공훈 증가율, rr 재굴림 +n
+// relics.js — 삼국지 보물(유물). 공훈으로 구매하거나 보스에서 얻으며(원정마다 초기화), 슬롯 수만큼 장착한다.
+// 효과 e: atk/hp 전체 증가율, fatk/fhp 병종별, hero 영웅 공격·체력, heal 웨이브 사이 추가 회복, gold 골드 증가율, rr 재굴림 +n
 (()=>{
 const R=[
  ['qinggang','청강검','C','검병 공격 +15%',{fatk:{3:.15}}],['chitu','적토마','C','기병 공격 +15%',{fatk:{1:.15}}],['qinglong','청룡언월도','C','극병 공격 +15%',{fatk:{2:.15}}],
  ['zhangba','장팔사모','C','창병 공격 +15%',{fatk:{5:.15}}],['zhuge','제갈연노','C','연노병 공격 +15%',{fatk:{4:.15}}],['tiegong','철태궁','C','궁병 공격 +15%',{fatk:{6:.15}}],
- ['tiejia','철갑','C','전체 체력 +6%',{hp:.06}],['junyang','군량 수레','C','공훈 +10%',{gold:.1}],
+ ['tiejia','철갑','C','전체 체력 +6%',{hp:.06}],['junyang','군량 수레','C','골드 +10%',{gold:.1}],
  ['yitian','의천검','R','전체 공격 +8%',{atk:.08}],['qinggangjia','청강갑','R','전체 체력 +10%',{hp:.1}],['sunzi','손자병법','R','재굴림 +1회',{rr:1}],
  ['baiyu','백우선','R','웨이브 사이 회복 +20%',{heal:.2}],['dunjia','둔갑천서','R','영웅 공격·체력 +15%',{hero:.15}],
- ['yuxi','옥새','L','공훈 +30%, 전체 공격 +5%',{gold:.3,atk:.05}],['heshi','화씨벽','L','영웅 공격·체력 +30%',{hero:.3}],
+ ['yuxi','옥새','L','골드 +30%, 전체 공격 +5%',{gold:.3,atk:.05}],['heshi','화씨벽','L','영웅 공격·체력 +30%',{hero:.3}],
  ['wuhu','오호기','L','전체 공격 +12%, 체력 +8%',{atk:.12,hp:.08}],['taiping','태평요술','L','재굴림 +1회, 영웅 +15%',{rr:1,hero:.15}]];
 window.RELICS=R.map(a=>({id:a[0],n:a[1],g:a[2],d:a[3],e:a[4]}));
 window.RELIC_BY=Object.fromEntries(RELICS.map(r=>[r.id,r]));
@@ -1287,8 +1287,8 @@ const TYPES={
  1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
-let save={dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
-try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
+let save={merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
+try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.merit)save.merit=0;if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
 const lvOf=f=>1+Math.floor(save.xp[f]/4),lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
@@ -1546,7 +1546,7 @@ const PI=Math.PI,M3={
   r0=n(r0);const d=r0[0]*r1[0]+r0[1]*r1[1]+r0[2]*r1[2];r1=n(r1.map((x,i)=>x-d*r0[i]));
   return[...r0,...r1,r0[1]*r1[2]-r0[2]*r1[1],r0[2]*r1[0]-r0[0]*r1[2],r0[0]*r1[1]-r0[1]*r1[0]]}};
 const I3=[1,0,0,0,1,0,0,0,1],FROT={1:I3,6:M3.rx(PI),2:M3.ry(-PI/2),5:M3.ry(PI/2),3:M3.rx(PI/2),4:M3.rx(-PI/2)};
-const FLOOR={x:14,y:56,w:130,h:124},DSZ={1:84,2:60,3:56};
+const FLOOR={x:14,y:56,w:130,h:124},DSZ={1:60,2:46,3:42};
 const SLOTS={1:[[79,118]],2:[[47,118],[111,118]],3:[[47,90],[111,90],[79,148]]};
 const GR=700,BH=[38,17,7,2.5];
 // 던지기 패턴: z0 높이, bh 튕김 높이, 시작점(fx,fy 0~1 바닥 비율), pe 이동 곡선, la/lf 좌우 흔들림, orb 소용돌이, spin 회전 수, ax 회전축 고정
@@ -1577,9 +1577,11 @@ function throwDie(i,isRR){
  if(PT.sx=='far'){sx=tg[0]<FLOOR.x+FLOOR.w/2?FX2:FX1;sx=Math.random()<.5?sx:(sx==FX1?FX2:FX1);sy=FLOOR.y+FLOOR.h*rnd(.1,.9)}
  else if(PT.sx=='side'){const L=Math.random()<.5;sx=L?FX1-6:FX2+6;sy=FLOOR.y+FLOOR.h*rnd(.15,.5)}
  else if(PT.sx=='above'){sx=tg[0]+rnd(-6,6);sy=tg[1]-4}
- const ax=PT.ax?[PT.ax[0]*(Math.random()<.5?-1:1),PT.ax[1],PT.ax[2]]:[Math.cos(ang),Math.sin(ang),rnd(-.6,.6)];
+ else{const sg=Math.random()<.5?-1:1;sx=clamp(tg[0]+sg*rnd(38,62),FX1,FX2);if(Math.abs(sx-tg[0])<30)sx=clamp(tg[0]-sg*rnd(38,62),FX1,FX2)}
+ const tdx=tg[0]-sx,tdy=tg[1]-sy,TL=Math.hypot(tdx,tdy)||1,roll=PT.n!='drop';
+ const ax=roll?[-tdy/TL,tdx/TL,rnd(-.15,.15)]:[Math.cos(ang),Math.sin(ang),rnd(-.6,.6)];
  r.sp={t:0,v,reach,mv,tT,ph:'fly',segs,bh,Tf,z0,sx,sy,tx:tg[0],ty:tg[1],pe:PT.pe,la:PT.la||0,lf:PT.lf||0,orb:PT.orb||0,lph:rnd(0,6),
-  axis:ax,TH:PI*2*(PT.spin[0]+Math.floor(rnd(0,PT.spin[1]-PT.spin[0]+1)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
+  axis:ax,TH:roll?Math.max(PI*2*(PT.spin[0]*.5),TL/(DSZ[d]*.32))+rnd(0,PI):PI*2*(PT.spin[0]+Math.floor(rnd(0,PT.spin[1]-PT.spin[0]+1)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
  r.val=0;r.dx={x:r.sp.sx,y:r.sp.sy,z:z0,R:M3.mul(M3.ax(...r.sp.axis,r.sp.TH),r.sp.Rfin),sz:DSZ[d],tilt:.5};
  sfx('rattle')}
 function bounceFx(r,k){const dx=r.dx;sfx('bounce',k);tshk=Math.max(tshk,[4,2.5,1.5,1][k]||1);
@@ -1658,22 +1660,23 @@ function applyForm(name){
  let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
  F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
  selE=null;lastLog='진형 '+name+' 완료. 끌어서 미세 조정하세요.';renderUI()}
-const BOSS=[3,10,15,22,25];
+const BOSS=[3,10,15,22,25],MR=[6,8,10,14,20];
+function resetRun(){save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
 function chestLoot(s){const r=Math.random(),L=[];
- if(r<.28){const rl=rollRelic(false,[]);if(rl){if(save.relics.includes(rl.id)){const c=20+3*s;save.gold+=c;L.push('상자: '+rl.n+' 중복, 공훈 +'+c)}else{unlockRelic(rl.id);L.push('상자: '+GRADE[rl.g].n+' 유물 '+rl.n+' 획득!')}}}
- else if(r<.73){const c=20+Math.round(rnd(0,20))+2*s;save.gold+=c;L.push('상자: 공훈 +'+c)}
+ if(r<.28){const rl=rollRelic(false,[]);if(rl){if(save.relics.includes(rl.id)){const c=20+3*s;save.gold+=c;L.push('상자: '+rl.n+' 중복, 골드 +'+c)}else{unlockRelic(rl.id);L.push('상자: '+GRADE[rl.g].n+' 유물 '+rl.n+' 획득!')}}}
+ else if(r<.73){const c=20+Math.round(rnd(0,20))+2*s;save.gold+=c;L.push('상자: 골드 +'+c)}
  else{const f=1+Math.floor(Math.random()*6);save.xp[f]+=2;L.push('상자: '+TYPES[f].n+' 경험 +2')}
  return L}
 function endBattle(win){
  const s=save.stage,boss=BOSS.includes(s),RM=relicMods(),gm=1+RM.gold;
- if(win){const reward=Math.round((20+6*s+(boss?30:0))*gm);save.gold+=reward;if(boss)save.unlock=Math.max(save.unlock,s+1);save.best=Math.max(save.best,s+1);
-  if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward],'새 원정',startStage,'win')}
+ if(win){const reward=Math.round((20+6*s+(boss?30:0))*gm);save.gold+=reward;let mer=0;if(boss){mer=MR[BOSS.indexOf(s)];save.merit+=mer;save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
+  if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','골드 +'+reward,'공훈 +'+mer,'주사위·유물은 초기화됩니다'],'새 원정',startStage,'win')}
   else{save.stage++;const loot=boss?[]:chestLoot(s);persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
-   openModal(['승리!',st.k+' 클리어','공훈 +'+reward,boss?'보스 격파! 유물을 하나 고르세요':'',...loot,boss?'다음 원정은 여기서 시작할 수 있습니다':'',''],opts.length?'유물 선택':'다음 스테이지',opts.length?()=>{ui.relic={opts,t:0,cb:startStage}}:startStage,'win')}}
- else{const reward=Math.round((10+4*s)*gm);save.gold+=reward;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;persist();
-  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','공훈 +'+reward,'공훈으로 병종을 강화하고 다시 도전하세요.','병력은 새로 뽑습니다.'],'새 원정',startStage,'lose')}}
+   openModal(['승리!',st.k+' 클리어','골드 +'+reward,boss?'공훈 +'+mer+' (보스 격파)':'',boss?'보스 격파! 이번 원정용 유물을 하나 고르세요':'',...loot,boss?'다음 원정은 여기서 시작할 수 있습니다':'',''],opts.length?'유물 선택':'다음 스테이지',opts.length?()=>{ui.relic={opts,t:0,cb:startStage}}:startStage,'win')}}
+ else{const reward=Math.round((10+4*s)*gm);save.gold+=reward;const dm=Math.floor(s/3);save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();persist();
+  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','골드 +'+reward,dm?'공훈 +'+dm:'','공훈은 유지, 주사위·유물은 초기화','골드: 병종 강화 / 공훈: 주사위·유물'],'새 원정',startStage,'lose')}}
 
 </script>
 <script>
@@ -1919,8 +1922,9 @@ const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&r
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 const upCost=(k,f)=>40+35*save.up[k][f],UPMAX=10;
 const runIdle=()=>phase=='prep'&&save.stage==save.runStart&&army.length==0&&!seq;
-const DICEC=[150,450];
-function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.gold<c){sfx('tick',2);return}save.gold-=c;save.dice++;persist();sfx('reveal');lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
+const DICEC=[3,8],RP={C:2,R:5,L:10};
+function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다. 보스를 격파하면 공훈을 얻습니다.';renderUI();return}save.merit-=c;save.dice++;persist();sfx('reveal');lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
+function buyRelic(r){if(save.relics.includes(r.id))return;if(!runIdle()){sfx('tick',2);lastLog='유물 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=RP[r.g];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;unlockRelic(r.id);persist();sfx('reveal');lastLog=r.n+' 구매!'+(save.equip.includes(r.id)?' 자동 장착':' 슬롯이 가득 차 장착은 직접 하세요.');renderUI()}
 function upgrade(k,f){const lv=save.up[k][f],c=upCost(k,f);if(lv>=UPMAX){return}if(!runIdle()){sfx('tick',2);lastLog='강화는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}if(save.gold<c){sfx('tick',2);return}save.gold-=c;save.up[k][f]++;persist();sfx('pop')}
 function pickStage(i){if(seq||spinning()||!runIdle()||!(i==0||i<=save.unlock&&BOSS.includes(i-1))){sfx('tick',2);return}save.stage=save.runStart=i;persist();ui.tab=null;startStage()}
 // ----- 진형 수정(편집): 배치 구역 안에서 드래그/탭으로 자유 배치 -----
@@ -2039,7 +2043,7 @@ function drawTParts(dt){for(let i=tparts.length-1;i>=0;i--){const p=tparts[i];p.
   else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;ctx.globalAlpha=p.life/p.max;ctx.fillStyle=p.col;ctx.fillRect(p.x|0,p.y|0,2,2)}ctx.restore()}ctx.globalAlpha=1}
 // ---------- 상단 바 ----------
 function drawTop(){
- ctx.drawImage(PS.coin,14,10);tx('G',28,12,'#f8e6b8');tx(String(save.gold),38,9,'#f8e6b8','left',2);
+ ctx.drawImage(PS.coin,14,10);tx('G',28,12,'#f8e6b8');tx(String(save.gold),38,9,'#f8e6b8','left',2);tx('공훈',112,12,'#ffd040');tx(String(save.merit),140,9,'#ffd040','left',2);
  ctx.drawImage(PS.helmet,168,9);tx('부대',182,12);tx(String(army.length),216,9,'#f8e6b8','left',2);
  ctx.drawImage(PS.redDie,432,9);tx('주사위',446,12);tx(st.d+'',482,9,'#f8e6b8','left',2);tx('라운드',512,12);tx((mode=='roll'?Math.min(st.r,st.r-rollsLeft+1):st.r)+'/'+st.r,548,9,'#f8e6b8','left',2);
  tx('스테이지 '+(save.stage+1)+'/'+STAGES.length,702,6,'#f8e6b8','center');
@@ -2152,16 +2156,21 @@ function drawTabs(){
  if(ui.tab)drawPopup()}
 // ---------- 유물 ----------
 const wrapK=(str,mw)=>{const o=[];let c='';for(const ch of str){if(c&&PIX.width(c+ch,1)>mw){o.push(c.trim());c=''}c+=ch}if(c)o.push(c.trim());return o};
-function relicCard(x,y,w,h,r,own,equipped){const G=GRADE[r.g];bev(ctx,x,y,w,h,own?G.col:'#8a7a62',own?G.hi:'#a89a80',equipped?'#58c868':'#3b2414','#180c08');
+function relicCard(x,y,w,h,r,own,equipped,realOwn){const G=GRADE[r.g];bev(ctx,x,y,w,h,own?G.col:'#8a7a62',own?G.hi:'#a89a80',equipped?'#58c868':'#3b2414','#180c08');
  if(equipped){ctx.fillStyle='#58c868';ctx.fillRect(x+2,y+2,w-4,2);ctx.fillRect(x+2,y+h-4,w-4,2)}
  if(!own){tx('???',x+w/2,y+h/2-4,'#5a4a38','center',1,0);return}
  const big=h>100,sp=big?18:12,o0=big?16:3;ctx.fillStyle='#141c20';ctx.fillRect(x+4,y+o0+1,8,8);ctx.fillStyle=G.hi;ctx.fillRect(x+5,y+o0+2,6,6);ctx.fillStyle='#fff';ctx.fillRect(x+6,y+o0+3,2,2);
  if(big){ctx.fillStyle='#141c20';ctx.fillRect(x+w/2-22,y+14,44,44);ctx.fillStyle=G.hi;ctx.fillRect(x+w/2-20,y+16,40,40);ctx.fillStyle=G.col;ctx.fillRect(x+w/2-14,y+22,28,28);ctx.fillStyle='#fff';ctx.fillRect(x+w/2-10,y+26,8,8)}
  const ny=big?70:6;tx(r.n,x+w/2,y+ny,'#fff4d8','center',1,0);tx(G.n,x+w/2,y+ny+(big?20:13),'#ffe890','center',1,0);
  wrapK(r.d,w-10).slice(0,big?3:2).forEach((l,i)=>tx(l,x+w/2,y+ny+(big?40:26)+i*sp,'#fff4d8','center',1,0))}
+function shopCard(x,y,w,h,r,own,eq){const G=GRADE[r.g],aff=save.merit>=RP[r.g]&&runIdle();
+ bev(ctx,x,y,w,h,own?G.col:'#6a5a48',own?G.hi:'#8a7a62',eq?'#58c868':'#3b2414','#180c08');if(eq){ctx.fillStyle='#58c868';ctx.fillRect(x+2,y+2,w-4,2)}
+ tx(r.n,x+w/2,y+8,own?'#fff4d8':'#d8c8a8','center',1,0);
+ wrapK(r.d,w-8).slice(0,2).forEach((l,i)=>tx(l,x+w/2,y+20+i*10,own?'#fff4d8':'#bca88a','center',1,0));
+ tx(own?(eq?'장착 중':'보유 · 장착'):'공훈 '+RP[r.g],x+w/2,y+h-8,own?'#9af0a0':aff?'#ffe890':'#8a7a62','center',1,0)}
 function pickRelic(id){const u=ui.relic;unlockRelic(id);persist();sfx('reveal');ui.relic=null;u.cb()}
 function drawRelicPick(dt){const u=ui.relic;if(!u)return;u.t+=dt;ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'relicbg');
- txt('유물 선택',CX,56,24,'#ffd040');tx('하나를 고르면 도감에 영구 등록됩니다',CX,92,'#f4e6cc','center',1,1);
+ txt('유물 선택',CX,56,24,'#ffd040');tx('고른 유물은 이번 원정 동안 사용합니다',CX,92,'#f4e6cc','center',1,1);
  const w=150,h=150,gap=16,x0=CX-(3*w+2*gap)/2,y0=130;
  u.opts.forEach((id,i)=>{const r=RELIC_BY[id],x=x0+i*(w+gap),k=Math.min(1,Math.max(0,(u.t-i*.12)/.3)),y=y0+(1-k)*40;ctx.globalAlpha=k;relicCard(x,y,w,h,r,true,false);ctx.globalAlpha=1;
   if(save.equip.length<save.slots)tx('슬롯에 자동 장착',x+w/2,y+h-14,'#9af0a0','center',1,0);
@@ -2177,19 +2186,14 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
    tx(`공격 +${save.up.atk[f]*10}%  체력 +${save.up.hp[f]*10}%`,x+w-12,ry+17,'#5a4430','right',1,0)}
   tx('상성 우세 +50%  열세 -30%  (1이 6을 이김)',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='SHOP'){PIX.drawText(ctx,'상인',x+w/2-60,y+7,c,sh,'center',1);ctx.drawImage(PS.coin,x+w-86,y+6);tx(String(save.gold),x+w-72,y+4,'#7a4a10','left',2,0);
-  for(let f=1;f<=6;f++){const ry=y+64+(f-1)*38;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,36);ctx.drawImage(PS['w'+f],x+10,ry+12);
-   tx(TYPES[f].n,x+28,ry+14,c,'left',1,0);
+  for(let f=1;f<=6;f++){const ry=y+24+(f-1)*44;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,40);ctx.drawImage(PS['w'+f],x+10,ry+14);
+   tx(TYPES[f].n,x+28,ry+16,c,'left',1,0);
    [['atk','공격'],['hp','체력']].forEach(([k,nm],ci)=>{const bx=x+90+ci*((w-102)/2),bw=(w-102)/2-6,lv=save.up[k][f],cost=upCost(k,f),on=lv<UPMAX&&save.gold>=cost&&runIdle();
-    bev(ctx,bx,ry+3,bw,30,lv>=UPMAX?'#6a7a4a':on?'#855836':'#9a8a70',lv>=UPMAX?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
-    tx(`${nm} Lv${lv}`,bx+bw/2,ry+9,on||lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);tx(lv>=UPMAX?'최대':cost+'G',bx+bw/2,ry+21,on?'#ffe890':lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);
-    hit(bx,ry+3,bw,30,()=>{upgrade(k,f);return true},'up'+k+f)})}
-  {const ry=y+22,nx=save.dice<3?DICEC[save.dice-1]:0,on=save.dice<3&&save.gold>=nx&&runIdle();ctx.fillStyle='#e4cf9a';ctx.fillRect(x+6,ry,w-12,38);ctx.drawImage(PS.redDie,x+10,ry+8);
-   tx('주사위 '+save.dice+'/3개',x+30,ry+8,c,'left',1,0);tx(save.dice>=3?'최대':save.dice==1?'2개: 영웅(페어)·재굴림 해금':'3개: 트리플 영웅 가능',x+30,ry+22,'#7a4a24','left',1,0);
-   const bw=84,bx=x+w-bw-10;bev(ctx,bx,ry+4,bw,30,save.dice>=3?'#6a7a4a':on?'#855836':'#9a8a70',save.dice>=3?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
-   tx(save.dice>=3?'최대':'구매',bx+bw/2,ry+7,on||save.dice>=3?'#fff4d8':'#6a5a48','center',1,0);if(save.dice<3)tx(nx+'G',bx+bw/2,ry+19,on?'#ffe890':'#6a5a48','center',1,0);
-   hit(bx,ry+4,bw,30,()=>{buyDice();return true},'dice')}
+    bev(ctx,bx,ry+3,bw,34,lv>=UPMAX?'#6a7a4a':on?'#855836':'#9a8a70',lv>=UPMAX?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
+    tx(`${nm} Lv${lv}`,bx+bw/2,ry+9,on||lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);tx(lv>=UPMAX?'최대':cost+'G',bx+bw/2,ry+22,on?'#ffe890':lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);
+    hit(bx,ry+3,bw,34,()=>{upgrade(k,f);return true},'up'+k+f)})}
 
-  tx('공훈(G)으로 강화합니다. 원정 시작 전에만 가능, 레벨당 +10%',x+w/2,y+h-13,'#5a4430','center',1,0)}
+  tx('골드(G)로 강화합니다. 원정 시작 전에만 가능, 레벨당 +10%',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='STAGE'){PIX.drawText(ctx,'원정 기록 - 최고 '+save.best+'스테이지 · 원정 '+save.runs+'회',x+w/2,y+7,c,sh,'center',1);
   const cw=(w-24)/5,chh=44;STAGES.forEach((s_,i)=>{const cx=x+12+(i%5)*cw,cy=y+22+Math.floor(i/5)*(chh+4),cur=i==save.stage;
    const boss=/^\[BOSS\]/.test(s_.n),ok=runIdle()&&(i==0||i<=save.unlock&&BOSS.includes(i-1)),cl=cur?['#c8782a','#f0a850']:ok&&i>0?['#4a6a98','#6e8ec0']:i<save.stage?['#6a8a4a','#8aaa6a']:i<save.best?['#b4a484','#c8b898']:['#8a7a62','#a0907a'];
@@ -2197,13 +2201,19 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
    tx(s_.k,cx+(cw-4)/2,cy+16,cur?'#fff4d8':'#3b2414','center',1,0);
    tx(s_.yr+'  주사위 '+Math.min(s_.d,save.dice),cx+(cw-4)/2,cy+31,cur?'#ffe890':'#7a4a24','center',1,0);hit(cx,cy,cw-4,chh,()=>{pickStage(i);return true},'st'+i)});
   {const c_=STAGES[save.stage];tx(c_.k+' - '+c_.ds,x+w/2,y+h-26,'#3b2414','center',1,0);tx('아군: '+facs(c_)+(c_.ex&&c_.ex.length?' · 특별 출전 '+c_.ex.join(' '):''),x+w/2,y+h-13,'#1e6a2c','center',1,0)}}
- else if(ui.tab=='RELIC'){PIX.drawText(ctx,'유물 도감 '+save.relics.length+'/'+RELICS.length+' - 슬롯 '+save.equip.length+'/'+save.slots,x+w/2,y+7,c,sh,'center',1);
-  const cw=(w-24)/5,chh=62;RELICS.forEach((r,i)=>{const cx=x+12+(i%5)*cw,cy=y+22+Math.floor(i/5)*(chh+4),own=save.relics.includes(r.id),eq=save.equip.includes(r.id);
-   relicCard(cx,cy,cw-4,chh,r,own,eq);
-   if(own)hit(cx,cy,cw-4,chh,()=>{if(!runIdle()){lastLog='유물 장착은 원정을 시작하기 전에만 바꿀 수 있습니다.';renderUI();sfx('tick',2);return true}
+ else if(ui.tab=='RELIC'){PIX.drawText(ctx,'공훈 상점 - 공훈 '+save.merit+' · 슬롯 '+save.equip.length+'/'+save.slots,x+w/2,y+7,c,sh,'center',1);
+  {const ry=y+22,nx=save.dice<3?DICEC[save.dice-1]:0,on=save.dice<3&&save.merit>=nx&&runIdle();ctx.fillStyle='#e4cf9a';ctx.fillRect(x+6,ry,w-12,32);ctx.drawImage(PS.redDie,x+10,ry+11);
+   tx('주사위 '+save.dice+'/3개',x+30,ry+6,c,'left',1,0);tx(save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅·재굴림':'3개: 트리플 영웅',x+30,ry+19,'#7a4a24','left',1,0);
+   const bw=84,bx=x+w-bw-10;bev(ctx,bx,ry+3,bw,26,save.dice>=3?'#6a7a4a':on?'#855836':'#9a8a70',save.dice>=3?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
+   tx(save.dice>=3?'최대':'공훈 '+nx,bx+bw/2,ry+9,on||save.dice>=3?'#fff4d8':'#6a5a48','center',1,0);
+   hit(bx,ry+3,bw,26,()=>{buyDice();return true},'dice')}
+  const cw=(w-24)/5,chh=54;RELICS.forEach((r,i)=>{const cx=x+12+(i%5)*cw,cy=y+58+Math.floor(i/5)*(chh+2),own=save.relics.includes(r.id),eq=save.equip.includes(r.id);
+   shopCard(cx,cy,cw-4,chh,r,own,eq);
+   hit(cx,cy,cw-4,chh,()=>{if(!own){buyRelic(r);return true}
+    if(phase=='battle'){lastLog='전투 중에는 유물을 바꿀 수 없습니다.';renderUI();sfx('tick',2);return true}
     if(eq)save.equip.splice(save.equip.indexOf(r.id),1);else if(save.equip.length<save.slots)save.equip.push(r.id);else{lastLog='슬롯이 가득 찼습니다. 장착을 해제하거나 슬롯을 늘리세요.';renderUI();sfx('tick',2);return true}persist();sfx('pop');return true},'rl'+i)});
-  if(save.slots<4){const co=SLOTC[save.slots],bx=x+w/2-70,by=y+h-34,on=save.gold>=co&&runIdle();btn(bx,by,140,17,'슬롯 확장 '+co+'G',on?'#855836':'#9a8a70','#b07a4e','#3b2414',on,()=>{if(save.gold>=co&&runIdle()){save.gold-=co;save.slots++;persist();sfx('reveal')}else sfx('tick',2)},'slot')}
-  tx('눌러서 장착/해제 · 원정 시작 전에만 변경 가능 · 보스 격파·상자로 획득',x+w/2,y+h-13,'#5a4430','center',1,0)}
+  if(save.slots<4){const co=SLOTC[save.slots],bx=x+w/2-70,by=y+h-34,on=save.gold>=co&&runIdle();btn(bx,by,140,17,'슬롯 확장 '+co+'G(골드)',on?'#855836':'#9a8a70','#b07a4e','#3b2414',on,()=>{if(save.gold>=co&&runIdle()){save.gold-=co;save.slots++;persist();sfx('reveal')}else sfx('tick',2)},'slot')}
+  tx('공훈은 보스 격파로 얻습니다 · 주사위·유물은 패배하면 초기화 · 눌러서 구매/장착',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='FORM'){PIX.drawText(ctx,'진형',x+w/2,y+7,c,sh,'center',1);
   const cur=formOf(pv);Object.keys(FORMS).forEach((n,i)=>{const ry=y+22+i*56,on=editing(),F=FORMS[n],act=cur==n;
    bev(ctx,x+6,ry,w-12,52,act?'#bcd8a0':on?'#d8c5a3':'#b8a88a',act?'#dcf0c0':'#ecdcb8','#a88c62','#180c08');

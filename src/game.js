@@ -5,8 +5,8 @@ const TYPES={
  1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
-let save={dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
-try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
+let save={merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]}};
+try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.merit)save.merit=0;if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
 const lvOf=f=>1+Math.floor(save.xp[f]/4),lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
@@ -264,7 +264,7 @@ const PI=Math.PI,M3={
   r0=n(r0);const d=r0[0]*r1[0]+r0[1]*r1[1]+r0[2]*r1[2];r1=n(r1.map((x,i)=>x-d*r0[i]));
   return[...r0,...r1,r0[1]*r1[2]-r0[2]*r1[1],r0[2]*r1[0]-r0[0]*r1[2],r0[0]*r1[1]-r0[1]*r1[0]]}};
 const I3=[1,0,0,0,1,0,0,0,1],FROT={1:I3,6:M3.rx(PI),2:M3.ry(-PI/2),5:M3.ry(PI/2),3:M3.rx(PI/2),4:M3.rx(-PI/2)};
-const FLOOR={x:14,y:56,w:130,h:124},DSZ={1:84,2:60,3:56};
+const FLOOR={x:14,y:56,w:130,h:124},DSZ={1:60,2:46,3:42};
 const SLOTS={1:[[79,118]],2:[[47,118],[111,118]],3:[[47,90],[111,90],[79,148]]};
 const GR=700,BH=[38,17,7,2.5];
 // 던지기 패턴: z0 높이, bh 튕김 높이, 시작점(fx,fy 0~1 바닥 비율), pe 이동 곡선, la/lf 좌우 흔들림, orb 소용돌이, spin 회전 수, ax 회전축 고정
@@ -295,9 +295,11 @@ function throwDie(i,isRR){
  if(PT.sx=='far'){sx=tg[0]<FLOOR.x+FLOOR.w/2?FX2:FX1;sx=Math.random()<.5?sx:(sx==FX1?FX2:FX1);sy=FLOOR.y+FLOOR.h*rnd(.1,.9)}
  else if(PT.sx=='side'){const L=Math.random()<.5;sx=L?FX1-6:FX2+6;sy=FLOOR.y+FLOOR.h*rnd(.15,.5)}
  else if(PT.sx=='above'){sx=tg[0]+rnd(-6,6);sy=tg[1]-4}
- const ax=PT.ax?[PT.ax[0]*(Math.random()<.5?-1:1),PT.ax[1],PT.ax[2]]:[Math.cos(ang),Math.sin(ang),rnd(-.6,.6)];
+ else{const sg=Math.random()<.5?-1:1;sx=clamp(tg[0]+sg*rnd(38,62),FX1,FX2);if(Math.abs(sx-tg[0])<30)sx=clamp(tg[0]-sg*rnd(38,62),FX1,FX2)}
+ const tdx=tg[0]-sx,tdy=tg[1]-sy,TL=Math.hypot(tdx,tdy)||1,roll=PT.n!='drop';
+ const ax=roll?[-tdy/TL,tdx/TL,rnd(-.15,.15)]:[Math.cos(ang),Math.sin(ang),rnd(-.6,.6)];
  r.sp={t:0,v,reach,mv,tT,ph:'fly',segs,bh,Tf,z0,sx,sy,tx:tg[0],ty:tg[1],pe:PT.pe,la:PT.la||0,lf:PT.lf||0,orb:PT.orb||0,lph:rnd(0,6),
-  axis:ax,TH:PI*2*(PT.spin[0]+Math.floor(rnd(0,PT.spin[1]-PT.spin[0]+1)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
+  axis:ax,TH:roll?Math.max(PI*2*(PT.spin[0]*.5),TL/(DSZ[d]*.32))+rnd(0,PI):PI*2*(PT.spin[0]+Math.floor(rnd(0,PT.spin[1]-PT.spin[0]+1)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
  r.val=0;r.dx={x:r.sp.sx,y:r.sp.sy,z:z0,R:M3.mul(M3.ax(...r.sp.axis,r.sp.TH),r.sp.Rfin),sz:DSZ[d],tilt:.5};
  sfx('rattle')}
 function bounceFx(r,k){const dx=r.dx;sfx('bounce',k);tshk=Math.max(tshk,[4,2.5,1.5,1][k]||1);
@@ -376,19 +378,20 @@ function applyForm(name){
  let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
  F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
  selE=null;lastLog='진형 '+name+' 완료. 끌어서 미세 조정하세요.';renderUI()}
-const BOSS=[3,10,15,22,25];
+const BOSS=[3,10,15,22,25],MR=[6,8,10,14,20];
+function resetRun(){save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
 function chestLoot(s){const r=Math.random(),L=[];
- if(r<.28){const rl=rollRelic(false,[]);if(rl){if(save.relics.includes(rl.id)){const c=20+3*s;save.gold+=c;L.push('상자: '+rl.n+' 중복, 공훈 +'+c)}else{unlockRelic(rl.id);L.push('상자: '+GRADE[rl.g].n+' 유물 '+rl.n+' 획득!')}}}
- else if(r<.73){const c=20+Math.round(rnd(0,20))+2*s;save.gold+=c;L.push('상자: 공훈 +'+c)}
+ if(r<.28){const rl=rollRelic(false,[]);if(rl){if(save.relics.includes(rl.id)){const c=20+3*s;save.gold+=c;L.push('상자: '+rl.n+' 중복, 골드 +'+c)}else{unlockRelic(rl.id);L.push('상자: '+GRADE[rl.g].n+' 유물 '+rl.n+' 획득!')}}}
+ else if(r<.73){const c=20+Math.round(rnd(0,20))+2*s;save.gold+=c;L.push('상자: 골드 +'+c)}
  else{const f=1+Math.floor(Math.random()*6);save.xp[f]+=2;L.push('상자: '+TYPES[f].n+' 경험 +2')}
  return L}
 function endBattle(win){
  const s=save.stage,boss=BOSS.includes(s),RM=relicMods(),gm=1+RM.gold;
- if(win){const reward=Math.round((20+6*s+(boss?30:0))*gm);save.gold+=reward;if(boss)save.unlock=Math.max(save.unlock,s+1);save.best=Math.max(save.best,s+1);
-  if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward],'새 원정',startStage,'win')}
+ if(win){const reward=Math.round((20+6*s+(boss?30:0))*gm);save.gold+=reward;let mer=0;if(boss){mer=MR[BOSS.indexOf(s)];save.merit+=mer;save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
+  if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','골드 +'+reward,'공훈 +'+mer,'주사위·유물은 초기화됩니다'],'새 원정',startStage,'win')}
   else{save.stage++;const loot=boss?[]:chestLoot(s);persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
-   openModal(['승리!',st.k+' 클리어','공훈 +'+reward,boss?'보스 격파! 유물을 하나 고르세요':'',...loot,boss?'다음 원정은 여기서 시작할 수 있습니다':'',''],opts.length?'유물 선택':'다음 스테이지',opts.length?()=>{ui.relic={opts,t:0,cb:startStage}}:startStage,'win')}}
- else{const reward=Math.round((10+4*s)*gm);save.gold+=reward;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;persist();
-  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','공훈 +'+reward,'공훈으로 병종을 강화하고 다시 도전하세요.','병력은 새로 뽑습니다.'],'새 원정',startStage,'lose')}}
+   openModal(['승리!',st.k+' 클리어','골드 +'+reward,boss?'공훈 +'+mer+' (보스 격파)':'',boss?'보스 격파! 이번 원정용 유물을 하나 고르세요':'',...loot,boss?'다음 원정은 여기서 시작할 수 있습니다':'',''],opts.length?'유물 선택':'다음 스테이지',opts.length?()=>{ui.relic={opts,t:0,cb:startStage}}:startStage,'win')}}
+ else{const reward=Math.round((10+4*s)*gm);save.gold+=reward;const dm=Math.floor(s/3);save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();persist();
+  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','골드 +'+reward,dm?'공훈 +'+dm:'','공훈은 유지, 주사위·유물은 초기화','골드: 병종 강화 / 공훈: 주사위·유물'],'새 원정',startStage,'lose')}}
