@@ -7,7 +7,7 @@ const TYPES={
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
-const persist=()=>{try{if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
 // ---- 도감: 영웅·유물·진형·시너지 수집 (영구 저장) ----
 const CXM={h:[10,25,40,60],r:[8,16,24],f:[4,7],s:[5,9]};
 function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!id||c[k][id])return;c[k][id]=1;cxSync(true)}
@@ -90,8 +90,8 @@ function genWave(n){
  return q}
 function endEndless(){const w=Math.max(0,wv?wv.n-1:0),nb=w>(save.endBest||0);if(nb)save.endBest=w;persist();
  openModal(['무제한 런 종료','도달: 웨이브 '+(w+1)+' (격파 '+w+')',nb?'최고 기록 갱신!':'최고 기록: '+(save.endBest||0),'보상 없음 · 공훈은 그대로입니다'],'돌아가기',leaveEndless,nb?'win':'lose')}
-function leaveEndless(){endless=null;newRun()}
-function startEndless(){if(!runIdle()){sfx('tick',2);return}endless={bud:save.merit,left:save.merit,bought:0};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
+function leaveEndless(){endless=null;newRun();ui.lobby={t:0}}
+function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}endless={bud:save.merit,left:save.merit,bought:0};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
 function eBuy(f){if(!endless||phase!='prep'||seq)return;const c=1;if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.bought++;addUnits(f);sfx('reveal');lastLog=TYPES[f].n+' 부대를 구매했습니다.';renderUI()}
 function eBuyHero(nm){if(!endless||phase!='prep'||seq)return;const h=heroByName(nm);if(!h)return;const c=h.tier=='S'?6:3;if(usedH.has(nm)||army.some(a=>a.hero&&a.hero.name==nm)){sfx('tick',2);return}if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier}});sfx('reveal');lastLog=nm+' 영웅을 구매했습니다.';renderUI()}
 // ===== 스테이지 =====
