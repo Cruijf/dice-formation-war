@@ -214,9 +214,9 @@ function drawTray(t){
  else btn(14,250,130,24,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
  if(mode=='roll'&&rd.stage=='hold')btn(14,278,130,16,'확정','#2f7a3c','#58c868','#14481e',!spinning(),confirmRoll,'skip');
  else btn(14,278,130,16,'굴림 건너뛰기','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
- const lines=wrapLines(String(lastLog||''),128).slice(-6);lines.forEach((l,i)=>tx(l,14,306+i*12,'#f0e8c8','left',1,0));
- for(let i=1;i<=6;i++){const cx=14+((i-1)%3)*44,cy=384+(((i-1)/3)|0)*28;bev(ctx,cx,cy,42,24,'#ecdcb8','#fff4d8','#a88c62','#180c08');
-  ctx.drawImage(PS['w'+i],0,0,10,10,cx+2,cy+2,20,20);tx(String(i),cx+31,cy+4,'#7a2410','center',1,0);tx(ABBR[i],cx+31,cy+14,'#3b2818','center',1,0)}}
+ const lines=wrapLines(String(lastLog||''),128).slice(-8);lines.forEach((l,i)=>tx(l,14,306+i*12,'#f0e8c8','left',1,0));
+ for(let i=1;i<=6;i++){const cx=14+(i-1)*22,cy=419;bev(ctx,cx,cy,21,22,'#ecdcb8','#fff4d8','#a88c62','#180c08');
+  ctx.drawImage(PS['w'+i],0,0,10,10,cx+1,cy+2,20,20);ctx.fillStyle='#180c08';ctx.fillRect(cx+13,cy+12,8,10);ctx.fillStyle='#7a2410';ctx.fillRect(cx+14,cy+13,6,8);tx(String(i),cx+15,cy+18,'#fff4d8','left',1,0)}}
 function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch)>maxw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out}
 // ---------- 전장 ----------
 function shadow(X,Y,r){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
