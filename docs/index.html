@@ -1400,7 +1400,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
 let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
 const HB={'여포':{S:3.8,A:1.6}};
 const RBASE=4;
-let GKB=.14,DK=2,EMK=0.4,TM=[1,2.3,5.3,12.2],EM=Array.from({length:26},(_,i)=>+Math.exp(.05*i).toFixed(3)),curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let GKB=.14,DK=2,EMK=0.72,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[6.0,6.0,2.92,1.28,3.13,3.13,2.22,3.59,0.85,1.69,2.07,2.22,1.81,1.94,0.79,1.12,2.38,1.81,1.47,1.94,2.22,2.22,1.94,1.38,1.58,0.98],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?18:13,sy:f==1?16:13}}
@@ -1438,7 +1438,7 @@ function mkEnemy(){
   if(spot){used.add(key(spot[0],spot[1]));sq.push({c:spot[0],l:spot[1],f,n})}
   else{const m=sq.filter(o=>o.f==f).sort((a,b)=>Math.abs(a.c-c0)+Math.abs(a.l-l0)-Math.abs(b.c-c0)-Math.abs(b.l-l0))[0]||sq[sq.length-1];m.n+=n}}
   const ord=sq.map((o,k)=>({o,k})).sort((a,b)=>a.o.c-b.o.c||a.o.l-b.o.l);ord.forEach((x,i)=>{x.o.w=Math.min(nW-1,Math.floor(i*nW/ord.length))});
- return hs.concat(sq.map((o,k)=>{const m=o.n/o.f,tr=m<1.6?0:m<3.4?1:m<7?2:3;const q=mkSquad('e',o.f,o.n,st.lv,null,o.c,o.l,(jit(k,0)-.5)*10+wx(o.w,o.c),(jit(k,1)-.5)*8,null,0,tr);q.wave=o.w;return q}))}
+ return hs.concat(sq.map((o,k)=>{const m=o.n/o.f,tr=m<1.6?0:m<3.4?1:m<7?2:3;const q=mkSquad('e',o.f,Math.max(o.f,Math.round(o.n*(NK[save.stage]||1))),st.lv,null,o.c,o.l,(jit(k,0)-.5)*10+wx(o.w,o.c),(jit(k,1)-.5)*8,null,0,tr);q.wave=o.w;return q}))}
 const mkMine=b=>mkSquad('p',b.f,b.f,lvOf(b.f),b.hero,bandC(b.x),bandL(b.y),0,0,[b.x,b.y],b.id,b.tier||0);
 function rebuildPV(){pv=army.map(b=>{const q=mkMine(b);q.ent=b;return q})}
 // 배치 구역 안에서 다른 부대와 겹치지 않는 가장 가까운 자리
