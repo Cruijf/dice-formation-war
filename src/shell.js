@@ -114,7 +114,7 @@ function tapGround(x,y){if(!editing()||!selE)return false;
 function onPress(x,y){ac();
  if(ui.modal){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(h.id=='modal'&&inR(h,x,y)){h.fn();return}}return}
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
- for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(h.fn(x,y)!==false)return}}
+ for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^rl\d+$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
  if(selE)selE=null;else if(ui.tab)ui.tab=null}
 const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest);
 function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CVW,y=(e.clientY-r.top)/r.height*CVH;
@@ -124,7 +124,7 @@ function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.wi
  return[x+2000,y+2000]}
 const hitN=(x,y,w,h,fn,id)=>hit(x+2000,y+2000,w,h,fn,id);
 const topHit=(x,y)=>{for(let i=hits.length-1;i>=0;i--)if(inR(hits[i],x,y))return hits[i];return null};
-let drag=null;
+let drag=null,relPress=null;
 screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();mobStart();if(banner&&banner.hold&&banner.t>.25){banner=null;sfx('tick',6);e.preventDefault();return}if(seq&&(seq.phase=='hero'||seq.phase=='pick')){csSkip(seq);return}
  if(editing()){const h=topHit(x,y);if(h&&h.id&&h.id.startsWith('sq')){const q=pv.find(s=>'sq'+s.id==h.id);if(q){const[fx,fy]=IP(x-FX,y-FY);drag={ent:q.ent,x0:x,y0:y,moved:false,ox:q.ent.x-fx,oy:q.ent.y-fy};try{screen.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}}}
  onPress(x,y);e.preventDefault()});
@@ -137,7 +137,7 @@ function endDrag(){if(!drag)return;const d=drag;drag=null;if(!d.moved){tapEnt(d.
  const p=freeSpot(d.ent.x,d.ent.y,d.ent);d.ent.x=p[0];d.ent.y=p[1];selE=null;sfx('pop');renderUI()}
 let mobInit=false;function mobStart(){if(mobInit||!MOB)return;mobInit=true;try{const de=document.documentElement;if(de.requestFullscreen&&!matchMedia('(display-mode: standalone)').matches)de.requestFullscreen({navigationUI:'hide'}).then(()=>{try{if(!PORT&&screen_.orientation)screen_.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}}
 const screen_=window.screen;addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mobInit){try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}}});
-screen.addEventListener('pointerup',endDrag);screen.addEventListener('pointercancel',()=>{drag=null});
+screen.addEventListener('pointerup',e=>{if(relPress){const r=relPress;relPress=null;if(performance.now()-r.t<420)r.h.fn()}});screen.addEventListener('pointerup',endDrag);screen.addEventListener('pointercancel',()=>{drag=null});
 // ---------- 부품 ----------
 function btn(x,y,w,h,label,fill,hi,lo,on,fn,id,sub,sc){sc=sc||1;bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');
  if(sub){tx(label,x+w/2,y+h/2-8,on?'#fff4d8':'#a89088','center',1);tx(sub,x+w/2,y+h/2+2,on?'#fff4d8':'#a89088','center',1)}else tx(label,x+w/2,y+h/2-3*sc-(sc>1?1:0),on?'#fff4d8':'#a89088','center',sc);
@@ -313,8 +313,25 @@ if(phase=='battle'&&wv&&wv.total>1)tx('웨이브 '+Math.min(wv.total,wv.n)+'/'+w
  ctx.restore();
  // 부대 터치 영역(진형 수정 중)
  if(ed)for(const q of [...pv].sort((a,b)=>a.my-b.my)){const b=squadBox(q);if(!b)continue;const top=b[2]-(q.hero?46:q.f==1?32:28),bx=Math.round(b[0]-12),bw=Math.round(b[1]-b[0])+24;hit(FX+bx,FY+Math.round(top),Math.max(bw,28),Math.round(b[3]-top)+8,()=>tapEnt(q.ent),'sq'+q.id)}
- THM.on=true;fieldButtons();THM.on=false}
+ THM.on=true;fieldButtons();drawTut();THM.on=false}
 const formOf=fmOf;
+// ---------- 첫 플레이 안내(3단계: 굴리기·배치·전투) ----------
+let tutSub=0;
+function tutStep(){if(save.tut||phase!='prep'||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||save.stage>1)return 0;
+ if(mode=='roll')return 1;if(mode=='edit'&&army.length>0)return tutSub?3:2;return 0}
+function tutEnd(){save.tut=1;try{persist()}catch(_){}}
+function drawTut(){const k=tutStep();if(!k)return;
+ const T_=performance.now()/1000,pu=.55+.45*Math.sin(T_*5);let tg=null;
+ if(k==1)tg=hits.find(h=>h.id=='roll')||hits.find(h=>h.id=='skip');
+ else if(k==3)tg=hits.find(h=>h.id=='fightC');
+ else tg={x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};
+ if(tg){ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg.x-3,tg.y-3,tg.w+6,tg.h+6);ctx.restore()}
+ const msg=k==1?['① 굴리기','주사위를 굴려 병력을 모아요. 같은 눈이 2개면 영웅!']:k==2?['② 배치','부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 「진형」 버튼은 자동 배치예요.']:['③ 전투','준비가 끝나면 「전투 개시」! 전투 중에는 「지휘」를 한 번 쓸 수 있어요.'];
+ const bw=Math.min(PORT?340:300,VX1-VX0-16),bx=FX+(VX0+VX1)/2-bw/2,rw=PORT?88:62,ln=wrapK(msg[1],bw-rw-16).slice(0,4),bh=Math.max(PORT?66:56,(PORT?30:22)+ln.length*13+6),by=k==3?FY+H-72-bh:FY+(PORT?116:100);
+ bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
+ tx(msg[0],bx+8,by+5,'#8a4a10','left',PORT?2:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?26:19)+i*13,'#3b2414','left',1,0));
+ btn(bx+bw-rw-4,by+4,rw,PORT?24:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutEnd()},'tutSkip',null,1);
+ if(k==2)btn(bx+bw-rw-4,by+bh-(PORT?30:18),rw,PORT?26:15,'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{tutSub=1},'tutNext',null,1)}
 function fieldButtons(){
  const P_=PORT,cx=FX+(VX0+VX1)/2;
  if(phase=='battle'&&!result){if(cmdT>0)tx('지휘 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else if(P_)btn(cx-80,FY+H-54,160,44,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd',null,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
@@ -417,11 +434,20 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12+(PORT?PXH:0);
    const nx=save.dice<3?DICEC[save.dice-1]:0,rn=save.rnd||0,rx=rn<RCOST.length?RCOST[rn]:0;
    row(x+6,PS.redDie,'주사위 '+save.dice+'/3개',save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅':'3개: 트리플 영웅','공훈 '+nx,save.dice>=3,save.dice<3&&save.merit>=nx&&runIdle(),buyDice,'dice');
    row(x+10+hw,null,'굴리는 횟수 '+(RBASE+rn)+'회',rn>=RCOST.length?'최대':'+1회 (영구 유지)','공훈 '+rx,rn>=RCOST.length,rn<RCOST.length&&save.merit>=rx&&runIdle(),buyRounds,'rounds')}
-  const cw=(w-24)/5,chh=57,PG=20,np=Math.ceil(RELICS.length/PG);ui.rp=Math.min(ui.rp||0,np-1);if(np>1){btn(x+w-92,y+3,20,16,'<','#855836','#b07a4e','#3b2414',ui.rp>0,()=>{ui.rp--;sfx('tick');return true},'rpL');tx((ui.rp+1)+'/'+np,x+w-60,y+7,'#fff4d8','center',1,0);btn(x+w-44,y+3,20,16,'>','#855836','#b07a4e','#3b2414',ui.rp<np-1,()=>{ui.rp++;sfx('tick');return true},'rpR')}RELICS.forEach((r,i)=>{if(Math.floor(i/PG)!=ui.rp)return;const j=i%PG,cx=x+12+(j%5)*cw,cy=y+58+Math.floor(j/5)*(chh+2),own=save.relics.includes(r.id),eq=save.equip.includes(r.id);
-   shopCard(cx,cy,cw-4,chh,r,own,eq);
-   hit(cx,cy,cw-4,chh,()=>{if(!own){buyRelic(r);return true}
-    if(phase=='battle'){lastLog='전투 중에는 유물을 바꿀 수 없습니다.';renderUI();sfx('tick',2);return true}
-    if(eq)save.equip.splice(save.equip.indexOf(r.id),1);else if(save.equip.length<save.slots)save.equip.push(r.id);else{lastLog='슬롯이 가득 찼습니다. 장착을 해제하거나 슬롯을 늘리세요.';renderUI();sfx('tick',2);return true}persist();sfx('pop');return true},'rl'+i)});
+  const cw=(w-20)/6,chh=56;let tipI=null;
+   RELICS.forEach((r,i)=>{const cx=x+10+(i%6)*cw,cy=y+58+Math.floor(i/6)*(chh+3),own=save.relics.includes(r.id),eq=save.equip.includes(r.id),G=GRADE[r.g],aff=save.merit>=RP[r.g]&&runIdle(),tw=cw-4;
+    bev(ctx,cx,cy,tw,chh,own?G.col:'#6a5a48',own?G.hi:'#8a7a62',eq?'#58c868':'#3b2414','#180c08');if(eq){ctx.fillStyle='#58c868';ctx.fillRect(cx+2,cy+2,tw-4,2)}
+    ctx.save();if(!own&&!aff)ctx.globalAlpha=.55;ctx.drawImage(RICON(r.id),cx+Math.round(tw/2)-18,cy+4,36,36);ctx.restore();
+    tx(r.n,cx+tw/2,cy+42,own?'#fff4d8':'#d8c8a8','center',1,0);
+    if(eq)tx('장착',cx+tw-3,cy+5,'#9af0a0','right',1,0);else if(!own){bev(ctx,cx+2,cy+3,26,12,aff?'#a8741c':'#4a3c2c',aff?'#e8b848':'#6a5a48','#2a1a0a','#140c06');tx(String(RP[r.g]),cx+15,cy+4,aff?'#fff4c8':'#a8987a','center',1,0)}
+    if(hov=='rl'+i||(relPress&&relPress.h.id=='rl'+i&&performance.now()-relPress.t>=420))tipI=i;
+    hit(cx,cy,tw,chh,()=>{if(!own){buyRelic(r);return true}
+     if(phase=='battle'){lastLog='전투 중에는 유물을 바꿀 수 없습니다.';renderUI();sfx('tick',2);return true}
+     if(eq)save.equip.splice(save.equip.indexOf(r.id),1);else if(save.equip.length<save.slots)save.equip.push(r.id);else{lastLog='슬롯이 가득 찼습니다. 장착을 해제하거나 슬롯을 늘리세요.';renderUI();sfx('tick',2);return true}persist();sfx('pop');return true},'rl'+i)});
+   if(tipI!=null){const r=RELICS[tipI],G=GRADE[r.g],own=save.relics.includes(r.id),eq=save.equip.includes(r.id),tw=Math.min(w-20,330),tx0=x+w/2-tw/2,ty0=y+h-104;
+    bev(ctx,tx0,ty0,tw,60,'#e8d5b0','#fbf0d8','#a88c62','#1c120a');ctx.fillStyle=G.col;ctx.fillRect(tx0+4,ty0+4,40,40);ctx.drawImage(RICON(r.id),tx0+6,ty0+6,36,36);
+    tx(r.n+'  ('+G.n+')',tx0+52,ty0+6,'#3b2414','left',1,0);wrapK(r.d,tw-60).slice(0,2).forEach((l,k)=>tx(l,tx0+52,ty0+20+k*12,'#5a3a1c','left',1,0));
+    tx(own?(eq?'눌러서 장착 해제':'눌러서 장착'):'눌러서 구매 · 공훈 '+RP[r.g],tx0+52,ty0+46,own?'#1e6a2c':'#8a4a10','left',1,0)}
   if(save.slots<4){const co=SLOTC[save.slots],bx=x+w/2-70,by=y+h-38,on=save.merit>=co&&runIdle();btn(bx,by,140,18,'슬롯 확장 '+co+' 공훈',on?'#855836':'#9a8a70','#b07a4e','#3b2414',on,()=>{if(save.merit>=co&&runIdle()){save.merit-=co;save.slots++;persist();sfx('reveal')}else sfx('tick',2)},'slot')}
   tx('공훈은 보스 격파로 얻습니다 · 주사위·유물은 패배하면 초기화 · 눌러서 구매/장착',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='FORM'){PIX.drawText(ctx,'진형 · 적 전술: '+TAC[st.tc].n+' · 공훈 '+save.merit,x+w/2,y+7,tc,ts,'center',1);
