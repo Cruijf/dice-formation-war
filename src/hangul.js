@@ -76,7 +76,8 @@ function vvow(set, ch, x0, y0, w, h) {
   const P = (x, y) => set(x0 + x, y0 + y);
   const V = (x, y, l) => { for (let i = 0; i < l; i++) P(x, y + i); };
   const H = (x, y, l) => { for (let i = 0; i < l; i++) P(x + i, y); };
-  const m = Math.floor((h - 1) / 2), a = Math.max(1, Math.round((h - 1) * .33)), b = Math.min(h - 2, Math.round((h - 1) * .66));
+  let m = Math.floor((h - 1) / 2), a = Math.max(1, Math.round((h - 1) * .33)), b = Math.min(h - 2, Math.round((h - 1) * .66));
+  if (b - a < 2) { a = Math.max(0, m - 1); b = m + 1; } // 낮은 모음(받침 있는 글자)에서 두 가지가 붙어 보이지 않게 한 칸 띄운다
   switch (ch) {
     case 'ㅣ': V(Math.floor(w / 2), 0, h); break;
     case 'ㅏ': V(0, 0, h); H(1, m, w - 1); break;
