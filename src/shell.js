@@ -5,7 +5,7 @@ const PS=PIX.sprites;
 let SC=2;
 const MOB=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 let SAL=0,SAT=0;
-let HY=0,BNY=0,BNH=72,PORT=false,OFF=false,CVW=800,CVH=450,off=null,offCtx=null,bgP=null,REG=[];
+let HY=0,REGZ=null,REGF=null,PXH=0,BNY=0,BNH=72,PORT=false,OFF=false,CVW=800,CVH=450,off=null,offCtx=null,bgP=null,REG=[];
 const PW=596,PHMIN=960,PHMAX=1300;let LREADY=false,LP=null;
 function fit(){const dpr=window.devicePixelRatio||1,de=document.documentElement;let cw=de.clientWidth||innerWidth,ch=de.clientHeight||innerHeight;
  {const sa=document.getElementById('sa');if(sa){const c=getComputedStyle(sa);SAL=parseFloat(c.paddingLeft)||0;const SAR=parseFloat(c.paddingRight)||0;SAT=parseFloat(c.paddingTop)||0;const SAB=parseFloat(c.paddingBottom)||0;cw-=SAL+SAR;ch-=SAT+SAB}}
@@ -381,7 +381,7 @@ const SLOTC=[0,3,6,12];
 function drawPrepBar(){const x=FX+8,y=FY+6,w=W-16;
  [['SHOP','병종 강화'],['RELIC','공훈 상점']].forEach(([id,nm],i)=>btn(x+6+i*76,y+3,72,15,nm,ui.tab==id?'#855836':'#b8a88a','#b07a4e','#3b2414',true,()=>{ui.tab=id;sfx('pop')},'pt'+id));
  btn(x+w-96,y+3,90,15,'원정 시작!','#2f9040','#58c868','#14481e',true,()=>{ui.prep=false;ui.tab=null;sfx('horn')},'prepGo')}
-function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
+function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12+(PORT?PXH:0);
  hit(x,y,w,h,()=>true,'popup');
  bev(ctx,x,y,w,h,'#e8d5b0','#fbf0d8','#a88c62','#1c120a');
  ctx.fillStyle='#4a3020';ctx.fillRect(x+2,y+2,w-4,18);ctx.fillStyle='#c49464';ctx.fillRect(x+2,y+20,w-4,1);ctx.fillStyle='#2a1a0e';ctx.fillRect(x+2,y+21,w-4,1);
@@ -477,7 +477,7 @@ function bakeLayout(){
  else{HY=18;const kt=Math.max(1,Math.min(1.32,(CVH-648)/356)),sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);setCam(Math.max(0,Math.round(292-sw/2)),Math.max(0,Math.round(292-sw/2))+sw);
   const fy=54,ty=fy+Fh+2,y0=ty+BNH+6,Hb=CVH-y0-6,E=Math.max(0,Hb-504),by=y0+Math.min(130,Math.round(E*.5));
   const R=(dx,dy,sx,sy,sw,sh,k)=>({dx,dy,dw:sw*k,dh:sh*k,sx,sy,k});
-  REG=[{dx:0,dy:fy,dw:596,dh:Fh,sx:FX+VX0,sy:FY,k},R(0,by,6,48,146,252,2)];BNY=ty;
+  REG=[{dx:0,dy:fy,dw:596,dh:Fh,sx:FX+VX0,sy:FY,k},R(0,by,6,48,146,252,2)];BNY=ty;REGZ=REG[0];REGF={dx:0,dy:fy,dw:596,dh:Math.min(Fh,404),sx:FX,sy:FY,k:1};PXH=REGF.dh-356;
   const lg=y=>R(y[0],y[1],6,374,146,70,2),lo=y=>R(y[0],y[1],6,300,146,74,2),rh=52,gp=Math.floor((504-140-148-(rh*3+12))/2);LP={tabs:null,leg:null,log:null};
   LP.leg=lg([304,by]);LP.log=lo([304,by+140+gp]);REG.push(LP.leg,LP.log);LP.tabs={x:304,y:by+140+gp+148+gp,rh};
   bev(g,0,0,CVW,52,'#2a3b42','#47606a','#192428','#11181c');g.fillStyle='#11181c';g.fillRect(0,26,CVW,1);g.fillStyle='#47606a';g.fillRect(0,27,CVW,1);
@@ -502,7 +502,7 @@ function drawTabsP(){const L=LP.tabs,cw=(292-6)/2;
   hitN(x,y,w,h,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)})}
 function render(t,dt){THM.on=true;
  if(!OFF){ctx.setTransform(SC,0,0,SC,0,0);renderLand(t,dt);renderOver(t,dt);return}
- ctx=offCtx;renderLand(t,dt);ctx=mainCtx;
+ if(PORT&&REGZ)REG[0]=ui.tab?REGF:REGZ;ctx=offCtx;renderLand(t,dt);ctx=mainCtx;
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(bgP,0,0);ctx.setTransform(SC,0,0,SC,0,0);
  for(const g of REG)ctx.drawImage(off,g.sx*SC,g.sy*SC,g.dw/g.k*SC,g.dh/g.k*SC,g.dx,g.dy,g.dw,g.dh);
  if(PORT){THM.on=true;drawTopP();drawTabsP();drawBenchP()}
