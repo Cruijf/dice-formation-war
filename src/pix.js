@@ -76,7 +76,7 @@ const PIX=(()=>{
   const adv=ch=>HG.isHangul(ch)?10:(D7[ch]||GLYPHS[ch.toUpperCase()])?6:4;
   function width(str,sc=1){str=String(str);if(hasK(str)){let w=0;for(const ch of str)w+=adv(ch)*sc;return w-sc}if(isMixed(str)){const rs=runsOf(str);return rs.reduce((a,r)=>a+(r.k==='l'?width(r.s,sc)+sc:width(r.s,sc)),0)-sc}if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
   // outline: 0 없음 / 1 그림자 / 2 8방향 외곽선
-  function drawText(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
+  function drawTextRaw(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
     const str = String(text), totalW = width(str, sc);
     if (hasK(str)) { // 도트 한글(HG) + 5x5 영문 혼합
       let sx = Math.round(align === 'center' ? x - totalW / 2 : align === 'right' ? x - totalW : x);
@@ -384,5 +384,22 @@ const PIX=(()=>{
     const pat=['011000110','122101331','123313331','133333331','013333310','001333100','000131000','000010000'];
     for (let r=0;r<8;r++)for(let c=0;c<9;c++){const v=pat[r][c];if(v==='1')p(c,r,'#241010');else if(v==='3'||v==='2')p(c,r,'#4a3a3e')}
   });
+  // 텍스트 비트맵 캐시: 글자를 매 프레임 픽셀 단위 fillRect로 그리던 비용(CPU의 약 60%)을 drawImage 한 번으로
+  const TC=new Map();
+  function drawText(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
+    const str = String(text);
+    if ((window.THM && THM.vec) || str.length > 90 || !(hasK(str) || pureLatin(str) || isMixed(str))) return drawTextRaw(ctx, str, x, y, color, shadow, align, sc, outline);
+    const key = str + '|' + color + '|' + shadow + '|' + sc + '|' + outline;
+    let e = TC.get(key);
+    if (!e) {
+      const tw = width(str, sc), pad = 6 * sc, w = tw + pad * 2 + 2 * sc, h = 22 * sc;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      drawTextRaw(c.getContext('2d'), str, pad, pad, color, shadow, 'left', sc, outline);
+      if (TC.size > 500) TC.clear();
+      e = { c, tw, pad }; TC.set(key, e);
+    }
+    const sx = Math.round(align === 'center' ? x - e.tw / 2 : align === 'right' ? x - e.tw : x);
+    ctx.drawImage(e.c, sx - e.pad, Math.round(y) - e.pad);
+  }
   return { sprites, drawText, width, GLYPHS };
 })();

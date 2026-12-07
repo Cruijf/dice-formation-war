@@ -52,7 +52,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
  case 'tick':tone(220+Math.min(x||0,12)*30,.03,'square',.03);break;
  case 'pop':tone(500,.08,'square',.04,900);break;}}
 let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
-const HB={'여포':{S:3.2,A:2}};
+const HB={'여포':{S:3.8,A:1.6}};
 const RBASE=4;
 let GKB=.14,DK=2,EMK=1.5,TM=[1,2.3,5.3,12.2],EM=[0.74,0.776,0.813,0.937,0.893,0.936,0.981,1.028,1.078,1.13,1.302,1.241,1.171,1.227,1.429,1.483,1.57,1.645,1.466,0.904,1.894,1.986,2.289,2.181,2.058,2.636],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
@@ -72,7 +72,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
 const slot=(q,f)=>[q.cx-q.dir*f.r*q.lay.sx,q.cy+(f.k-(q.lay.cols-1)/2)*q.lay.sy];
 // ===== 스테이지 =====
 function startStage(){
- {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:RBASE+(save.rnd||0)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc));THM.on=o_}st.tc=tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
+ {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:RBASE+(save.rnd||0)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc));THM.on=o_}st.tc=TCT[save.stage]||tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
  enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:'서기 '+st.yr+'년',sub2:st.ds,sub3:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
@@ -162,6 +162,8 @@ const TAC={rush:{n:'기병 돌격',good:['방진','원진'],bad:['학익진','�
 function tacticOf(s){let tot=0,cav=0,rng=0,pk=0;for(const e of s.e||[]){tot+=e[3];if(e[2]==1)cav+=e[3];else if(e[2]==4||e[2]==6)rng+=e[3];else if(e[2]==2||e[2]==5)pk+=e[3]}
  for(const h of s.h||[]){tot+=3;if(h[2]==1)cav+=3;else if(h[2]==4||h[2]==6)rng+=3;else if(h[2]==2||h[2]==5)pk+=3}
  tot=tot||1;if(cav/tot>=.2)return'rush';if(rng/tot>=.3)return'volley';if(pk/tot>=.45)return'phalanx';return['gate','gate2','castle'].includes(s.sc)?'siege':'flank'}
+// 스테이지별 적 전술(역사 분위기에 맞춰 고르게 배분)
+const TCT=['rush','volley','siege','rush','rush','flank','rush','flank','siege','rush','volley','flank','rush','volley','flank','volley','phalanx','siege','phalanx','flank','volley','flank','phalanx','flank','siege','phalanx'];
 const fvRate=(tc,f)=>{const T=TAC[tc];if(!T)return 0;return f&&T.good.includes(f)?1:(!f||T.bad.includes(f))?-1:0};
 let FR=0;
 const FL=q=>q&&q.side=='p'&&q.form&&save.formLv?1+.3*(save.formLv[q.form]||0):1;
