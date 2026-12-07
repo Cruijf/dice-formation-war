@@ -76,7 +76,7 @@ const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
 const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(rd.hold[i])n++;return n};
 const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
-const upCost=(k,f)=>3+2*save.up[k][f],UPMAX=10;
+const upCost=(k,f)=>2+save.up[k][f],UPMAX=10;
 const runIdle=()=>phase=='prep'&&save.stage==save.runStart&&rollsLeft==st.r&&army.every(a=>a.hero&&a.hero.guest)&&!seq;
 let deferBanner=null;
 function reprep(){startStage();deferBanner=banner;banner=null}
