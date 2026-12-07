@@ -83,6 +83,8 @@ function reprep(){startStage();deferBanner=banner;banner=null}
 function newRun(){startStage();if(save.merit>0){deferBanner=banner;banner=null;ui.tab='SHOP';lastLog='원정 준비: 상인에서 병종 강화, 공훈 상점에서 주사위·유물을 사세요. 탭을 닫거나 주사위를 굴리면 시작합니다.'}}
 const DICEC=[3,8],RP={C:2,R:5,L:10};
 function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다. 보스를 격파하면 공훈을 얻습니다.';renderUI();return}save.merit-=c;save.dice++;persist();sfx('reveal');reprep();lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
+const RCOST=[4,8,14,22];
+function buyRounds(){const rn=save.rnd||0;if(rn>=RCOST.length)return;if(!runIdle()){sfx('tick',2);lastLog='굴리는 횟수는 원정을 시작하기 전에만 늘릴 수 있습니다.';renderUI();return}const c=RCOST[rn];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;save.rnd=rn+1;persist();sfx('reveal');reprep();lastLog='굴리는 횟수가 '+(RBASE+save.rnd)+'회가 되었습니다!';renderUI()}
 function buyRelic(r){if(save.relics.includes(r.id))return;if(!runIdle()){sfx('tick',2);lastLog='유물 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=RP[r.g];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;unlockRelic(r.id);persist();sfx('reveal');lastLog=r.n+' 구매!'+(save.equip.includes(r.id)?' 자동 장착':' 슬롯이 가득 차 장착은 직접 하세요.');renderUI()}
 function upgrade(k,f){const lv=save.up[k][f],c=upCost(k,f);if(lv>=UPMAX){return}if(!runIdle()){sfx('tick',2);lastLog='강화는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}if(save.merit<c){sfx('tick',2);return}save.merit-=c;save.up[k][f]++;persist();sfx('pop')}
 function pickStage(i){if(seq||spinning()||!runIdle()||!(i==0||i<=save.unlock&&BOSS.includes(i-1))){sfx('tick',2);return}save.stage=save.runStart=i;persist();ui.tab=null;startStage()}
@@ -346,13 +348,13 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
  const c='#3b2414',sh='#f8eed8';
  if(ui.tab=='UNIT'){PIX.drawText(ctx,'부대',x+w/2,y+7,c,sh,'center',1);
   for(let f=1;f<=6;f++){const ry=y+20+(f-1)*46;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,44);ctx.drawImage(PS['w'+f],x+10,ry+16);
-   tx(f+' '+TYPES[f].n+'  레벨'+lvOf(f),x+28,ry+6,c,'left',1,0);tx(`${TYPES[BEATS[f]].n}에 강함 · 굴림 ${save.xp[f]}회`,x+28,ry+19,'#7a4a24','left',1,0);tx(SKN[f].map((n,i)=>'승급'+(i+1)+' '+n).join(' - '),x+28,ry+32,'#2a6a3a','left',1,0);
-   tx(`공격 +${save.up.atk[f]*10}%  체력 +${save.up.hp[f]*10}%`,x+w-12,ry+17,'#5a4430','right',1,0)}
+   tx(f+' '+TYPES[f].n+'  공격 '+Math.round(DPB*TYPES[f].iv*TYPES[f].m)+'  방어 '+Math.round((DEFB[f]||0)*100)+'  체력 '+Math.round(HPB/f),x+28,ry+6,c,'left',1,0);tx(`${TYPES[BEATS[f]].n}에 강함`,x+28,ry+19,'#7a4a24','left',1,0);tx(SKN[f].map((n,i)=>'승급'+(i+1)+' '+n).join(' - '),x+28,ry+32,'#2a6a3a','left',1,0);
+   tx(`강화 공격 +${save.up.atk[f]*10}%  방어 +${save.up.def[f]*10}%  체력 +${save.up.hp[f]*10}%`,x+w-12,ry+19,'#5a4430','right',1,0)}
   tx('상성 우세 +50%  열세 -30%  (1이 6을 이김)',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='SHOP'){PIX.drawText(ctx,'상인',x+w/2-60,y+7,c,sh,'center',1);ctx.drawImage(PS.coin,x+w-86,y+6);tx(String(save.merit),x+w-72,y+4,'#7a4a10','left',2,0);
   for(let f=1;f<=6;f++){const ry=y+24+(f-1)*44;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,40);ctx.drawImage(PS['w'+f],x+10,ry+14);
    tx(TYPES[f].n,x+28,ry+16,c,'left',1,0);
-   [['atk','공격'],['hp','체력']].forEach(([k,nm],ci)=>{const bx=x+90+ci*((w-102)/2),bw=(w-102)/2-6,lv=save.up[k][f],cost=upCost(k,f),on=lv<UPMAX&&save.merit>=cost&&runIdle();
+   [['atk','공격'],['def','방어'],['hp','체력']].forEach(([k,nm],ci)=>{const bx=x+64+ci*((w-76)/3),bw=(w-76)/3-6,lv=save.up[k][f],cost=upCost(k,f),on=lv<UPMAX&&save.merit>=cost&&runIdle();
     bev(ctx,bx,ry+3,bw,34,lv>=UPMAX?'#6a7a4a':on?'#855836':'#9a8a70',lv>=UPMAX?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
     tx(`${nm} Lv${lv}`,bx+bw/2,ry+9,on||lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);tx(lv>=UPMAX?'최대':cost+'공훈',bx+bw/2,ry+22,on?'#ffe890':lv>=UPMAX?'#fff4d8':'#6a5a48','center',1,0);
     hit(bx,ry+3,bw,34,()=>{upgrade(k,f);return true},'up'+k+f)})}
@@ -366,11 +368,14 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
    tx('서기 '+s_.yr+'년',cx+(cw-4)/2,cy+31,cur?'#ffe890':'#7a4a24','center',1,0);hit(cx,cy,cw-4,chh,()=>{pickStage(i);return true},'st'+i)});
   {const c_=STAGES[save.stage];tx(c_.k+' - '+c_.ds,x+w/2,y+h-26,'#3b2414','center',1,0);tx('아군: '+facs(c_)+(c_.ex&&c_.ex.length?' · 특별 출전 '+c_.ex.join(' '):''),x+w/2,y+h-13,'#1e6a2c','center',1,0)}}
  else if(ui.tab=='RELIC'){PIX.drawText(ctx,'공훈 상점 - 공훈 '+save.merit+' · 슬롯 '+save.equip.length+'/'+save.slots,x+w/2,y+7,c,sh,'center',1);
-  {const ry=y+22,nx=save.dice<3?DICEC[save.dice-1]:0,on=save.dice<3&&save.merit>=nx&&runIdle();ctx.fillStyle='#e4cf9a';ctx.fillRect(x+6,ry,w-12,32);ctx.drawImage(PS.redDie,x+10,ry+11);
-   tx('주사위 '+save.dice+'/3개',x+30,ry+6,c,'left',1,0);tx(save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅·다시 굴리기':'3개: 트리플 영웅',x+30,ry+19,'#7a4a24','left',1,0);
-   const bw=84,bx=x+w-bw-10;bev(ctx,bx,ry+3,bw,26,save.dice>=3?'#6a7a4a':on?'#855836':'#9a8a70',save.dice>=3?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
-   tx(save.dice>=3?'최대':'공훈 '+nx,bx+bw/2,ry+9,on||save.dice>=3?'#fff4d8':'#6a5a48','center',1,0);
-   hit(bx,ry+3,bw,26,()=>{buyDice();return true},'dice')}
+  {const ry=y+22,hw=(w-16)/2;
+   const row=(bx0,ic,t1,t2,costTxt,mx,on,fn,id)=>{ctx.fillStyle='#e4cf9a';ctx.fillRect(bx0,ry,hw,32);if(ic)ctx.drawImage(ic,bx0+4,ry+11);
+    tx(t1,bx0+(ic?24:8),ry+6,c,'left',1,0);tx(t2,bx0+(ic?24:8),ry+19,'#7a4a24','left',1,0);
+    const bw=62,bx=bx0+hw-bw-4;bev(ctx,bx,ry+3,bw,26,mx?'#6a7a4a':on?'#855836':'#9a8a70',mx?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
+    tx(mx?'최대':costTxt,bx+bw/2,ry+9,on||mx?'#fff4d8':'#6a5a48','center',1,0);hit(bx,ry+3,bw,26,()=>{fn();return true},id)};
+   const nx=save.dice<3?DICEC[save.dice-1]:0,rn=save.rnd||0,rx=rn<RCOST.length?RCOST[rn]:0;
+   row(x+6,PS.redDie,'주사위 '+save.dice+'/3개',save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅':'3개: 트리플 영웅','공훈 '+nx,save.dice>=3,save.dice<3&&save.merit>=nx&&runIdle(),buyDice,'dice');
+   row(x+10+hw,null,'굴리는 횟수 '+(RBASE+rn)+'회',rn>=RCOST.length?'최대':'+1회 (영구 유지)','공훈 '+rx,rn>=RCOST.length,rn<RCOST.length&&save.merit>=rx&&runIdle(),buyRounds,'rounds')}
   const cw=(w-24)/5,chh=54;RELICS.forEach((r,i)=>{const cx=x+12+(i%5)*cw,cy=y+58+Math.floor(i/5)*(chh+2),own=save.relics.includes(r.id),eq=save.equip.includes(r.id);
    shopCard(cx,cy,cw-4,chh,r,own,eq);
    hit(cx,cy,cw-4,chh,()=>{if(!own){buyRelic(r);return true}
