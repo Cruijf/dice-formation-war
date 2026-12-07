@@ -1413,7 +1413,7 @@ const TYPES={
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
-const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(endless&&endless.snap?Object.assign({},save,endless.snap):save))}catch(e){}};
 // ---- 도감: 영웅·유물·진형·시너지 수집 (영구 저장) ----
 const CXM={h:[10,25,40,60],r:[8,16,24],f:[4,7],s:[5,9]};
 function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!id||c[k][id])return;c[k][id]=1;cxSync(true)}
@@ -1504,10 +1504,12 @@ function endlessPause(){const w=endless.w;if(w>(save.endBest||0))save.endBest=w;
  dly.length=0;phase='prep';result=null;seq=null;squads=[];projs=[];parts=[];heroFx=[];pendingFx=[];tparts=[];wv=null;sel=-1;selE=null;cmdUsed=false;cmdT=0;
  endless.w=w+1;st.tc=['rush','volley','phalanx','flank','siege'][(endless.w/5|0)%5];enemyP=mkEnemy().filter(q=>!q.wave);
  endless.bonus=true;endless.chosen=null;mode='roll';st.r=2;rollsLeft=2;rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];resetReels();
+ {const ex=[...save.relics],opts=[];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}if(opts.length)ui.relic={opts,t:0,cb:()=>{}}}
  banner={t:0,txt:'보스 웨이브 격파!',sub:'생존 '+army.length+'부대 · 주사위를 굴려 강화·합류 · 다음 웨이브 '+endless.w,sub2:'적 전술: '+TAC[st.tc].n};sfx('win');
  lastLog='생존 부대는 체력 일부만 회복합니다(쓰러진 병사는 돌아오지 않음).\n주사위를 굴려 병종을 강화하거나 부대를 합류시키세요.\n끝나면 진형을 정비하고 전투 개시.';rebuildPV();renderUI()}
-function leaveEndless(){endless=null;newRun();ui.lobby={t:0}}
-function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}endless={bud:save.merit,left:save.merit,hb:0,w:1,dice:1,rolls:3,up:[0,0,0,0,0,0,0],seed:Math.floor(Math.random()*1e9),bonus:false,chosen:null};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
+function exitEndless(){if(endless&&endless.snap){save.relics=endless.snap.relics;save.equip=endless.snap.equip;save.slots=endless.snap.slots}endless=null}
+function leaveEndless(){exitEndless();persist();newRun();ui.lobby={t:0}}
+function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}endless={snap:{relics:[...save.relics],equip:[...save.equip],slots:save.slots},bud:save.merit,left:save.merit,hb:0,w:1,dice:1,rolls:3,up:[0,0,0,0,0,0,0],seed:Math.floor(Math.random()*1e9),bonus:false,chosen:null};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
 const EDC=[3,8],ERC=[4,8,14];
 function eFresh(){return endless&&phase=='prep'&&mode=='roll'&&!seq&&rollsLeft==st.r&&!reels.some(r=>r.sp)&&rd.idx==0}
 function eBuyDice(){if(!endless||endless.dice>=3)return;if(!eFresh()){sfx('tick',2);lastLog='주사위는 첫 굴림 전에만 살 수 있습니다.';renderUI();return}const c=EDC[endless.dice-1];if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.dice++;st.d=endless.dice;rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];resetReels();sfx('reveal');lastLog='주사위가 '+endless.dice+'개가 되었습니다.';renderUI()}
@@ -2666,7 +2668,7 @@ function shopCard(x,y,w,h,r,own,eq){const G=GRADE[r.g],aff=save.merit>=RP[r.g]&&
  if(own)tx(eq?'장착 중':'보유',x+30,y+18,'#9af0a0','left',1,0);else{bev(ctx,x+30,y+16,46,13,aff?'#a8741c':'#4a3c2c',aff?'#e8b848':'#6a5a48','#2a1a0a','#140c06');tx('공훈 '+RP[r.g],x+53,y+17,aff?'#fff4c8':'#a8987a','center',1,0)}
  wrapK(r.d,w-8).slice(0,2).forEach((l,i)=>tx(l,x+w/2,y+31+i*12,own?'#fff4d8':'#bca88a','center',1,0));
 }
-function pickRelic(id){const u=ui.relic;unlockRelic(id);persist();sfx('reveal');ui.relic=null;u.cb()}
+function pickRelic(id){const u=ui.relic;if(endless&&save.slots<=save.equip.length)save.slots=save.equip.length+1;unlockRelic(id);persist();sfx('reveal');ui.relic=null;u.cb()}
 function drawRelicPick(dt){const u=ui.relic;if(!u)return;u.t+=dt;ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'relicbg');
  txt('유물 선택',CX,56,24,'#ffd040');tx('고른 유물은 이번 원정 동안 사용합니다',CX,92,'#f4e6cc','center',1,1);
  const w=150,h=150,gap=16,x0=CX-(3*w+2*gap)/2,y0=130;
@@ -2758,9 +2760,9 @@ function cxDetail(it){if(it.h)return[it.h.name+'  ('+(it.h.tier=='S'?'S급':'A�
  return[it.sy,it.t||Object.entries(it.d||{}).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*100)+'%').join(' · '),it.d?TYPES[SYNT.find(z=>z.n==it.sy).a].n+'+'+TYPES[SYNT.find(z=>z.n==it.sy).b].n+' 함께 출전':'']}
 let eShopPg=0;
 let lbConf=0,lbConfT=0;
-function lobbyStory(){const L=ui.lobby;ui.lobby=null;if(endless){endless=null;newRun()}}
+function lobbyStory(){const L=ui.lobby;ui.lobby=null;if(endless){exitEndless();persist();newRun()}}
 function lobbyEndless(){ui.lobby=null;if(!endless)startEndless(true)}
-function lobbyRestart(){if(performance.now()-lbConfT>3000)lbConf=0;if(lbConf!=1){lbConf=1;lbConfT=performance.now();sfx('tick',2);return}lbConf=0;endless=null;save.stage=save.runStart=0;resetRun();persist();ui.lobby=null;ui.tab=null;ui.modal=null;newRun()}
+function lobbyRestart(){if(performance.now()-lbConfT>3000)lbConf=0;if(lbConf!=1){lbConf=1;lbConfT=performance.now();sfx('tick',2);return}lbConf=0;exitEndless();save.stage=save.runStart=0;resetRun();persist();ui.lobby=null;ui.tab=null;ui.modal=null;newRun()}
 function lobbyWipe(){if(performance.now()-lbConfT>3000)lbConf=0;if(lbConf!=2){lbConf=2;lbConfT=performance.now();sfx('tick',2);return}window.WIPE=1;try{localStorage.removeItem('dice-formation-save')}catch(_){}location.reload()}
 function drawLobby(dt){const L=ui.lobby;if(!L)return;L.t+=dt;if(lbConf&&performance.now()-lbConfT>3000)lbConf=0;
  ctx.fillStyle='rgba(14,9,6,.95)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'lbbg');
@@ -2789,7 +2791,7 @@ function drawEndShop(x,y,w,h,tc,ts){
   bev(ctx,cx,cy,cw-3,chh,got?'#6a8a4a':on?'#855836':'#9a8a70',got?'#8aaa6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
   tx(hh.name,cx+(cw-3)/2,cy+5,on||got?'#fff4d8':'#6a5a48','center',1,0);tx(got?'출전 중':TYPES[hh.f].n+' · '+cost+'공훈',cx+(cw-3)/2,cy+18,got?'#d8f0c0':on?(hh.tier=='S'?'#ffd040':'#ffe890'):'#6a5a48','center',1,0);hit(cx,cy,cw-3,chh,()=>{eBuyHero(hh.name);return true},'eh'+i)});
  if(pages>1){const py=y+h-34;btn(x+8,py,44,16,'◀','#855836','#b07a4e','#3b2414',true,()=>{eShopPg=(eShopPg+pages-1)%pages;return true},'epp');btn(x+w-52,py,44,16,'▶','#855836','#b07a4e','#3b2414',true,()=>{eShopPg=(eShopPg+1)%pages;return true},'epn');tx((eShopPg+1)+'/'+pages,x+w/2,py+4,'#5a4430','center',1,0)}
- {const bx=x+w/2-50,by2=y+h-17;bev(ctx,bx,by2-1,100,16,'#7a4a3a','#a86a58','#3b2414','#180c08');tx('무제한 런 포기',bx+50,by2+3,'#fff4d8','center',1,0);hit(bx,by2-1,100,16,()=>{if(phase=='prep'&&!seq){endless=null;ui.tab=null;newRun();ui.lobby={t:0}}return true},'eleave')}
+ {const bx=x+w/2-50,by2=y+h-17;bev(ctx,bx,by2-1,100,16,'#7a4a3a','#a86a58','#3b2414','#180c08');tx('무제한 런 포기',bx+50,by2+3,'#fff4d8','center',1,0);hit(bx,by2-1,100,16,()=>{if(phase=='prep'&&!seq){exitEndless();persist();ui.tab=null;newRun();ui.lobby={t:0}}return true},'eleave')}
  tx('보상 없음 · 공훈은 이번 런 예산일 뿐 실제로 줄지 않습니다',x+w/2,y+h-(pages>1?50:31),'#7a4a24','center',1,0)}
 function drawCodex(x,y,w,h,tc,ts){const c=save.cx||{h:{},r:{},f:{},s:{},c:{}},keys=['h','r','f','s'],NM=['영웅','유물','진형','시너지'];
  const cnt=k=>cxList(k).filter(i=>i.on).length;
