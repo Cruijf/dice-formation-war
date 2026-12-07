@@ -57,7 +57,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
  case 'bounce':noise(.06,.12-(x||0)*.02,rnd(500,900),'bandpass');tone(150-(x||0)*10,.07,'square',.05,80);break;
  case 'tick':tone(220+Math.min(x||0,12)*30,.03,'square',.03);break;
  case 'pop':tone(500,.08,'square',.04,900);break;}}
-let hitStop=0,curEff=0,cmdUsed=false,cmdT=0;let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
+let hitStop=0,hsCD=0,curEff=0,cmdUsed=false,cmdT=0;let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
 const HB={'여포':{S:3.8,A:1.6}};
 const RBASE=4;
 let GKB=.14,DK=2,EMK=1,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[4.252,3.97,1.746,0.822,2.002,3.462,3.83,5.036,1.371,2.719,4.47,4.787,3.898,5.49,2.414,2.768,6.295,4.787,2.768,4.787,5.49,5.49,3.64,2.414,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
@@ -260,11 +260,11 @@ function hitFx(v,a,d,tag){
  else if(f==5||f==2){slashFx(v.x-face*8,v.y,face>0?0:Math.PI,big?18:13,'#e8f0ff');if(big)slashFx(v.x-face*6,v.y+3,face>0?.15:Math.PI-.15,14,'#fff')}
  else if(f==4||f==6){parts.push({star:1,x:v.x,y:v.y,oy:-9,life:.16,max:.16,col:'#fff8d0',sz:big?5:3})}
  else{const up=face>0?-.9:-Math.PI+.9;slashFx(v.x-face*5,v.y-3,up+Math.PI*0,big?16:11,'#fff');slashFx(v.x-face*5,v.y-3,face>0?.9:Math.PI-.9,big?16:11,'#ffe0a0')}
- if(big||v.q.hero){hitStop=Math.max(hitStop,chg?.085:crit?.07:.04);shk=Math.max(shk,crit?4:chg?3:1.5)}
+ if(big||v.q.hero){if(big&&hsCD<=0&&speed<=1){hitStop=Math.max(hitStop,chg?.06:crit?.05:.03);hsCD=1.2}if(crit||chg)shk=Math.max(shk,crit?4:3)}
 }
 function deathFx(v){for(let i=0;i<7;i++)parts.push({x:v.x,y:v.y,oy:-4,vx:rnd(-26,26),vy:rnd(-30,-6),g:20,life:.5,max:.5,col:i%2?'#b8b0a0':'#8c8478',sz:2});
  parts.push({x:v.x,y:v.y,oy:-14,vx:0,vy:-24,g:0,life:.6,max:.6,col:'#ffffff',sz:2});
- if(v.q.hero){hitStop=Math.max(hitStop,.14);shk=Math.max(shk,6);parts.push({ring:1,x:v.x,y:v.y,oy:-8,r:3,dr:130,life:.5,max:.5,col:'#ffd040'})}}
+ if(v.q.hero){if(hsCD<=0&&speed<=1){hitStop=Math.max(hitStop,.1);hsCD=1.2}shk=Math.max(shk,6);parts.push({ring:1,x:v.x,y:v.y,oy:-8,r:3,dr:130,life:.5,max:.5,col:'#ffd040'})}}
 function hurt(v,d,a){
  if(v.dead)return;v.hp-=d;v.flash=curTag?.14:.09;hitFx(v,a,d,curTag);
  for(let i=0;i<2;i++)parts.push({x:v.x,y:v.y-5,vx:rnd(-30,30)+(a?a.face*20:0),vy:rnd(-40,-10),g:150,life:.35,max:.35,col:'#b01818',sz:1});

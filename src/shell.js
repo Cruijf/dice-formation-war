@@ -629,7 +629,7 @@ function render(t,dt){THM.on=true;
 let last=performance.now(),acc=0,T=0;
 let fEma=1/60;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
- if(hitStop>0)hitStop-=dt;else if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
+ hsCD-=dt;if(hitStop>0)hitStop-=dt;else if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  updReels(dt);if(seq)updSeq(dt);
  if(deferBanner&&!ui.tab&&!ui.lobby&&!ui.modal&&!ui.relic&&!ui.chest){banner=deferBanner;deferBanner=null}
  render(T,dt);requestAnimationFrame(loop)}
