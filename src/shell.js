@@ -114,7 +114,7 @@ function tapGround(x,y){if(!editing()||!selE)return false;
 function onPress(x,y){ac();
  if(ui.modal){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(h.id=='modal'&&inR(h,x,y)){h.fn();return}}return}
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
- for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^rl\d+$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
+ for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^(rl|sy)\d+$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
  if(selE)selE=null;else if(ui.tab)ui.tab=null}
 const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest);
 function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CVW,y=(e.clientY-r.top)/r.height*CVH;
@@ -124,7 +124,7 @@ function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.wi
  return[x+2000,y+2000]}
 const hitN=(x,y,w,h,fn,id)=>hit(x+2000,y+2000,w,h,fn,id);
 const topHit=(x,y)=>{for(let i=hits.length-1;i>=0;i--)if(inR(hits[i],x,y))return hits[i];return null};
-let drag=null,relPress=null;
+let drag=null,relPress=null,synTip=-1;
 screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();mobStart();if(banner&&banner.hold&&banner.t>.25){banner=null;sfx('tick',6);e.preventDefault();return}if(seq&&(seq.phase=='hero'||seq.phase=='pick')){csSkip(seq);return}
  if(editing()){const h=topHit(x,y);if(h&&h.id&&h.id.startsWith('sq')){const q=pv.find(s=>'sq'+s.id==h.id);if(q){const[fx,fy]=IP(x-FX,y-FY);drag={ent:q.ent,x0:x,y0:y,moved:false,ox:q.ent.x-fx,oy:q.ent.y-fy};try{screen.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}}}
  onPress(x,y);e.preventDefault()});
@@ -302,7 +302,12 @@ function renderField(t,dt){
  if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 끌어 배치한 뒤 전투 개시!',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&rd.stage=='hold'&&!seq)tx('다시 굴릴 주사위를 눌러 선택한 뒤 다시 굴리기 또는 확정',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&!reels.some(r=>r.val)&&rd.idx==0&&!seq)tx('주사위를 굴려 병력을 모으세요',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
- {const sy=synergyOf((prep?army:squads.filter(q=>q.side=='p')).map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean));const us=unitSyn(prep?army:squads.filter(q=>q.side=='p')).txt,al=[...sy.txt,...us];if(al.length)wrapK('시너지: '+al.join(' · '),Math.round((VX1-VX0)*.7)).slice(0,3).forEach((l,i)=>tx(l,VX0+6,54+HY+i*12,'#9af0a0','left',1,2))}
+ {const L=(prep?army:squads.filter(q=>q.side=='p')),chips=[...synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)).chips,...unitSyn(L).chips];if(synTip>=chips.length)synTip=-1;
+  if(chips.length){const mw=Math.round((VX1-VX0)-12);let cx=VX0+6,cy=54+HY,tipI=-1;chips.forEach((c,i)=>{const w_=PIX.width(c.c,1)+8;if(cx+w_>VX0+6+mw){cx=VX0+6;cy+=14}
+    const id='sy'+i,on=hov==id||synTip==i||(relPress&&relPress.h.id==id&&performance.now()-relPress.t>=420);if(on)tipI=i;
+    ctx.fillStyle='#08180c';ctx.fillRect(cx-1,cy-1,w_+2,14);ctx.fillStyle=on?'#2c6a3c':'#1a4426';ctx.fillRect(cx,cy,w_,12);ctx.fillStyle='#9af0a0';ctx.fillRect(cx,cy,w_,1);ctx.fillRect(cx,cy+11,w_,1);
+    tx(c.c,cx+4,cy+2,'#d8ffd8','left',1,0);hit(FX+cx,FY+cy,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3});
+   if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+16;ctx.fillStyle='#08180c';ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle='#143a20';ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
 if(phase=='battle'&&wv&&wv.total>1)tx('웨이브 '+Math.min(wv.total,wv.n)+'/'+wv.total,W/2,32,'#ffe890','center',1,2);
  {const fx=n=>n&&FORMS[n]?'진형: '+n+' - '+FORMS[n].fx:'';const pf=prep&&pv.length?formOf(pv):(!prep&&forms.p)||'';if(pf)tx(fx(pf),VX0+6,26+HY,'#ffe890','left',1,2);if(!prep&&forms.e)tx('적 '+fx(forms.e),VX0+6,40+HY,'#ff9a88','left',1,2);if(prep&&st&&st.tc)tx('적 전술: '+TAC[st.tc].n,VX0+6,40+HY,'#ffb070','left',1,2)}
  if(banner){banner.t+=dt;const k=banner.t;if(!banner.hold&&k>2.4)banner=null;else{ctx.globalAlpha=banner.hold?1:k>1.8?1-(k-1.8)/.6:1;const z=Math.min(1,k*5);

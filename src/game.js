@@ -172,25 +172,25 @@ function castSk(q,id){const es=q.side=='p'?'e':'p',al=q.al,f0=al[0];if(!f0)retur
 // ===== 진영 시너지 =====
 const FACN={H:'한군',C:'반동탁 연합',Y:'원소군',W:'위',S:'촉',O:'오',D:'군웅',N:'남만'};
 function heroFac(name){const h=HLIST.find(x=>x.name==name);if(!h)return null;const al=(st&&st.al)||'';for(const t of h.tags)if(al.includes(t))return t;return h.tags[h.tags.length-1]}
-function synergyOf(names){const cnt={},out=[];for(const n of names){const f=heroFac(n);if(f)cnt[f]=(cnt[f]||0)+1}
- let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%')}
+function synergyOf(names){const cnt={},out=[],ch=[];for(const n of names){const f=heroFac(n);if(f)cnt[f]=(cnt[f]||0)+1}
+ let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:out[out.length-1]})}
  const has=a=>a.every(n=>names.includes(n));
- if(has(['유비','관우','장비'])){atk*=1.12;hp*=1.12;out.push('도원결의 공격·체력 +12%')}
- if(has(['손책','주유'])){atk*=1.1;out.push('강동의 쌍벽 공격 +10%')}
- if(['관우','장비','조운','마초','황충'].filter(n=>names.includes(n)).length>=3){hp*=1.1;out.push('오호대장군 체력 +10%')}
- return{atk,hp,txt:out}}
+ if(has(['유비','관우','장비'])){atk*=1.12;hp*=1.12;out.push('도원결의 공격·체력 +12%');ch.push({c:'도원결의',t:out[out.length-1]})}
+ if(has(['손책','주유'])){atk*=1.1;out.push('강동의 쌍벽 공격 +10%');ch.push({c:'강동의 쌍벽',t:out[out.length-1]})}
+ if(['관우','장비','조운','마초','황충'].filter(n=>names.includes(n)).length>=3){hp*=1.1;out.push('오호대장군 체력 +10%');ch.push({c:'오호대장군',t:out[out.length-1]})}
+ return{atk,hp,txt:out,chips:ch}}
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
  return sy}
 // ---- 병종 시너지: 출전 부대의 병종 조합 보너스 (유물 '병법 죽간'으로 1.5배) ----
 const SYNT=[{a:5,b:6,n:'창궁 엄호',fx:{5:{hp:.15},6:{atk:.12}}},{a:1,b:3,n:'기검 협공',fx:{1:{atk:.12},3:{atk:.12}}},{a:2,b:4,n:'극노 방어선',fx:{2:{hp:.15},4:{atk:.12}}},
  {a:3,b:5,n:'검창 전열',fx:{3:{hp:.12},5:{atk:.1}}},{a:1,b:6,n:'기궁 유격',fx:{1:{atk:.1},6:{atk:.1}}},{a:2,b:6,n:'극궁 철벽',fx:{2:{hp:.1},6:{atk:.1}}}];
-function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[];
+function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[],chips=[];
  const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k};
- for(const S of SYNT)if(cnt[S.a]&&cnt[S.b]){for(const f in S.fx)for(const t in S.fx[f])add(f,t,S.fx[f][t]);names.push(S.n);txt.push(S.n+' '+Object.entries(S.fx).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*k*100)+'%').join('·'))}
- for(const f in cnt)if(cnt[f]>=3){add(f,'atk',.1);names.push('병종 집중');txt.push(TYPES[f].n+' 집중 '+cnt[f]+'부대 공격 +'+Math.round(10*k)+'%')}
- if(Object.keys(cnt).length>=5){for(let f=1;f<=6;f++){add(f,'atk',.05);add(f,'hp',.05)}names.push('제병 합동');txt.push('제병 합동 공격·체력 +'+Math.round(5*k)+'%')}
- return{mods,txt,names}}
+ for(const S of SYNT)if(cnt[S.a]&&cnt[S.b]){for(const f in S.fx)for(const t in S.fx[f])add(f,t,S.fx[f][t]);names.push(S.n);txt.push(S.n+' '+Object.entries(S.fx).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*k*100)+'%').join('·'));chips.push({c:S.n,t:txt[txt.length-1]})}
+ for(const f in cnt)if(cnt[f]>=3){add(f,'atk',.1);names.push('병종 집중');txt.push(TYPES[f].n+' 집중 '+cnt[f]+'부대 공격 +'+Math.round(10*k)+'%');chips.push({c:TYPES[f].n+' 집중',t:txt[txt.length-1]})}
+ if(Object.keys(cnt).length>=5){for(let f=1;f<=6;f++){add(f,'atk',.05);add(f,'hp',.05)}names.push('제병 합동');txt.push('제병 합동 공격·체력 +'+Math.round(5*k)+'%');chips.push({c:'제병 합동',t:txt[txt.length-1]})}
+ return{mods,txt,names,chips}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
  // 진형은 위치뿐 아니라 그 자리에 맞는 병종(M 근접·R 원거리)이 있어야 성립
  if([0,1,2].every(l=>has(0,l,M)))return'방진';
