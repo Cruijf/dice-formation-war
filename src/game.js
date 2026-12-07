@@ -60,7 +60,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
 let hitStop=0,hsCD=0,curEff=0,cmdUsed=false,cmdT=0;let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
 const HB={'여포':{S:3.8,A:1.6}};
 const RBASE=4;
-let GKB=.14,DK=2,EMK=1,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[4.252,3.97,1.746,0.822,2.002,3.462,3.83,5.036,1.371,2.719,4.47,4.787,3.898,5.49,2.414,2.768,6.295,4.787,2.768,4.787,5.49,5.49,3.64,2.414,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let GKB=.14,GM=.55,DK=2,EMK=1,NKB=[2.4,2.2,2,1.5,1.5,1.4,1.3,1.3,1.2,1.2],NK=Array.from({length:26},(_,i)=>+((1+.035*i)*(NKB[i]||1)).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[4,1.36,1.48,0.92,2.59,3.34,2.33,3.88,1.08,2.13,4.47,4.787,3.898,5.49,2.414,2.768,6.295,4.787,2.768,4.787,5.49,5.49,3.64,2.414,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?18:13,sy:f==1?16:13}}
@@ -68,8 +68,8 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,sk:mkSk(f,hero?0:tier),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?HB[hero.name][hero.tier]||1:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1):HPB*tm*lvMul(lv))*um;
- q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar*(side=='e'?EHK*hbf:1):DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
+ const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?HB[hero.name][hero.tier]||1:1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
+ q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar*(side=='e'?EHK*hbf:1)*gmf:DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
   const fg={q,r,k,x:0,y:0,hp:hp/nf,max:hp/nf,cd:rnd(0,t.iv),face:q.dir,dead:false,gone:false,tg:null,rt:rnd(0,.3),kx:0,ky:0,flash:0,atkT:0,atkA:0,ph:eid?((eid*37+i*11)%60)/10:rnd(0,6),mv:false,first:true,chg:false,dust:0};
