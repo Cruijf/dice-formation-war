@@ -423,8 +423,11 @@ function applyForm(name){
  selE=null;lastLog='진형 '+name+' 완료. 끌어서 미세 조정하세요.';renderUI()}
 const BOSS=[3,10,15,22,25],MR=[6,8,10,14,20];
 const FCOST=[3,6,10];
-function resetRun(){save.dice=1;save.relics=[];save.equip=[]}
+function resetRun(){chestDry=0;save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
+let chestDry=0;
+// 상자 등장: 기본 18%, 적 영웅 출현 스테이지 +12%, 4연속 미등장 시 다음 승리에 보장
+function chestRoll(){const p=.18+((st&&st.h&&st.h.length)?.12:0);const hit=chestDry>=4||Math.random()<p;chestDry=hit?0:chestDry+1;return hit}
 function chestLoot(s){const r=Math.random();let o;
  if(r<.5){const rl=rollRelic(false,[]);if(rl&&!save.relics.includes(rl.id)){unlockRelic(rl.id);o={kind:'relic',id:rl.id,tier:rl.g}}else{const c=2+(s>>2);save.merit+=c;o={kind:'gold',amt:c,dup:rl?rl.n:null,tier:'g'}}}
  else if(r<.82){const c=2+Math.round(rnd(0,2))+(s>>2);save.merit+=c;o={kind:'gold',amt:c,tier:'g'}}
@@ -434,7 +437,7 @@ function endBattle(win){
  const s=save.stage,boss=BOSS.includes(s),RM=relicMods(),gm=1+RM.gold;
  if(win){const reward=Math.round((1+Math.floor(s/3)+(boss?MR[BOSS.indexOf(s)]:0))*gm);save.merit+=reward;let mer=boss?MR[BOSS.indexOf(s)]:0;if(boss){save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
   if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward,'주사위·유물은 초기화됩니다'],'새 원정',startStage,'win')}
-  else{save.stage++;const loot=boss?null:chestLoot(s);persist();
+  else{save.stage++;const loot=boss?null:chestRoll()?chestLoot(s):null;persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
    openModal(['승리!',st.k+' 클리어','공훈 +'+reward+(boss?' (보스 격파 포함)':''),boss?'보스 격파! 이번 원정용 유물을 하나 고르세요':'',loot?'전리품 상자를 획득했습니다!':'',boss?'다음 원정은 여기서 시작할 수 있습니다':'',''],opts.length?'유물 선택':loot?'상자 열기':'다음 스테이지',opts.length?()=>{ui.relic={opts,t:0,cb:startStage}}:loot?()=>openChest(loot,startStage):startStage,'win')}}
  else{const dm=Math.round((1+Math.floor(s/3))*gm);save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();persist();
