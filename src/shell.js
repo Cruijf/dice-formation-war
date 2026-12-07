@@ -17,7 +17,7 @@ function fit(){const dpr=window.devicePixelRatio||1,de=document.documentElement;
  screen.style.left=(SAL+Math.max(0,Math.round((cw-w)/2)))+'px';screen.style.top=(SAT+Math.max(0,Math.round((ch-h)/2)))+'px';SC=dv;
  ctx=mainCtx;
  if(OFF){off=off||document.createElement('canvas');off.width=Math.round(800*dv);off.height=Math.round(450*dv);offCtx=off.getContext('2d');if(LREADY)bakeLayout()}
- else{off=null;REG=[]}VW=800;VH=450}
+ else{off=null;REG=[];setCam(0,596)}VW=800;VH=450}
 addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.documentElement);fit();setTimeout(fit,300);setTimeout(fit,1200);
 let CX=FX+W/2;
@@ -455,12 +455,15 @@ function renderOver(t,dt){
  THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);drawRelicPick(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 세로·와이드 레이아웃 ----------
 const TABL=[['UNIT','tab_UNIT',0,0,1],['SHOP','tab_SHOP',1,0,1],['STAGE','tab_BAG',0,1,1],['RELIC','tab_REL',1,1,1],['FORM','tab_DEF',0,2,2]];
+// 확대창: 보이는 가로 범위 [a,b]에 맞춰 배치 구역·진영 열 위치를 조정(가로 화면은 원래 값)
+function setCam(a,b){VX0=a;VX1=b;if(a<=0&&b>=596){ZX0=28;PX[0]=228;PX[1]=148;PX[2]=68;EX[0]=368;EX[1]=448;EX[2]=528}
+ else{ZX0=a+14;PX[2]=ZX0+20;PX[1]=PX[2]+72;PX[0]=PX[1]+72;EX[2]=b-28;EX[1]=EX[2]-72;EX[0]=EX[1]-72}}
 function bakeLayout(){
  const c=document.createElement('canvas');c.width=screen.width;c.height=screen.height;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(SC,0,0,SC,0,0);
  const on0=THM.on;THM.on=true;wood(g,0,0,CVW,CVH);
- if(!PORT){const ox=Math.floor((CVW-800)/2);REG=[{dx:ox,dy:0,dw:800,dh:450,sx:0,sy:0,k:1}];LP=null;
+ if(!PORT){setCam(0,596);const ox=Math.floor((CVW-800)/2);REG=[{dx:ox,dy:0,dw:800,dh:450,sx:0,sy:0,k:1}];LP=null;
   g.fillStyle='#140e0a';g.fillRect(ox-3,0,3,CVH);g.fillRect(ox+800,0,3,CVH)}
- else{const kt=Math.max(1,Math.min(1.16,(CVH-600)/356)),sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);VX0=Math.max(0,Math.round(292-sw/2));VX1=VX0+sw;ZX0=Math.max(28,VX0+16);
+ else{const kt=Math.max(1,Math.min(1.32,(CVH-600)/356)),sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);setCam(Math.max(0,Math.round(292-sw/2)),Math.max(0,Math.round(292-sw/2))+sw);
   const fy=54,ty=fy+Fh+2,y0=ty+34,Hb=CVH-y0-6,E=Math.max(0,Hb-504),by=y0+Math.min(130,Math.round(E*.5));
   const R=(dx,dy,sx,sy,sw,sh,k)=>({dx,dy,dw:sw*k,dh:sh*k,sx,sy,k});
   REG=[{dx:0,dy:fy,dw:596,dh:Fh,sx:FX+VX0,sy:FY,k},R(0,ty,164,414,596,30,1),R(0,by,6,48,146,252,2)];
