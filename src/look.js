@@ -1,7 +1,7 @@
 // look.js — 시안용 룩 통일 후처리(?look=A|B|C). 기본은 꺼짐. 배경·병사에 같은 색 보정(그레이드)을 적용한다.
 (()=>{
-const m=/[?&]look=([ABC])/.exec(location.search);const L=m?m[1]:null;window.LOOK=L;if(!L)return;
-const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:40,mode:1},C:{ds:.66,tn:.38,q:26,mode:1}}[L];
+const m=/[?&]look=([0ABCD])/.exec(location.search);const L=m?(m[1]=='0'?null:m[1]):'B';window.LOOK=L;if(!L)return;
+const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:40,mode:1},C:{ds:.66,tn:.38,q:26,mode:1},D:{ds:.82,tn:.22,q:40,mode:1,ol:1}}[L];
 const SH=[28,26,44],HI=[255,236,200]; // 공통 그림자(남보라)·하이라이트(따뜻한 크림)
 const clamp=v=>v<0?0:v>255?255:v;
 function grade(d,p){for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;let r=d[i],g=d[i+1],b=d[i+2];const l=(r*.3+g*.59+b*.11);
@@ -28,5 +28,7 @@ function quant(d,pal){const cache=new Map();for(let i=0;i<d.length;i+=4){if(d[i+
 window.lookBg=function(cv){const g=cv.getContext('2d'),im=g.getImageData(0,0,cv.width,cv.height),d=im.data;
  if(P.mode)modeF(d,cv.width,cv.height);grade(d,P);if(P.q)quant(d,medcut(d,P.q));g.putImageData(im,0,0);return cv};
 const done=new WeakSet();
-window.lookSprite=function(c){if(!c||done.has(c)||!c.getContext)return;done.add(c);const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height);grade(im.data,{ds:Math.max(P.ds,.8),tn:P.tn*.8});g.putImageData(im,0,0)};
+window.lookSprite=function(c){if(!c||done.has(c)||!c.getContext)return;done.add(c);const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height);grade(im.data,{ds:Math.max(P.ds,.8),tn:P.tn*.8});if(P.ol)outline(im.data,c.width,c.height);g.putImageData(im,0,0)};
+function outline(d,w,h){const a=new Uint8Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3]>100?1:0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(a[i])continue;if((x>0&&a[i-1])||(x<w-1&&a[i+1])||(y>0&&a[i-w])||(y<h-1&&a[i+w])){const o=i*4;d[o]=20;d[o+1]=14;d[o+2]=28;d[o+3]=255}}}
 })();

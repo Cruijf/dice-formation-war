@@ -238,7 +238,7 @@ function drawTray(t){
   ctx.drawImage(PS['w'+i],0,0,10,10,cx+2,cy+3,20,20);tx(String(i),cx+32,cy+5,'#7a2410','center',1,0);tx(ABBR[i],cx+31,cy+16,'#3b2818','center',1,0)}}
 function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch)>maxw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out}
 // ---------- 전장 ----------
-function shadow(X,Y,r){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
+function shadow(X,Y,r){ctx.fillStyle=window.OLV&&OLV!='0'?'rgba(14,8,26,.5)':'rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
 const SPT=[];const spTier=t=>SPT[t]||(SPT[t]=THM.raw(buildSprites)(MAT4[t]));
 function drawFig(f,t){
  if(f.dead||f.gone)return;const q=f.q,k=1,S=q.hero?heroSprite(q.f,q.hero.name):spTier(q.tier||0)[q.f];

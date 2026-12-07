@@ -22,6 +22,17 @@ function outline(c){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImage
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!A(x,y)){let k=-1;for(const[dx,dy]of[[0,1],[-1,0],[1,0],[0,-1]])if(A(x+dx,y+dy)){k=((y+dy)*w+x+dx)*4;break}
   if(k>=0){const i=(y*w+x)*4;o[i]=d.data[k]*.34|0;o[i+1]=d.data[k+1]*.28|0;o[i+2]=d.data[k+2]*.34|0;o[i+3]=255}}
  g.putImageData(new ImageData(o,w,h),0,0)}
+// 룩 시안(?ol=D1|D2|D3): 외곽선 두께·색 변형
+window.OLV=(/[?&]ol=(D[123]|0)/.exec(location.search)||[])[1]||'D3';
+function ring(c,col){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h),o=new Uint8ClampedArray(d.data),A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d.data[(y*w+x)*4+3]>40;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!A(x,y)&&(A(x-1,y)||A(x+1,y)||A(x,y-1)||A(x,y+1))){const i=(y*w+x)*4;o[i]=col[0];o[i+1]=col[1];o[i+2]=col[2];o[i+3]=255}
+ g.putImageData(new ImageData(o,w,h),0,0)}
+function rim(c){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h),A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d.data[(y*w+x)*4+3]>40;
+ const o=new Uint8ClampedArray(d.data);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(A(x,y)&&!A(x,y-1)){const i=(y*w+x)*4;if(d.data[i]+d.data[i+1]+d.data[i+2]<200)continue;o[i]=Math.min(255,d.data[i]*1.16+8);o[i+1]=Math.min(255,d.data[i+1]*1.16+8);o[i+2]=Math.min(255,d.data[i+2]*1.12+10)}
+ g.putImageData(new ImageData(o,w,h),0,0)}
+const OLC=[22,14,34];
+function finS(c){const v=window.OLV;if(v=='0')return;if(v=='D3')rim(c);if(v=='D2')ring(c,OLC);else outline(c)}
+function finH(c){const v=window.OLV;if(v=='0')return;if(v=='D3')rim(c);ring(c,OLC)}
 // 음영 블록
 function blk(r,x,y,w,h,p){r(x,y,w,h,p[1]);r(x,y,w,1,p[2]);r(x,y,1,h,p[2]);r(x+w-1,y+1,1,h-1,p[0]);r(x+1,y+h-1,w-1,1,p[0]);r(x,y,1,1,p[3])}
 function cyl(r,x,y,w,h,p){r(x,y,w,h,p[1]);r(x,y,1,h,p[2]);if(w>2)r(x+w-1,y,1,h,p[0]);if(w>3)r(x+w-2,y,1,h,p[0]);r(x,y,1,Math.min(2,h),p[3])}
@@ -172,7 +183,7 @@ function buildOne(f,team,mat){const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1
  const names=Object.keys(anims),cw=Math.ceil(D.W*SHR),ch=Math.ceil(D.H*SHR),N=5,at=mk(cw*N,ch*names.length),ag=at.getContext('2d');const A={};
  names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<anims[nm];i++){const c=mk(D.W,D.H),g=c.getContext('2d');
   const o={g,type:f,prop:'S',mat:mat||'leather',team,fx:D.fx,fy:D.fy,pose:pose(f,nm,i)};
-  if(f==1)ride(o);else foot(o);outline(c);const sc=shrink(c,SHR);ag.drawImage(sc,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,(D.fx+.5)*SHR,(D.fy+1)*SHR])}});
+  if(f==1)ride(o);else foot(o);outline(c);const sc=shrink(c,SHR);finS(sc);ag.drawImage(sc,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,(D.fx+.5)*SHR,(D.fy+1)*SHR])}});
  return{at,A}}
 window.buildSprites=function(mat){const out={};
  for(let f=1;f<=6;f++){const v={};let A;for(const t of['p','e']){const o=buildOne(f,t,mat);v[t]=o.at;A=o.A}
@@ -241,7 +252,7 @@ window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];
   const o={g,type:f,prop:'S',mat:'iron',team:'p',K,T,cape:RAMP[k[1]],hair:RAMP[k[2]],plume:RAMP[k[3]],skin,fx:D.fx,fy:D.fy,pose:pose(f,nm,i),hw:HW[name],horse:HHORSE[name]};
   if(f==1)ride(o);else foot(o);
   const hh_=window.heroByName&&heroByName(name),th_=window.HFX&&HFX.TH[name],pal_=th_&&HFX.PAL[th_[0]],isS=hh_&&hh_.tier=='S'&&pal_;
-  if(isS)sdetPre(g,o,D,f,i,pal_,name);outline(c);if(isS)sdetPost(g,c,o,D,f,i,pal_,name);ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx+.5,D.fy+1])}});
+  if(isS)sdetPre(g,o,D,f,i,pal_,name);outline(c);finH(c);if(isS)sdetPost(g,c,o,D,f,i,pal_,name);ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx+.5,D.fy+1])}});
  const w=mk(at.width,at.height),g=w.getContext('2d');g.drawImage(at,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);
  return HSP[key]={v:{h:at,w},a:A}};
 window.SAGA={RAMP,MATS,TEAM,foot,ride,outline,mk};
