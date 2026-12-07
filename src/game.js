@@ -157,14 +157,24 @@ function synergyOf(names){const cnt={},out=[];for(const n of names){const f=hero
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
  return sy}
-window.fmOf=list=>{const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filter(s=>s.l==l).length;
- if([0,1,2].every(l=>has(0,l)))return'방진';
- if(has(0,1)&&has(1,0)&&has(1,2)&&has(2,1)&&!has(1,1)&&!has(2,0)&&!has(2,2)&&!has(0,0)&&!has(0,2))return'원진';
- if([0,1,2].every(c=>has(c,1)))return'종대';
- if(has(0,1)&&has(1,0)&&has(1,2)&&has(2,0)&&has(2,2))return'어린진';
- if(ln(0)>=2&&ln(2)>=2&&ln(1)<=1)return'학익진';
- for(const l of[0,2])if([0,1,2].every(c=>has(c,l)))return'장사진';
- if([0,1,2].every(c=>has(c,c))||[0,1,2].every(c=>has(c,2-c)))return'안행진';
+// ---- 병종 시너지: 출전 부대의 병종 조합 보너스 (유물 '병법 죽간'으로 1.5배) ----
+const SYNT=[{a:5,b:6,n:'창궁 엄호',fx:{5:{hp:.15},6:{atk:.12}}},{a:1,b:3,n:'기검 협공',fx:{1:{atk:.12},3:{atk:.12}}},{a:2,b:4,n:'극노 방어선',fx:{2:{hp:.15},4:{atk:.12}}},
+ {a:3,b:5,n:'검창 전열',fx:{3:{hp:.12},5:{atk:.1}}},{a:1,b:6,n:'기궁 유격',fx:{1:{atk:.1},6:{atk:.1}}},{a:2,b:6,n:'극궁 철벽',fx:{2:{hp:.1},6:{atk:.1}}}];
+function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[];
+ const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k};
+ for(const S of SYNT)if(cnt[S.a]&&cnt[S.b]){for(const f in S.fx)for(const t in S.fx[f])add(f,t,S.fx[f][t]);txt.push(S.n+' '+Object.entries(S.fx).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*k*100)+'%').join('·'))}
+ for(const f in cnt)if(cnt[f]>=3){add(f,'atk',.1);txt.push(TYPES[f].n+' 집중 '+cnt[f]+'부대 공격 +'+Math.round(10*k)+'%')}
+ if(Object.keys(cnt).length>=5){for(let f=1;f<=6;f++){add(f,'atk',.05);add(f,'hp',.05)}txt.push('제병 합동 공격·체력 +'+Math.round(5*k)+'%')}
+ return{mods,txt}}
+window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
+ // 진형은 위치뿐 아니라 그 자리에 맞는 병종(M 근접·R 원거리)이 있어야 성립
+ if([0,1,2].every(l=>has(0,l,M)))return'방진';
+ if(has(0,1,M)&&has(1,0,M)&&has(1,2,M)&&has(2,1,R)&&!has(1,1)&&!has(2,0)&&!has(2,2)&&!has(0,0)&&!has(0,2))return'원진';
+ if(has(0,1,M)&&has(1,1,R)&&has(2,1))return'종대';
+ if(has(0,1,M)&&has(1,0,M)&&has(1,2,M)&&has(2,0,R)&&has(2,2,R))return'어린진';
+ if(ln(0)>=2&&ln(2)>=2&&ln(1)<=1){const w=list.filter(s=>s.l!=1);if(w.filter(s=>s.c<2&&mel(s)).length>=2&&w.some(s=>s.c==2&&!mel(s)))return'학익진'}
+ for(const l of[0,2])if(has(0,l,M)&&has(1,l,M)&&has(2,l,R))return'장사진';
+ if((has(0,0,M)&&has(1,1,M)&&has(2,2,R))||(has(0,2,M)&&has(1,1,M)&&has(2,0,R)))return'안행진';
  return null};
 const TS={rush:'돌격',volley:'사격',phalanx:'창벽',flank:'우회',siege:'농성'};
 const TAC={rush:{n:'기병 돌격',good:['방진','원진'],bad:['학익진','안행진','장사진']},volley:{n:'원거리 집중사격',good:['학익진','안행진'],bad:['방진','원진','장사진']},
@@ -183,12 +193,12 @@ function fight(){
  const mine=army.map(mkMine);
  const en=mkEnemy();
  const fm=fmOf;
- {const RM=relicMods();for(const q of mine){const f=q.f;let am=1+RM.atk+(RM.fatk[f]||0),hm=1+RM.hp+(RM.fhp[f]||0);if(q.hero){am+=RM.hero;hm+=RM.hero}q.dmg*=am;q.hpMax*=hm;for(const g of q.figs){g.hp*=hm;g.max*=hm}}}
+ const US=unitSyn(mine);{const RM=relicMods();for(const q of mine){const f=q.f;let am=1+RM.atk+(RM.fatk[f]||0),hm=1+RM.hp+(RM.fhp[f]||0);if(q.hero){am+=RM.hero;hm+=RM.hero}const us=US.mods[f];if(us){am+=us.atk;hm+=us.hp}q.dmg*=am;q.hpMax*=hm;for(const g of q.figs){g.hp*=hm;g.max*=hm}}}
  const syn=heroSynergy(mine);
  forms={p:fm(mine),e:fm(en)};FR=fvRate(st.tc,forms.p);mine.forEach(q=>q.form=forms.p);en.forEach(q=>q.form=forms.e);
  const nW=st.w||1;wv={q:[],n:1,total:nW,pend:0,t0:0,heal:.3+relicMods().heal};for(let w=1;w<nW;w++)wv.q.push(en.filter(q=>q.wave==w));
  squads=[...mine,...en.filter(q=>!q.wave)];heroes=mine.filter(q=>q.hero);projs=[];phase='battle';btime=0;result=null;dly.length=0;
- {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:'전투 시작!',sub:(syn.txt.length?syn.txt.join(' · ')+' | ':'')+(nW>1?'웨이브 '+nW+'회 · ':'')+(eh.length?'적 영웅 '+eh.join(', ')+' 출현':'')+`${forms.p?' 아군 '+forms.p:''}${forms.p&&forms.e?' /':''}${forms.e?' 적 '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
+ {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:'전투 시작!',sub:((syn.txt.length||US.txt.length)?[...syn.txt,...US.txt].join(' · ')+' | ':'')+(nW>1?'웨이브 '+nW+'회 · ':'')+(eh.length?'적 영웅 '+eh.join(', ')+' 출현':'')+`${forms.p?' 아군 '+forms.p:''}${forms.p&&forms.e?' /':''}${forms.e?' 적 '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
 function buildHash(){for(const s of['p','e'])for(const c of HS[s])c.length=0;
  for(const q of squads){if(q.rout)continue;for(const f of q.figs){if(f.dead||f.gone)continue;HS[q.side][clamp(f.y/12|0,0,HR-1)*HC+clamp(f.x/12|0,0,HC-1)].push(f)}}}
 function near(s,x,y,R){let best=null,bd=R*R;const x0=Math.max(0,(x-R)/12|0),x1=Math.min(HC-1,(x+R)/12|0),y0=Math.max(0,(y-R)/12|0),y1=Math.min(HR-1,(y+R)/12|0);
@@ -455,7 +465,7 @@ function applyForm(name){
  F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});
  let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
  F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
- selE=null;lastLog='진형 '+name+' 완료. 끌어서 미세 조정하세요.';renderUI()}
+ selE=null;lastLog=(fmOf(army.map(mkMine))==name?'진형 '+name+' 완료. 끌어서 미세 조정하세요.':name+' 배치함 — 근접(M)/원거리(R) 병종이 모자라 진형 효과는 없습니다.');renderUI()}
 const BOSS=[3,10,15,22,25],MR=[1,1,1,1,1];
 const FCOST=[3,6,10];
 function resetRun(){chestDry=0;save.dice=1;save.relics=[];save.equip=[]}

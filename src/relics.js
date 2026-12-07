@@ -5,6 +5,9 @@ const R=[
  ['qinggang','청강검','C','검병 공격 +15%',{fatk:{3:.15}}],['chitu','적토마','C','기병 공격 +15%',{fatk:{1:.15}}],['qinglong','청룡언월도','C','극병 공격 +15%',{fatk:{2:.15}}],
  ['zhangba','장팔사모','C','창병 공격 +15%',{fatk:{5:.15}}],['zhuge','제갈연노','C','연노병 공격 +15%',{fatk:{4:.15}}],['tiegong','철태궁','C','궁병 공격 +15%',{fatk:{6:.15}}],
  ['tiejia','철갑','C','전체 체력 +6%',{hp:.06}],['junyang','군량 수레','C','공훈 +10%',{gold:.1}],
+ ['tianma','천리마','R','기병 공격 +20%, 체력 +10%',{fatk:{1:.2},fhp:{1:.1}}],['fangtian','방천화극','R','극병 공격 +20%, 체력 +10%',{fatk:{2:.2},fhp:{2:.1}}],['qixing','칠성보검','R','검병 공격 +20%, 체력 +10%',{fatk:{3:.2},fhp:{3:.1}}],
+ ['yuanrong','원융노','R','연노병 공격 +20%, 체력 +10%',{fatk:{4:.2},fhp:{4:.1}}],['dengjia','등갑 방패','R','창병 체력 +25%, 공격 +10%',{fhp:{5:.25},fatk:{5:.1}}],['shengong','신궁','L','궁병 공격 +35%, 체력 +10%',{fatk:{6:.35},fhp:{6:.1}}],
+ ['binfa','병법 죽간','R','병종 시너지 효과 1.5배',{syn:.5}],
  ['yitian','의천검','R','전체 공격 +8%',{atk:.08}],['qinggangjia','청강갑','R','전체 체력 +10%',{hp:.1}],['sunzi','손자병법','R','다시 굴리기 +1회',{rr:1}],
  ['baiyu','백우선','R','웨이브 사이 회복 +20%',{heal:.2}],['dunjia','둔갑천서','R','영웅 공격·체력 +15%',{hero:.15}],
  ['yuxi','옥새','L','공훈 +30%, 전체 공격 +5%',{gold:.3,atk:.05}],['heshi','화씨벽','L','영웅 공격·체력 +30%',{hero:.3}],
@@ -13,8 +16,8 @@ window.RELICS=R.map(a=>({id:a[0],n:a[1],g:a[2],d:a[3],e:a[4]}));
 window.RELIC_BY=Object.fromEntries(RELICS.map(r=>[r.id,r]));
 window.GRADE={C:{n:'일반',col:'#8a7a62',hi:'#b4a484'},R:{n:'희귀',col:'#3a6aa8',hi:'#6a9ad8'},L:{n:'전설',col:'#b8782a',hi:'#f0b850'}};
 // 장착 효과 합산
-window.relicMods=function(){const m={atk:0,hp:0,fatk:{},fhp:{},hero:0,heal:0,gold:0,rr:0};
- for(const id of(save.equip||[])){const r=RELIC_BY[id];if(!r)continue;const e=r.e;for(const k of['atk','hp','hero','heal','gold','rr'])if(e[k])m[k]+=e[k];
+window.relicMods=function(){const m={atk:0,hp:0,fatk:{},fhp:{},hero:0,heal:0,gold:0,rr:0,syn:0};
+ for(const id of(save.equip||[])){const r=RELIC_BY[id];if(!r)continue;const e=r.e;for(const k of['atk','hp','hero','heal','gold','rr','syn'])if(e[k])m[k]+=e[k];
   for(const k of['fatk','fhp'])if(e[k])for(const f in e[k])m[k][f]=(m[k][f]||0)+e[k][f]}return m};
 // 등급 가중치로 하나 뽑기(boss=true면 희귀·전설 비중↑). exclude: 제외할 id 목록
 window.rollRelic=function(boss,exclude){const W=boss?{C:40,R:42,L:18}:{C:62,R:30,L:8};const pool=RELICS.filter(r=>!(exclude||[]).includes(r.id));if(!pool.length)return null;
@@ -47,6 +50,13 @@ const D={
  tiejia:armor('g','G','w'),
  junyang:({P,L,Rc,Ci})=>{Rc(2,3,6,4,'c');Rc(5,3,3,4,'C');P(4,2,'n');P(5,2,'n');Rc(1,7,8,1,'n');Ci(3,8,1,'N');Ci(7,8,1,'N')},
  yitian:({P,L,Rc,Ci})=>{L(2,7,8,1,'w');L(3,7,8,2,'b');L(2,5,4,7,'y');L(1,8,2,9,'n');P(0,9,'y');P(3,6,'r');P(7,0,'y')},
+ tianma:({P,L,Rc,Ci})=>{Rc(1,4,6,3,'c');Rc(6,2,3,3,'c');P(8,1,'C');P(7,1,'C');Rc(1,7,1,2,'C');Rc(3,7,1,2,'C');Rc(5,7,1,2,'C');L(1,4,0,6,'n');P(8,3,'k');Rc(5,3,2,1,'y')},
+ fangtian:({P,L,Rc,Ci})=>{L(1,9,8,2,'N');Rc(7,0,2,5,'g');P(6,1,'g');P(6,3,'g');P(9,1,'w');P(8,0,'w');Rc(7,4,2,1,'y')},
+ qixing:({P,L,Rc,Ci})=>{L(2,7,8,1,'g');L(3,7,8,2,'G');L(2,5,4,7,'y');L(1,8,2,9,'N');P(5,4,'y');P(6,3,'y');P(7,2,'y')},
+ yuanrong:({P,L,Rc,Ci})=>{Rc(0,3,9,2,'n');Rc(1,2,1,4,'N');Rc(7,2,1,4,'N');Rc(3,1,3,2,'G');Rc(3,5,3,2,'G');Rc(4,0,1,9,'g');P(4,0,'w')},
+ dengjia:({P,L,Rc,Ci})=>{Rc(1,1,8,7,'l');Rc(2,2,6,5,'L');Rc(4,2,2,5,'l');Rc(2,4,6,1,'l');Rc(3,8,4,1,'L');P(1,1,'y');P(8,1,'y');P(1,7,'y');P(8,7,'y')},
+ shengong:({P,L,Rc,Ci})=>{L(3,0,7,3,'y');L(7,3,7,6,'y');L(7,6,3,9,'y');L(3,0,3,9,'w');L(0,4,8,4,'n');P(9,4,'g');P(0,3,'r');P(0,5,'r');P(8,2,'o')},
+ binfa:({P,L,Rc,Ci})=>{for(let i=0;i<5;i++){Rc(1+i*2,0,1,9,'n');Rc(2+i*2,0,1,9,'c')}Rc(0,3,10,1,'r');Rc(0,6,10,1,'r');P(4,4,'k');P(5,5,'k')},
  qinggangjia:armor('b','B','w'),
  sunzi:({P,L,Rc,Ci})=>{for(let i=0;i<5;i++)Rc(i*2,0,1,10,i%2?'L':'l');Rc(0,3,10,1,'r');Rc(0,6,10,1,'r')},
  baiyu:({P,L,Rc,Ci})=>{Rc(2,1,6,5,'w');Rc(3,0,4,1,'w');L(3,5,6,1,'C');L(5,5,5,1,'C');L(2,5,2,3,'C');L(2,9,5,6,'n');P(5,6,'r');P(4,6,'r')},
