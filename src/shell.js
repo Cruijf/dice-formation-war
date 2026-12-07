@@ -247,6 +247,7 @@ function drawFig(f,t){
  const A=S.a;let name='idle';if(f.atkA>0)name='atk';else if(f.mv)name=(q.f==1&&f.chg&&A.gal)?'gal':'walk';
  const fl=A[name]&&A[name].length?A[name]:A.idle,n=fl.length;let i;
  if(name=='atk')i=Math.min(n-1,Math.floor((1-clamp(f.atkA/(q.f==6||q.f==4?.5:.42),0,1))*n));else if(name=='idle')i=Math.floor(t*3+f.ph)%n;else i=Math.floor(t*(q.f==1?11:8)+f.ph)%n;
+ if(window.lookSprite)for(const kk in S.v)if(kk!='w')lookSprite(S.v[kk]);
  const fr=fl[(i+n)%n],v=f.flash>0?'w':q.hero?'h':q.side,bob=f.mv&&name!='gal'?(Math.floor(t*10+f.ph)%2):0;
  ctx.save();ctx.translate(Math.round(X+lunge),Math.round(Y-bob));if(f.face<0)ctx.scale(-1,1);if(q.rout)ctx.globalAlpha=.75;
  ctx.drawImage(S.v[v],fr[0],fr[1],fr[2],fr[3],-fr[4]*k,-fr[5]*k,fr[2]*k,fr[3]*k);ctx.restore()}

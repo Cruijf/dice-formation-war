@@ -72,7 +72,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
 const slot=(q,f)=>[q.cx-q.dir*f.r*q.lay.sx,q.cy+(f.k-(q.lay.cols-1)/2)*q.lay.sy];
 // ===== 스테이지 =====
 function startStage(){
- {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:RBASE+(save.rnd||0)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc));THM.on=o_}st.tc=TCT[save.stage]||tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
+ {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:RBASE+(save.rnd||0)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=(window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc)));THM.on=o_}st.tc=TCT[save.stage]||tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
  enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:'서기 '+st.yr+'년',sub2:st.ds,sub3:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
@@ -389,8 +389,8 @@ function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound(
 function endRound(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];
  for(const v of vals){save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length;
- for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');continue}usedH.add(h[0]);if(tier=='A')nA++;placeNew({f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}});
-  q.push({f:+v,tier,h,tr:cnt[v]>=3});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
+ for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');continue}usedH.add(h[0]);if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
+  q.push({f:+v,tier,h,tr:cnt[v]>=3,ent});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
  if(autoMerged){rdLog.push('자리가 부족해 같은 병종 '+autoMerged+'개를 자동으로 합쳤습니다');autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
@@ -400,7 +400,8 @@ function csNext(s){s.wait=false;s.go=false;const c=s.queue.shift();if(c.tr||csPo
 function updSeq(dt){const s=seq;s.pt+=dt;
  if(s.phase=='hype'&&s.pt>1.1){csNext(s);shk=10}
  else if(s.phase=='pick'&&s.pt>s.pickDur){s.pt=s.pickDur;s.wait=true;if(s.go){s.phase='hero';s.pt=0;s.fl={};s.sfxA=0;s.wait=false;s.go=false}}
- else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){s.pt=csDuration(s.cur);s.wait=true;if(s.go){s.wait=false;s.go=false;if(s.queue.length){csNext(s)}else{seq=null;fireHeroFx();afterRound()}}}}
+ else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){s.pt=csDuration(s.cur);s.wait=true;if(s.go){s.wait=false;s.go=false;dropHero(s.cur);if(s.queue.length){csNext(s)}else{seq=null;fireHeroFx();afterRound()}}}}
+function dropHero(c){if(c&&c.ent&&!c.ent.dropped){c.ent.dropped=1;placeNew(c.ent);fireHeroFx()}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
  const list=[...army].sort((a,b)=>((b.hero?100:0)+TM[b.tier||0]*10)-((a.hero?100:0)+TM[a.tier||0]*10)),slots=[];

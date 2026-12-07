@@ -1454,7 +1454,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
 const slot=(q,f)=>[q.cx-q.dir*f.r*q.lay.sx,q.cy+(f.k-(q.lay.cols-1)/2)*q.lay.sy];
 // ===== 스테이지 =====
 function startStage(){
- {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:RBASE+(save.rnd||0)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc));THM.on=o_}st.tc=TCT[save.stage]||tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
+ {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:RBASE+(save.rnd||0)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=(window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc)));THM.on=o_}st.tc=TCT[save.stage]||tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
  enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:'서기 '+st.yr+'년',sub2:st.ds,sub3:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
@@ -1771,8 +1771,8 @@ function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound(
 function endRound(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];
  for(const v of vals){save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length;
- for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');continue}usedH.add(h[0]);if(tier=='A')nA++;placeNew({f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}});
-  q.push({f:+v,tier,h,tr:cnt[v]>=3});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
+ for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');continue}usedH.add(h[0]);if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
+  q.push({f:+v,tier,h,tr:cnt[v]>=3,ent});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
  if(autoMerged){rdLog.push('자리가 부족해 같은 병종 '+autoMerged+'개를 자동으로 합쳤습니다');autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
@@ -1782,7 +1782,8 @@ function csNext(s){s.wait=false;s.go=false;const c=s.queue.shift();if(c.tr||csPo
 function updSeq(dt){const s=seq;s.pt+=dt;
  if(s.phase=='hype'&&s.pt>1.1){csNext(s);shk=10}
  else if(s.phase=='pick'&&s.pt>s.pickDur){s.pt=s.pickDur;s.wait=true;if(s.go){s.phase='hero';s.pt=0;s.fl={};s.sfxA=0;s.wait=false;s.go=false}}
- else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){s.pt=csDuration(s.cur);s.wait=true;if(s.go){s.wait=false;s.go=false;if(s.queue.length){csNext(s)}else{seq=null;fireHeroFx();afterRound()}}}}
+ else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){s.pt=csDuration(s.cur);s.wait=true;if(s.go){s.wait=false;s.go=false;dropHero(s.cur);if(s.queue.length){csNext(s)}else{seq=null;fireHeroFx();afterRound()}}}}
+function dropHero(c){if(c&&c.ent&&!c.ent.dropped){c.ent.dropped=1;placeNew(c.ent);fireHeroFx()}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
  const list=[...army].sort((a,b)=>((b.hero?100:0)+TM[b.tier||0]*10)-((a.hero?100:0)+TM[a.tier||0]*10)),slots=[];
@@ -2132,6 +2133,41 @@ window.openChest=function(res,cb){ui.chest={t:0,ph:0,ot:0,t2:0,res,cb,p:[],D:1};
 
 </script>
 <script>
+// look.js — 시안용 룩 통일 후처리(?look=A|B|C). 기본은 꺼짐. 배경·병사에 같은 색 보정(그레이드)을 적용한다.
+(()=>{
+const m=/[?&]look=([ABC])/.exec(location.search);const L=m?m[1]:null;window.LOOK=L;if(!L)return;
+const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:40,mode:1},C:{ds:.66,tn:.38,q:26,mode:1}}[L];
+const SH=[28,26,44],HI=[255,236,200]; // 공통 그림자(남보라)·하이라이트(따뜻한 크림)
+const clamp=v=>v<0?0:v>255?255:v;
+function grade(d,p){for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;let r=d[i],g=d[i+1],b=d[i+2];const l=(r*.3+g*.59+b*.11);
+ r=l+(r-l)*p.ds;g=l+(g-l)*p.ds;b=l+(b-l)*p.ds;
+ const t=l/255,sr=SH[0]+(HI[0]-SH[0])*t,sg=SH[1]+(HI[1]-SH[1])*t,sb=SH[2]+(HI[2]-SH[2])*t;
+ d[i]=clamp(r+(sr-r)*p.tn);d[i+1]=clamp(g+(sg-g)*p.tn);d[i+2]=clamp(b+(sb-b)*p.tn)}}
+function modeF(d,w,h){const o=new Uint8ClampedArray(d);const key=i=>((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const c=(y*w+x)*4,kc=key(c);const cnt={};let best=kc,bn=0,bi=c;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const i=((y+dy)*w+x+dx)*4,k=key(i),n=(cnt[k]||0)+1;cnt[k]=n;if(n>bn){bn=n;best=k;bi=i}}
+  if(bn>=3&&best!==kc){o[c]=d[bi];o[c+1]=d[bi+1];o[c+2]=d[bi+2]}}
+ d.set(o)}
+function medcut(d,N){const map=new Map();for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const k=((d[i]>>3)<<10)|((d[i+1]>>3)<<5)|(d[i+2]>>3);map.set(k,(map.get(k)||0)+1)}
+ let items=[...map].map(([k,n])=>({r:(k>>10)*8+4,g:((k>>5)&31)*8+4,b:(k&31)*8+4,n}));let boxes=[items];
+ while(boxes.length<N){let bi=-1,bs=0;boxes.forEach((b,i)=>{if(b.length<2)return;let mn=[255,255,255],mx=[0,0,0];for(const c of b){mn[0]=Math.min(mn[0],c.r);mx[0]=Math.max(mx[0],c.r);mn[1]=Math.min(mn[1],c.g);mx[1]=Math.max(mx[1],c.g);mn[2]=Math.min(mn[2],c.b);mx[2]=Math.max(mx[2],c.b)}
+   const rg=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]),sc=rg*Math.sqrt(b.reduce((s,c)=>s+c.n,0));if(sc>bs){bs=sc;bi=i}});if(bi<0)break;
+  const b=boxes[bi];let mn=[255,255,255],mx=[0,0,0];for(const c of b){mn[0]=Math.min(mn[0],c.r);mx[0]=Math.max(mx[0],c.r);mn[1]=Math.min(mn[1],c.g);mx[1]=Math.max(mx[1],c.g);mn[2]=Math.min(mn[2],c.b);mx[2]=Math.max(mx[2],c.b)}
+  const ch=['r','g','b'][[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].indexOf(Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]))];b.sort((p,q)=>p[ch]-q[ch]);
+  const tot=b.reduce((s,c)=>s+c.n,0);let a=0,cut=1;for(let i=0;i<b.length;i++){a+=b[i].n;if(a>=tot/2){cut=Math.max(1,Math.min(b.length-1,i+1));break}}
+  boxes.splice(bi,1,b.slice(0,cut),b.slice(cut))}
+ return boxes.map(b=>{const t=b.reduce((s,c)=>s+c.n,0);return[b.reduce((s,c)=>s+c.r*c.n,0)/t,b.reduce((s,c)=>s+c.g*c.n,0)/t,b.reduce((s,c)=>s+c.b*c.n,0)/t]})}
+function quant(d,pal){const cache=new Map();for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const k=((d[i]>>2)<<12)|((d[i+1]>>2)<<6)|(d[i+2]>>2);let q=cache.get(k);
+  if(q===undefined){let bd=1e9;q=0;for(let j=0;j<pal.length;j++){const e=pal[j],dr=d[i]-e[0],dg=d[i+1]-e[1],db=d[i+2]-e[2],s=dr*dr*.3+dg*dg*.59+db*db*.11;if(s<bd){bd=s;q=j}}cache.set(k,q)}
+  d[i]=pal[q][0];d[i+1]=pal[q][1];d[i+2]=pal[q][2]}}
+window.lookBg=function(cv){const g=cv.getContext('2d'),im=g.getImageData(0,0,cv.width,cv.height),d=im.data;
+ if(P.mode)modeF(d,cv.width,cv.height);grade(d,P);if(P.q)quant(d,medcut(d,P.q));g.putImageData(im,0,0);return cv};
+const done=new WeakSet();
+window.lookSprite=function(c){if(!c||done.has(c)||!c.getContext)return;done.add(c);const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height);grade(im.data,{ds:Math.max(P.ds,.8),tn:P.tn*.8});g.putImageData(im,0,0)};
+})();
+
+</script>
+<script>
 // shell.js — 가로형 도트 UI 셸(상단바·주사위 트레이·전장·하단 대기부대·탭) 렌더링과 입력. 모든 그래픽은 Canvas 코드.
 'use strict';
 const screen=document.getElementById('screen');let ctx=screen.getContext('2d');const mainCtx=ctx;
@@ -2381,6 +2417,7 @@ function drawFig(f,t){
  const A=S.a;let name='idle';if(f.atkA>0)name='atk';else if(f.mv)name=(q.f==1&&f.chg&&A.gal)?'gal':'walk';
  const fl=A[name]&&A[name].length?A[name]:A.idle,n=fl.length;let i;
  if(name=='atk')i=Math.min(n-1,Math.floor((1-clamp(f.atkA/(q.f==6||q.f==4?.5:.42),0,1))*n));else if(name=='idle')i=Math.floor(t*3+f.ph)%n;else i=Math.floor(t*(q.f==1?11:8)+f.ph)%n;
+ if(window.lookSprite)for(const kk in S.v)if(kk!='w')lookSprite(S.v[kk]);
  const fr=fl[(i+n)%n],v=f.flash>0?'w':q.hero?'h':q.side,bob=f.mv&&name!='gal'?(Math.floor(t*10+f.ph)%2):0;
  ctx.save();ctx.translate(Math.round(X+lunge),Math.round(Y-bob));if(f.face<0)ctx.scale(-1,1);if(q.rout)ctx.globalAlpha=.75;
  ctx.drawImage(S.v[v],fr[0],fr[1],fr[2],fr[3],-fr[4]*k,-fr[5]*k,fr[2]*k,fr[3]*k);ctx.restore()}
