@@ -6,7 +6,7 @@ const TYPES={
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
-try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
 const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]:1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
@@ -54,7 +54,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
 let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
 const HB={'여포':{S:3.8,A:1.6}};
 const RBASE=4;
-let GKB=.14,DK=2,EMK=1,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[7.731,6.741,4.174,1.601,4.47,6.295,4.787,6.295,1.714,3.174,4.47,5.49,4.174,5.879,2.768,2.585,6.295,5.126,2.964,4.47,5.49,5.126,3.174,2.254,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let GKB=.14,DK=2,EMK=1,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[4.252,3.97,1.746,0.822,2.002,3.462,3.83,5.036,1.371,2.719,4.47,4.787,3.898,5.49,2.414,2.768,6.295,4.787,2.768,4.787,5.49,5.49,3.64,2.414,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?18:13,sy:f==1?16:13}}
@@ -446,7 +446,7 @@ function chestLoot(s){const r=Math.random();let o;
  return o}
 function endBattle(win){
  const s=save.stage,boss=BOSS.includes(s),RM=relicMods(),gm=1+RM.gold;
- if(win){const reward=(boss?Math.max(1,Math.round(1*gm)):0);save.merit+=reward;let mer=boss?MR[BOSS.indexOf(s)]:0;if(boss){save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
+ if(win){const reward=(boss?Math.max(1,Math.round(3*gm)):0);save.merit+=reward;let mer=boss?MR[BOSS.indexOf(s)]:0;if(boss){save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
   if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward,'주사위·유물은 초기화됩니다'],'원정 준비',newRun,'win')}
   else{save.stage++;const loot=boss?null:chestRoll()?chestLoot(s):null;persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
