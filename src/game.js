@@ -15,6 +15,17 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // ===== 소리 =====
 let AC=null,muted=false,lastS={};
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
+// ===== BGM: 장면별 루프 + 크로스페이드 =====
+const MUS={buf:{},loading:{},cur:null,src:null,gain:null,master:null,vol:.3};
+function musLoad(n){if(MUS.buf[n]||MUS.loading[n]||!window.OST||!OST[n])return;const a=ac();if(!a)return;MUS.loading[n]=1;const b=atob(OST[n]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ const ok=buf=>{MUS.buf[n]=buf;delete MUS.loading[n]},ng=()=>{delete MUS.loading[n];MUS.buf[n]=null};try{const p=a.decodeAudioData(u.buffer,ok,ng);if(p&&p.catch)p.catch(()=>{})}catch(e){ng()}}
+function musTick(name,duck){if(!AC)return;const a=AC;if(!MUS.master){MUS.master=a.createGain();MUS.master.gain.value=0;MUS.master.connect(a.destination)}
+ const tv=muted?0:MUS.vol*(duck==null?1:duck);MUS.master.gain.setTargetAtTime(tv,a.currentTime,.2);
+ if(name&&name!==MUS.cur){const b=MUS.buf[name];if(b===undefined){musLoad(name);return}if(b===null){return}
+  const now=a.currentTime,g=a.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+1.4);const s=a.createBufferSource();s.buffer=b;s.loop=true;s.connect(g);g.connect(MUS.master);s.start(0);
+  if(MUS.gain){const og=MUS.gain,os=MUS.src;og.gain.cancelScheduledValues(now);og.gain.setValueAtTime(og.gain.value,now);og.gain.linearRampToValueAtTime(0,now+1.2);setTimeout(()=>{try{os.stop()}catch(e){}},1500)}
+  MUS.cur=name;MUS.gain=g;MUS.src=s}}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 function tone(f,d,type,v,f2,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
 let NB=null;
 function noise(d,v,fq,type,delay){if(muted)return;const a=ac();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}

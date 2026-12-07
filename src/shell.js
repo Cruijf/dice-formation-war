@@ -63,6 +63,13 @@ const hit=(x,y,w,h,fn,id)=>{if(MOB&&!(id&&(id=='ground'||id.startsWith('sq')))){
 const inR=(h,x,y)=>x>=h.x&&y>=h.y&&x<h.x+h.w&&y<h.y+h.h;
 const ui={tab:null,modal:null};
 function renderUI(){rebuildPV()}
+function musScene(){
+ if(ui.modal&&ui.modal.kind=='lose')return['strings',1];
+ if((ui.modal&&ui.modal.kind=='win')||ui.chest||ui.relic)return['victory',1];
+ if(banner&&banner.hold)return['strings',1];
+ const duck=seq&&(seq.phase=='hero'||seq.phase=='pick')?.3:1;
+ if((phase=='battle'||phase=='end')&&!ui.modal){const i=save.stage;return[i==STAGES.length-1?'boss':BOSS.includes(i)?'charge':i>=11?'march':'advance',duck]}
+ return['tactical',duck]}
 function openModal(lines,btn,cb,kind){ui.modal={lines,btn,cb,kind,t:0}}
 const spinning=()=>reels.some(r=>r.sp);
 const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
@@ -405,7 +412,7 @@ function render(t,dt){THM.on=true;
  THM.on=false;renderField(t,dt);THM.on=true;
  tx((/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+' ('+st.yr+')',CX,38,THM.id?'#3b2414':'#3b2414','center',1,0);
  drawBench();drawTabs();
- THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);drawRelicPick(dt);if(ui.chest)drawChestSeq(ui.chest,dt);THM.on=false}
+ THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);drawRelicPick(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 루프 ----------
 let last=performance.now(),acc=0,T=0;
 let fEma=1/60;
