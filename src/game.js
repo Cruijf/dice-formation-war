@@ -91,7 +91,7 @@ function genWave(n){
  if(hero){const L=[];for(const f in HEROES)for(const e of HEROES[f][hero])L.push([+f,e[0]]);const [f,nm]=L[Math.floor(R()*L.length)];const s=mkSquad('e',f,1,st.lv,enemyHero(nm,hero),hc[0],hc[1],0,0);s.wave=0;q.push(s)}
  return q}
 function endEndless(){const w=Math.max(0,endless.w-1),nb=w>(save.endBest||0);if(nb)save.endBest=w;persist();
- openModal(['무제한 런 종료','웨이브 '+endless.w+'에서 패배 (격파 '+w+')',nb?'최고 기록 갱신!':'최고 기록: '+(save.endBest||0),'보상 없음 · 공훈은 그대로입니다'],'돌아가기',leaveEndless,nb?'win':'lose')}
+ openModal(['무제한 런 종료','웨이브 '+endless.w+'에서 패배 (격파 '+w+')',nb?'최고 기록 갱신!':'최고 기록: '+(save.endBest||0),'보상 없음 · 공훈은 그대로입니다'],'다시 도전',()=>{exitEndless();persist();startEndless(true)},nb?'win':'lose','로비로',leaveEndless)}
 // 보스 웨이브(5의 배수)를 넘기면 전투를 멈추고: 생존 부대만 남기고, 주사위를 굴려 강화·합류, 진형 정비
 function endlessPause(){const w=endless.w;if(w>(save.endBest||0))save.endBest=w;persist();
  {const hl=wv?wv.heal:.3;army=army.filter(b=>{const q=squads.find(s=>s.side=='p'&&s.eid==b.id);if(!q||!q.figs.some(f=>!f.dead&&!f.gone))return false;b.fh=q.figs.map(f=>(f.dead||f.gone)?0:clamp(f.hp/f.max+hl,0,1));return true})}
@@ -101,9 +101,9 @@ function endlessPause(){const w=endless.w;if(w>(save.endBest||0))save.endBest=w;
  {const ex=[...save.relics],opts=[];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}if(opts.length)ui.relic={opts,t:0,cb:()=>{}}}
  banner={t:0,txt:'보스 웨이브 격파!',sub:'생존 '+army.length+'부대 · 주사위를 굴려 강화·합류 · 다음 웨이브 '+endless.w,sub2:'적 전술: '+TAC[st.tc].n};sfx('win');
  lastLog='생존 부대는 체력 일부만 회복합니다(쓰러진 병사는 돌아오지 않음).\n주사위를 굴려 병종을 강화하거나 부대를 합류시키세요.\n끝나면 진형을 정비하고 전투 개시.';rebuildPV();renderUI()}
-function exitEndless(){if(endless&&endless.snap){save.relics=endless.snap.relics;save.equip=endless.snap.equip;save.slots=endless.snap.slots}endless=null}
+function exitEndless(){if(window.TABN)TABN.STAGE='기록';if(endless&&endless.snap){save.relics=endless.snap.relics;save.equip=endless.snap.equip;save.slots=endless.snap.slots}endless=null}
 function leaveEndless(){exitEndless();persist();newRun();ui.lobby={t:0}}
-function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}endless={snap:{relics:[...save.relics],equip:[...save.equip],slots:save.slots},bud:save.merit,left:save.merit,hb:0,w:1,dice:1,rolls:3,up:[0,0,0,0,0,0,0],seed:Math.floor(Math.random()*1e9),bonus:false,chosen:null};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
+function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}if(window.TABN)TABN.STAGE='무제한';endless={snap:{relics:[...save.relics],equip:[...save.equip],slots:save.slots},bud:save.merit,left:save.merit,hb:0,w:1,dice:1,rolls:3,up:[0,0,0,0,0,0,0],seed:Math.floor(Math.random()*1e9),bonus:false,chosen:null};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
 const EDC=[3,8],ERC=[4,8,14];
 function eFresh(){return endless&&phase=='prep'&&mode=='roll'&&!seq&&rollsLeft==st.r&&!reels.some(r=>r.sp)&&rd.idx==0}
 function eBuyDice(){if(!endless||endless.dice>=3)return;if(!eFresh()){sfx('tick',2);lastLog='주사위는 첫 굴림 전에만 살 수 있습니다.';renderUI();return}const c=EDC[endless.dice-1];if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.dice++;st.d=endless.dice;rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];resetReels();sfx('reveal');lastLog='주사위가 '+endless.dice+'개가 되었습니다.';renderUI()}
@@ -524,9 +524,13 @@ function endBattle(win){
  if(endless){endEndless();return}
  const s=save.stage,boss=BOSS.includes(s),RM=relicMods(),gm=1+RM.gold;
  if(win){const reward=(boss?Math.max(1,Math.round(3*gm)):0);save.merit+=reward;let mer=boss?MR[BOSS.indexOf(s)]:0;if(boss){save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
-  if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward,'주사위·유물은 초기화됩니다'],'원정 준비',newRun,'win')}
+  if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward,'주사위·유물은 초기화됩니다'],'다시 시작',newRun,'win','로비로',()=>{newRun();ui.lobby={t:0}})}
   else{save.stage++;const loot=boss?null:chestRoll()?chestLoot(s):null;persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
-   openModal(['승리!',st.k+' 클리어',(reward?'공훈 +'+reward+' (보스 격파)':''),boss?'보스 격파! 이번 원정용 유물을 하나 고르세요':'',loot?'전리품 상자를 획득했습니다!':'',boss?'다음 원정은 여기서 시작할 수 있습니다':'',''],opts.length?'유물 선택':loot?'상자 열기':'다음 스테이지',opts.length?()=>{ui.relic={opts,t:0,cb:startStage}}:loot?()=>openChest(loot,startStage):startStage,'win')}}
+   const toLobby=()=>{startStage();ui.lobby={t:0}},ask=()=>openModal(['정비 후 진행','다음: '+(STAGES[Math.min(save.stage,STAGES.length-1)].k)+' ('+(save.stage+1)+'/'+STAGES.length+')','','다음 스테이지로 가거나 로비로 나갑니다'],'다음 스테이지',startStage,'win','로비로',toLobby);
+   const lines=['승리!',st.k+' 클리어',(reward?'공훈 +'+reward+' (보스 격파)':''),boss?'보스 격파! 이번 원정용 유물을 하나 고르세요':'',loot?'전리품 상자를 획득했습니다!':'',''];
+   if(opts.length)openModal(lines,'유물 선택',()=>{ui.relic={opts,t:0,cb:ask}},'win');
+   else if(loot)openModal(lines,'상자 열기',()=>openChest(loot,ask),'win');
+   else openModal(lines,'다음 스테이지',startStage,'win','로비로',toLobby)}}
  else{const dm=0;save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();persist();
-  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','','공훈·병종 강화는 유지, 주사위·유물은 초기화','공훈: 병종 강화·주사위·유물·진형'],'원정 준비',newRun,'lose')}}
+  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','','공훈·강화 유지 · 주사위·유물 초기화','먼저 공훈으로 정비합니다'],'다시 시작',newRun,'lose','로비로',()=>{newRun();ui.lobby={t:0}})}}
