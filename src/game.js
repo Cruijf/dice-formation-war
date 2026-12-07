@@ -367,7 +367,7 @@ function onStop(i,v){const r=reels[i];r.val=v;r.glow=1;rd.vals[i]=v;sfx('thud');
  rd.idx++;if(rd.idx>=st.d)enterHold()}
 function enterHold(){const d=st.d;
  if(d>=2&&rd.rr>0){rd.stage='hold';rd.hold=[];rd.auto=0;const c={};for(let i=0;i<d;i++)c[reels[i].val]=(c[reels[i].val]||0)+1;
-  const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'트리플':'페어')+' 완성! 이대로 확정하세요.':best>=2?'페어! 다른 눈 주사위를 눌러 다시 굴리세요.':'다시 굴릴 주사위를 누르세요.')+'\n재굴림은 스테이지당 1회'}
+  const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'트리플':'페어')+' 완성! 이대로 확정하세요.':best>=2?'페어! 다른 눈 주사위를 눌러 다시 굴리세요.':'다시 굴릴 주사위를 누르세요.')+'\n다시 굴리기은 스테이지당 1회'}
  else endRound()}
 function toggleHold(i){if(rd.stage!='hold'||reels.some(r=>r.sp))return;rd.hold[i]=!rd.hold[i];sfx('tick',6)}
 function doReroll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;
