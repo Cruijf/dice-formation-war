@@ -1227,7 +1227,7 @@ window.HSKIN=function(name){const h=HLIST.find(x=>x.name==name);if(!h)return nul
 const S=(n,k,yr,sc,d,r,lv,al,o)=>Object.assign({n:n+' ('+yr+')',k,yr,sc,d,r,lv,al},o);
 window.STAGES=[
  S('Guangzong','광종 전투',184,'yel',1,3,1,'H',{ds:'황건적 장각 토벌',e:[[0,1,5,5],[2,1,6,3]]}),
- S('Yingchuan Fire','영천 화공',184,'fire',1,3,1,'H',{ds:'황보숭·주준·조조의 화공',e:[[0,0,3,2],[0,2,3,2],[1,1,4,4]]}),
+ S('Yingchuan Fire','영천 화공',184,'fire',1,3,1,'H',{ds:'황보숭·주준·조조의 화공',e:[[0,0,5,4],[0,2,5,4],[2,1,6,4]]}),
  S('Sishui Pass','사수관',190,'gate',2,4,2,'C',{ds:'반동탁 연합 vs 화웅',h:[[1,1,3,'화웅','A']],e:[[0,0,5,5],[0,1,5,5],[0,2,5,5],[2,1,6,4]]}),
  S('[BOSS] Hulao Pass','호뢰관',190,'gate2',2,5,2,'C',{ds:'삼영전여포',ex:['관우','장비','유비'],h:[[1,1,1,'여포','S'],[1,0,5,'고순','A']],e:[[0,1,2,2],[1,1,2,2],[2,1,4,4],[0,0,1,1],[0,2,1,1]]}),
  S('Jieqiao','계교 전투',191,'steppe',2,3,2,'Y',{ds:'원소 vs 공손찬',h:[[1,1,1,'공손찬','A']],e:[[0,0,3,3],[1,0,4,4],[0,2,3,3],[1,2,4,4],[2,1,6,6]]}),
@@ -1464,9 +1464,9 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
  case 'tick':tone(220+Math.min(x||0,12)*30,.03,'square',.03);break;
  case 'pop':tone(500,.08,'square',.04,900);break;}}
 let hitStop=0,hsCD=0,curEff=0,cmdUsed=false,cmdT=0;let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
-const HB={'여포':{S:3.8,A:1.6}};
+const HB={'여포':{S:3.8,A:1.6}},HBS={8:.55};
 const RBASE=4;
-let GKB=.14,GM=.55,DK=2,EMK=1,NKB=[2.4,2.2,2,1.5,1.5,1.4,1.3,1.3,1.2,1.2],NK=Array.from({length:26},(_,i)=>+((1+.035*i)*(NKB[i]||1)).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[4,1.36,1.48,0.92,2.59,3.34,2.33,3.88,1.08,2.13,4.47,4.787,3.898,5.49,2.414,2.768,6.295,4.787,2.768,4.787,5.49,5.49,3.64,2.414,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let GKB=.14,GM=.55,DK=2,EMK=1,NKB=[2.4,2.2,2,1.5,1.5,1.4,1.3,1.3,1.2,1.2],NK=Array.from({length:26},(_,i)=>+((1+.035*i)*(NKB[i]||1)).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[4.1,2.9,1.75,0.92,2.59,2.824,2.771,3.466,1.934,2.744,4.47,4.609,4.244,6.447,4.227,4.083,7.445,5.527,4.776,6.816,7.141,5.712,5.614,4.824,5.879,5.714],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?18:13,sy:f==1?16:13}}
@@ -1474,7 +1474,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,sk:mkSk(f,hero?0:tier),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?HB[hero.name][hero.tier]||1:1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
+ const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
  q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar*(side=='e'?EHK*hbf:1)*gmf:DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
@@ -1629,7 +1629,7 @@ function tacticOf(s){let tot=0,cav=0,rng=0,pk=0;for(const e of s.e||[]){tot+=e[3
  for(const h of s.h||[]){tot+=3;if(h[2]==1)cav+=3;else if(h[2]==4||h[2]==6)rng+=3;else if(h[2]==2||h[2]==5)pk+=3}
  tot=tot||1;if(cav/tot>=.2)return'rush';if(rng/tot>=.3)return'volley';if(pk/tot>=.45)return'phalanx';return['gate','gate2','castle'].includes(s.sc)?'siege':'flank'}
 // 스테이지별 적 전술(역사 분위기에 맞춰 고르게 배분)
-const TCT=['rush','volley','siege','rush','rush','flank','rush','flank','siege','rush','volley','flank','rush','volley','flank','volley','phalanx','siege','phalanx','flank','volley','flank','phalanx','flank','siege','phalanx'];
+const TCT=['rush','rush','rush','rush','rush','flank','rush','flank','siege','rush','volley','flank','rush','volley','flank','volley','phalanx','siege','phalanx','flank','volley','flank','phalanx','flank','siege','phalanx'];
 const fvRate=(tc,f)=>{const T=TAC[tc];if(!T)return 0;return f&&T.good.includes(f)?1:(!f||T.bad.includes(f))?-1:0};
 let FR=0;
 const FL=q=>q&&q.side=='p'&&q.form&&save.formLv?1+.3*(save.formLv[q.form]||0):1;
