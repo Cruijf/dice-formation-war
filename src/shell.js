@@ -507,16 +507,20 @@ function drawLobby(dt){const L=ui.lobby;if(!L)return;L.t+=dt;if(lbConf&&performa
  for(const [x,y,w,h,fn,id] of regs)hit(CX+(x-CX)*S,oy+(y-oy)*S,w*S,h*S,fn,id)}
 function drawEndShop(x,y,w,h,tc,ts){
  PIX.drawText(ctx,'무제한 런 · 웨이브 '+endless.w+' · 최고 '+(save.endBest||0)+' · 공훈 '+endless.left+'/'+endless.bud+' · 영웅 '+endless.hb+'/3',x+w/2,y+7,tc,ts,'center',1);
- const ups=endless.up.map((v,i)=>v?TYPES[i].n+'+'+v:'').filter(Boolean);tx('이번 런 강화: '+(ups.length?ups.join(' '):'없음 (보스 웨이브 격파 후 주사위로 강화)'),x+w/2,y+22,'#1e6a2c','center',1,0);
- const list=HLIST.filter(h=>save.cx&&save.cx.h[h.name]).sort((a,b)=>(a.tier=='S'?0:1)-(b.tier=='S'?0:1)),cols=PORT?3:5,rows=PORT?4:3,per=cols*rows,pages=Math.max(1,Math.ceil(list.length/per));eShopPg=Math.min(eShopPg,pages-1);
- const hy=y+38,cw=(w-16)/cols,chh=PORT?34:32;
+ const ups=endless.up.map((v,i)=>v?TYPES[i].n+'+'+v:'').filter(Boolean);tx('이번 런 강화: '+(ups.length?ups.join(' '):'없음 (보스 웨이브 격파 후 주사위로 강화)'),x+w/2,y+26,'#1e6a2c','center',1,0);
+ {const hw=(w-22)/2,ry=y+40,fr=eFresh();
+  const row=(bx0,t1,cur,costTxt,mx,on,fn,id)=>{ctx.fillStyle='#e4cf9a';ctx.fillRect(bx0,ry,hw,28);tx(t1,bx0+6,ry+4,'#3b2414','left',1,0);tx(cur,bx0+6,ry+16,'#7a4a24','left',1,0);const bw=56,bx=bx0+hw-bw-3;bev(ctx,bx,ry+3,bw,22,mx?'#6a7a4a':on?'#855836':'#9a8a70',mx?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');tx(mx?'최대':costTxt,bx+bw/2,ry+8,on||mx?'#fff4d8':'#6a5a48','center',1,0);hit(bx,ry+3,bw,22,()=>{fn();return true},id)};
+  row(x+8,'주사위 '+endless.dice+'/3개',endless.dice<3?'굴림 전에만 구매':'',endless.dice<3?'공훈 '+EDC[endless.dice-1]:'',endless.dice>=3,fr&&endless.dice<3&&endless.left>=EDC[endless.dice-1],eBuyDice,'edice');
+  row(x+14+hw,'굴리는 횟수 '+endless.rolls+'/6회',endless.rolls<6?'굴림 전에만 구매':'',endless.rolls<6?'공훈 '+ERC[endless.rolls-3]:'',endless.rolls>=6,fr&&endless.rolls<6&&endless.left>=ERC[endless.rolls-3],eBuyRolls,'erolls')}
+ const list=HLIST.filter(h=>save.cx&&save.cx.h[h.name]).sort((a,b)=>(a.tier=='S'?0:1)-(b.tier=='S'?0:1)),cols=PORT?3:5,rows=PORT?3:2,per=cols*rows,pages=Math.max(1,Math.ceil(list.length/per));eShopPg=Math.min(eShopPg,pages-1);
+ const hy=y+74,cw=(w-16)/cols,chh=PORT?34:32;
  if(!list.length)tx('도감에 발견한 영웅이 없습니다. 영웅은 주사위 페어·트리플로 얻어 발견하세요.',x+w/2,hy+10,'#5a4430','center',1,0);
  list.slice(eShopPg*per,eShopPg*per+per).forEach((hh,i)=>{const cx=x+8+(i%cols)*cw,cy=hy+Math.floor(i/cols)*(chh+3),cost=hh.tier=='S'?6:3,got=usedH.has(hh.name),on=!got&&endless.left>=cost&&endless.hb<3&&!seq;
   bev(ctx,cx,cy,cw-3,chh,got?'#6a8a4a':on?'#855836':'#9a8a70',got?'#8aaa6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
   tx(hh.name,cx+(cw-3)/2,cy+5,on||got?'#fff4d8':'#6a5a48','center',1,0);tx(got?'출전 중':TYPES[hh.f].n+' · '+cost+'공훈',cx+(cw-3)/2,cy+18,got?'#d8f0c0':on?(hh.tier=='S'?'#ffd040':'#ffe890'):'#6a5a48','center',1,0);hit(cx,cy,cw-3,chh,()=>{eBuyHero(hh.name);return true},'eh'+i)});
  if(pages>1){const py=y+h-34;btn(x+8,py,44,16,'◀','#855836','#b07a4e','#3b2414',true,()=>{eShopPg=(eShopPg+pages-1)%pages;return true},'epp');btn(x+w-52,py,44,16,'▶','#855836','#b07a4e','#3b2414',true,()=>{eShopPg=(eShopPg+1)%pages;return true},'epn');tx((eShopPg+1)+'/'+pages,x+w/2,py+4,'#5a4430','center',1,0)}
  {const bx=x+w/2-50,by2=y+h-17;bev(ctx,bx,by2-1,100,16,'#7a4a3a','#a86a58','#3b2414','#180c08');tx('무제한 런 포기',bx+50,by2+3,'#fff4d8','center',1,0);hit(bx,by2-1,100,16,()=>{if(phase=='prep'&&!seq){endless=null;ui.tab=null;newRun();ui.lobby={t:0}}return true},'eleave')}
- tx('보상 없음 · 공훈은 실제로 소모되지 않습니다',x+w/2,y+h-(pages>1?50:31),'#7a4a24','center',1,0)}
+ tx('보상 없음 · 공훈은 이번 런 예산일 뿐 실제로 줄지 않습니다',x+w/2,y+h-(pages>1?50:31),'#7a4a24','center',1,0)}
 function drawCodex(x,y,w,h,tc,ts){const c=save.cx||{h:{},r:{},f:{},s:{},c:{}},keys=['h','r','f','s'],NM=['영웅','유물','진형','시너지'];
  const cnt=k=>cxList(k).filter(i=>i.on).length;
  PIX.drawText(ctx,'도감 · '+NM[cxTab]+' '+cnt(cxTab)+'/'+cxList(cxTab).length,x+w/2,y+7,tc,ts,'center',1);
