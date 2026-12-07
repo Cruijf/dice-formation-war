@@ -194,6 +194,44 @@ const HTC={'조운':RAMP.white,'마초':RAMP.red,'강유':RAMP.blue,'조조':RAM
 const HFC={'사마의':['#6a6a78','#9a9aa8','#c4c4d0','#e8e8f0'],'방통':['#8a7a50','#c4b080','#e8d8a8','#fff4d0']};
 const HHORSE={'여포':['#6a1810','#a82a1c','#d85a3a','#f08a60'],'마초':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'공손찬':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'마대':null};
 const HFACE={'관우':['#8a2418','#c04030','#e06048','#f09080'],'장비':['#4a2c20','#6a4030','#8a5a44','#a87458']};
+
+// ---------- S급 영웅 추가 디테일(크기·비율 유지): 등기·가슴 보석·견갑 장식·무기 광채·발밑 기운 ----------
+const SMOT={'제갈량':'halo','순욱':'halo','강유':'halo','유비':'halo','손책':'sun','조창':'sun','원소':'sun','조조':'crown','손권':'crown','사마의':'wisp','가후':'wisp','사마소':'wisp','종회':'wisp','육손':'wisp','황충':'quiver','하후연':'quiver','마초':'scarf','조운':'scarf','공손찬':'scarf','여몽':'scarf','주유':'scarf','장료':'scarf','등애':'scarf','위연':'horns','손견':'horns','허저':'horns','여포':'wisp','장비':'wisp','관우':'scarf','서황':'scarf'};
+function sdetPre(g,o,D,f,i,pal,name){const r=R(g),P=PROP.S,fx=D.fx,fy=D.fy,sw=[0,1,2,1,0][i%5];
+ const rider=f==1,ty=rider?fy-25:fy-P.lh-P.th,cx=rider?fx-2:fx;
+ // 등기(背旗): 몸 뒤에서 흔들리는 깃발 — destination-over 로 뒤에 깔림
+ g.save();g.globalCompositeOperation='destination-over';
+ const bx=cx-(P.tw>>1)-5,by=ty-10;r(bx,by,1,rider?34:30,'#3a2a1a');r(bx,by-2,1,2,pal[3]);
+ for(let y=0;y<9;y++){const w=8-(y>5?(y-5)*1.4:0)|0,wob=Math.round(Math.sin(y*.6+i*1.4)*1.5)+sw;r(bx-w-wob,by+y,w+wob,1,y<2||y>7?pal[0]:y%3==0?pal[2]:pal[1])}
+ r(bx-7+sw,by+2,3,3,pal[3]);
+ g.restore();
+
+ // 인물 상징 모티프
+ const M=SMOT[name],hx0=cx-(P.hw>>1)+1,hy0=ty-P.hh+2;
+ if(M=='scarf'){for(let k=0;k<9;k++){const wv=Math.round(Math.sin(k*.7+i*1.3)*1.5);r(cx-3-k,ty+1+(k>>2)+wv,2,2,k%3?pal[2]:pal[1]);if(k==8)r(cx-4-k,ty+2+wv,2,3,pal[0])}}
+ if(M=='quiver'){g.save();g.globalCompositeOperation='destination-over';r(cx-9,ty+1,4,10,'#5a3418');r(cx-9,ty+1,1,10,'#8a5a2c');for(let k=0;k<3;k++){r(cx-9+k,ty-3,1,4,pal[3]);r(cx-9+k,ty-4,1,1,pal[2])}r(cx-9,ty+4,4,1,pal[2]);g.restore()}
+ if(M=='halo'||M=='sun'){g.save();g.globalCompositeOperation='destination-over';const hc=[hx0+6,hy0+2],rr=M=='sun'?11:9;
+  for(let a=0;a<28;a++){const an=a/28*6.283,x=hc[0]+Math.cos(an)*rr,y=hc[1]+Math.sin(an)*rr;r(x,y,1,1,a%2?pal[3]:pal[2])}
+  if(M=='sun'){for(let a=0;a<12;a++){const an=a/12*6.283+i*.15;r(hc[0]+Math.cos(an)*(rr+2),hc[1]+Math.sin(an)*(rr+2),1,1,pal[3]);r(hc[0]+Math.cos(an)*(rr+3),hc[1]+Math.sin(an)*(rr+3),1,1,pal[2])}for(let yy=-rr+2;yy<=rr-2;yy++){const hw=Math.round(Math.sqrt((rr-2)**2-yy*yy));g.globalAlpha=.35;r(hc[0]-hw,hc[1]+yy,hw*2+1,1,pal[1])}g.globalAlpha=1}
+  else{for(let a=0;a<8;a++){const an=a/8*6.283+i*.2;r(hc[0]+Math.cos(an)*(rr-3),hc[1]+Math.sin(an)*(rr-3),1,1,pal[3])}}g.restore()}
+ if(M=='crown'){r(hx0+1,hy0-4,10,2,'#d8a020');r(hx0+1,hy0-4,10,1,'#ffd848');for(const dx of[2,5,8])r(hx0+dx,hy0-6,2,2,'#ffd848');r(hx0+5,hy0-7,2,1,pal[3]);r(hx0+5,hy0-6,2,1,pal[2])}
+ if(M=='horns'){for(const sd of[0,1]){const bx=sd?hx0+10:hx0;for(let k=0;k<8;k++)r(bx+(sd?k*.5:-k*.5),hy0-1-k,2,1,k>5?pal[3]:k>2?'#ece0bc':'#a89868')}}
+ if(M=='wisp'){for(let n=0;n<7;n++){const ph=(i*2+n*3)%10,x=cx-6+n*2+Math.round(Math.sin(n+i)*1.5),y=ty-ph*2.4;g.globalAlpha=1-ph/11;r(x,y,2,3,n%2?pal[2]:pal[1]);if(ph<2)r(x,y-1,1,1,pal[3])}g.globalAlpha=1}
+ // 가슴 보석 + 견갑 장식
+ r(cx-1,ty+3,3,3,pal[1]);r(cx,ty+3,1,1,pal[3]);r(cx-1,ty+5,3,1,pal[0]);
+ r(cx-(P.tw>>1)-3,ty-1,2,2,pal[2]);r(cx+(P.tw>>1)+2,ty-1,2,2,pal[2]);r(cx-(P.tw>>1)-3,ty-2,1,1,pal[3]);r(cx+(P.tw>>1)+3,ty-2,1,1,pal[3]);
+ // 허리 장식 띠
+ r(cx-(P.tw>>1),ty+P.th-3,P.tw,1,pal[2])}
+function sdetPost(g,c,o,D,f,i,pal,name){const r=R(g),fx=D.fx,fy=D.fy,k=(i%4)/4;
+ // 무기 광채: 손 위쪽 반짝임
+ const rider=f==1,hxp=(rider?fx+4:fx+6),hyp=rider?fy-48:fy-34;
+ for(let n=0;n<4;n++){const ph=(i*3+n*5)%9,x=hxp+((n*7)%7)-2,y=hyp-((n*5)%12)+ (ph>4?1:0);if(ph<6){r(x,y,1,1,pal[3]);if(ph<3){r(x-1,y,3,1,pal[2]);r(x,y-1,1,3,pal[2])}}}
+ // 발밑 기운: 영웅 색 원형 광채(윤곽선 뒤, 맥동)
+ g.save();g.globalCompositeOperation='destination-over';
+ const rx=rider?24:16,ry=rider?6:5,pu=Math.sin(i/4*Math.PI*2)*1.2;
+ for(let yy=-ry;yy<=ry;yy++){const hw=Math.round(Math.sqrt(1-(yy/ry)**2)*(rx+pu));const edge=Math.abs(yy)>=ry-1;g.globalAlpha=edge?.9:.38;r(fx-hw,fy-2+yy,hw*2+1,1,edge?pal[2]:pal[1])}
+ for(let n=0;n<6;n++){const a=n/6*6.283+i*.5,x=fx+Math.cos(a)*(rx-2),y=fy-2+Math.sin(a)*(ry-1);g.globalAlpha=.95;r(x,y,1,1,pal[3])}
+ g.restore();g.globalAlpha=1}
 const HSP={};
 window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||(window.HSKIN&&HSKIN(name))||['iron','red','hair','red','','',''];
  const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6],tc:HTC[name],fanc:HFC[name],face:HFACE[name]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
@@ -201,7 +239,9 @@ window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];
  const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;const names=Object.keys(anims),cw=D.W,ch=D.H,at=mk(cw*5,ch*names.length),ag=at.getContext('2d');const A={};
  names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<anims[nm];i++){const c=mk(D.W,D.H),g=c.getContext('2d');
   const o={g,type:f,prop:'S',mat:'iron',team:'p',K,T,cape:RAMP[k[1]],hair:RAMP[k[2]],plume:RAMP[k[3]],skin,fx:D.fx,fy:D.fy,pose:pose(f,nm,i),hw:HW[name],horse:HHORSE[name]};
-  if(f==1)ride(o);else foot(o);outline(c);ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx+.5,D.fy+1])}});
+  if(f==1)ride(o);else foot(o);
+  const hh_=window.heroByName&&heroByName(name),th_=window.HFX&&HFX.TH[name],pal_=th_&&HFX.PAL[th_[0]],isS=hh_&&hh_.tier=='S'&&pal_;
+  if(isS)sdetPre(g,o,D,f,i,pal_,name);outline(c);if(isS)sdetPost(g,c,o,D,f,i,pal_,name);ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,D.fx+.5,D.fy+1])}});
  const w=mk(at.width,at.height),g=w.getContext('2d');g.drawImage(at,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);
  return HSP[key]={v:{h:at,w},a:A}};
 window.SAGA={RAMP,MATS,TEAM,foot,ride,outline,mk};

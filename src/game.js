@@ -54,7 +54,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
 let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
 const HB={'여포':{S:3.8,A:1.6}};
 const RBASE=4;
-let GKB=.14,DK=2,EMK=0.72,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[6.0,6.0,2.92,1.28,3.13,3.13,2.22,3.59,0.85,1.69,2.07,2.22,1.81,1.94,0.79,1.12,2.38,1.81,1.47,1.94,2.22,2.22,1.94,1.38,1.58,0.98],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let GKB=.14,DK=2,EMK=1,NK=Array.from({length:26},(_,i)=>+(1+.035*i).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[7.731,6.741,4.174,1.601,4.47,6.295,4.787,6.295,1.714,3.174,4.47,5.49,4.174,5.879,2.768,2.585,6.295,5.126,2.964,4.47,5.49,5.126,3.174,2.254,3.174,1.836],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?18:13,sy:f==1?16:13}}
@@ -232,7 +232,8 @@ function updSquad(q,dt){
  if(q.hold)return;
  if(q.regroup){const dx=q.hx-q.cx,dy=q.hy-q.cy,d=Math.hypot(dx,dy),v=(q.f==1?120:80)*dt;if(d>1){const k=Math.min(v,d)/d;q.cx+=dx*k;q.cy+=dy*k}return}
  for(const a of q.sk.acts){a.t-=dt;if(a.t<=0&&q.tg){a.t=a.cd;castSk(q,a.id)}}
- if(q.hero&&q.hero.sk=='aoe'){q.aoeT-=dt;const hf=q.figs[0];if(q.aoeT<=0&&!hf.dead&&q.tg){q.aoeT=5;sfx('boom');shk=12;
+ if(q.hero&&q.hero.tier=='S'&&q.hero.sk!='aoe'&&q.tg&&window.heroSkill&&q.figs[0]&&!q.figs[0].dead){q.pulT=(q.pulT==null?2.5:q.pulT)-dt;if(q.pulT<=0){q.pulT=6;const hf0=q.figs[0];heroSkill('aoe',q.hero.name,hf0.x,hf0.y,hf0.face||1,46)}}
+ if(q.hero&&q.hero.sk=='aoe'){q.aoeT-=dt;const hf=q.figs[0];if(q.aoeT<=0&&!hf.dead&&q.tg){q.aoeT=5;sfx('boom');shk=12;if(q.hero.tier=='S'&&window.heroSkill)heroSkill('aoe',q.hero.name,hf.x,hf.y,hf.face||1,70);
    parts.push({ring:1,x:hf.x,y:hf.y,r:6,dr:140,life:.5,max:.5,col:'#ffd040'},{ring:1,x:hf.x,y:hf.y,r:2,dr:90,life:.6,max:.6,col:'#fff'});
    for(const e of squads){if(e.side==q.side)continue;for(const f of e.figs){if(f.dead||f.gone)continue;if((f.x-hf.x)**2+(f.y-hf.y)**2<4900){hurt(f,q.dmg*q.hero.val*2.5,hf);f.kx+=(f.x-hf.x)*3;f.ky+=(f.y-hf.y)*3}}}}}
  q.tgT-=dt;if(q.tgT<=0||!q.tg||!q.tg.al.length){q.tg=chooseTg(q);q.tgT=.6;if(q.tg&&q.f==1&&q.cavPh==0){const t_=q.tg;q.wp={x:t_.mx+t_.dir*32,y:clamp(t_.my<248?t_.my-52:t_.my+52,150,H-14)}}}
@@ -261,7 +262,7 @@ function updFig(f,dt){
   if(d>reach)mv(tg.x,tg.y,spd*1.15,reach*.8);
   else{f.face=(tg.x-f.x)+(tg.y-f.y)>0?1:-1;if(f.cd<=0){f.cd=t.iv*q.sk.iv*rnd(.9,1.15);f.atkT=.14;f.atkA=.42;const dm=dmgFrom(f,tg,q.dmg);hurt(tg,dm,f);sfx(Math.random()<.2?'clash':'hit');if(q.sk.slow&&Math.random()<q.sk.slow)tg.slow=2.5;
     if(q.hero){let n=0;for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o===tg||o.dead||o.gone)continue;if(n<5&&(o.x-tg.x)**2+(o.y-tg.y)**2<324){hurt(o,dm*.7,f);n++}}}
-     if(q.hero.sk=='pierce'){for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o.dead||o.gone||o===tg)continue;if(Math.abs(o.y-tg.y)<9&&(o.x-f.x)*f.face>0&&(o.x-f.x)*f.face<46){hurt(o,dm*.8,f);o.kx+=f.face*40}}}}}}}}
+     if(q.hero.sk=='pierce'){if(q.hero.tier=='S'&&window.heroSkill&&(q.fxT||0)<btime){q.fxT=btime+1.1;heroSkill('pierce',q.hero.name,f.x,f.y,f.face||1)}for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o.dead||o.gone||o===tg)continue;if(Math.abs(o.y-tg.y)<9&&(o.x-f.x)*f.face>0&&(o.x-f.x)*f.face<46){hurt(o,dm*.8,f);o.kx+=f.face*40}}}}}}}}
  else if(tg&&t.range&&Math.hypot(tg.x-f.x,tg.y-f.y)<=rgOf(q)){f.face=(tg.x-f.x)+(tg.y-f.y)>0?1:-1;if(f.cd<=0){f.cd=t.iv*q.sk.iv*rnd(.9,1.2);fire(f,tg)}}
  else{const ne=f.adv&&!f.adv.dead&&!f.adv.gone?f.adv:null;
   if(ne)mv(ne.x,ne.y,t.sp*1.1,t.range?rgOf(q)*.82:t.reach*.8);else{const s=slot(q,f);mv(s[0],s[1],t.sp*(q.regroup?3.2:1.3),1.2);if(!f.mv&&q.regroup)f.face=q.dir}}
