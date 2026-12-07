@@ -47,8 +47,8 @@ function bakeShell(){const on0=THM.on;THM.on=true;shellBg=document.createElement
  if(!THM.id)for(let i=0;i<520;i++){g.fillStyle=hash(i,4)<.5?'#356a46':'#27533a';g.fillRect(14+((hash(i,5)*130)|0),56+((hash(i,6)*124)|0),1,1)}
  for(const[x,y]of[[15,57],[141,57],[15,175],[141,175]])rivet(g,x,y);
  bev(g,14,184,130,38,'#2a1a10','#4a3220','#140c06','#0c0804');
- bev(g,10,302,138,112,'#1c262b','#47606a','#11181c','#0c1014');
- bev(g,10,418,138,24,'#d8c5a3','#efe3cb','#9e8866','#1c120a');
+ bev(g,10,302,138,70,'#1c262b','#47606a','#11181c','#0c1014');
+ bev(g,10,376,138,66,'#d8c5a3','#efe3cb','#9e8866','#1c120a');
  // 전장 프레임
  bev(g,158,30,606,380,'#d6be96','#efe0c2','#8f7450','#18120c');bev(g,161,43,600,362,'#b89b72','#7a6040','#e6d3b0','#241a10');
  if(!THM.id)for(let i=0;i<520;i++){g.fillStyle=hash(i,1)<.5?'#a88c62':'#c8ac80';g.fillRect(163+((hash(i,2)*596)|0),45+((hash(i,3)*358)|0),1,1)}
@@ -77,9 +77,12 @@ const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(rd.hold[i])n++;return n};
 const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 const upCost=(k,f)=>3+2*save.up[k][f],UPMAX=10;
-const runIdle=()=>phase=='prep'&&save.stage==save.runStart&&army.length==0&&!seq;
+const runIdle=()=>phase=='prep'&&save.stage==save.runStart&&rollsLeft==st.r&&army.every(a=>a.hero&&a.hero.guest)&&!seq;
+let deferBanner=null;
+function reprep(){startStage();deferBanner=banner;banner=null}
+function newRun(){startStage();if(save.merit>0){deferBanner=banner;banner=null;ui.tab='SHOP';lastLog='원정 준비: 상인에서 병종 강화, 공훈 상점에서 주사위·유물을 사세요. 탭을 닫거나 주사위를 굴리면 시작합니다.'}}
 const DICEC=[3,8],RP={C:2,R:5,L:10};
-function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다. 보스를 격파하면 공훈을 얻습니다.';renderUI();return}save.merit-=c;save.dice++;persist();sfx('reveal');lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
+function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다. 보스를 격파하면 공훈을 얻습니다.';renderUI();return}save.merit-=c;save.dice++;persist();sfx('reveal');reprep();lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
 function buyRelic(r){if(save.relics.includes(r.id))return;if(!runIdle()){sfx('tick',2);lastLog='유물 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=RP[r.g];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;unlockRelic(r.id);persist();sfx('reveal');lastLog=r.n+' 구매!'+(save.equip.includes(r.id)?' 자동 장착':' 슬롯이 가득 차 장착은 직접 하세요.');renderUI()}
 function upgrade(k,f){const lv=save.up[k][f],c=upCost(k,f);if(lv>=UPMAX){return}if(!runIdle()){sfx('tick',2);lastLog='강화는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}if(save.merit<c){sfx('tick',2);return}save.merit-=c;save.up[k][f]++;persist();sfx('pop')}
 function pickStage(i){if(seq||spinning()||!runIdle()||!(i==0||i<=save.unlock&&BOSS.includes(i-1))){sfx('tick',2);return}save.stage=save.runStart=i;persist();ui.tab=null;startStage()}
@@ -214,9 +217,9 @@ function drawTray(t){
  else btn(14,250,130,24,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
  if(mode=='roll'&&rd.stage=='hold')btn(14,278,130,16,'확정','#2f7a3c','#58c868','#14481e',!spinning(),confirmRoll,'skip');
  else btn(14,278,130,16,'굴림 건너뛰기','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
- const lines=wrapLines(String(lastLog||''),128).slice(-8);lines.forEach((l,i)=>tx(l,14,306+i*12,'#f0e8c8','left',1,0));
- for(let i=1;i<=6;i++){const cx=14+(i-1)*22,cy=419;bev(ctx,cx,cy,21,22,'#ecdcb8','#fff4d8','#a88c62','#180c08');
-  ctx.drawImage(PS['w'+i],0,0,10,10,cx+1,cy+2,20,20);ctx.fillStyle='#180c08';ctx.fillRect(cx+13,cy+12,8,10);ctx.fillStyle='#7a2410';ctx.fillRect(cx+14,cy+13,6,8);tx(String(i),cx+15,cy+18,'#fff4d8','left',1,0)}}
+ const lines=wrapLines(String(lastLog||''),128).slice(-5);lines.forEach((l,i)=>tx(l,14,306+i*12,'#f0e8c8','left',1,0));
+ for(let i=1;i<=6;i++){const cx=14+((i-1)%3)*44,cy=381+(((i-1)/3)|0)*29;bev(ctx,cx,cy,42,26,'#ecdcb8','#fff4d8','#a88c62','#180c08');
+  ctx.drawImage(PS['w'+i],0,0,10,10,cx+2,cy+3,20,20);tx(String(i),cx+32,cy+5,'#7a2410','center',1,0);tx(ABBR[i],cx+31,cy+16,'#3b2818','center',1,0)}}
 function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch)>maxw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out}
 // ---------- 전장 ----------
 function shadow(X,Y,r){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
@@ -418,6 +421,7 @@ let fEma=1/60;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
  if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  updReels(dt);if(seq)updSeq(dt);
+ if(deferBanner&&!ui.tab&&!ui.modal&&!ui.relic&&!ui.chest){banner=deferBanner;deferBanner=null}
  render(T,dt);requestAnimationFrame(loop)}
 function init(){Object.assign(SP,buildSprites());SPT[1]=SP;buildIcons();bakeShell();startStage();THM.on=true;requestAnimationFrame(loop)}
 init();
