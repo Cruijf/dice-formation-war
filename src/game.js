@@ -7,7 +7,13 @@ const TYPES={
 const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
-const persist=()=>{try{localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(save))}catch(e){}};
+// ---- 도감: 영웅·유물·진형·시너지 수집 (영구 저장) ----
+const CXM={h:[10,25,40,60],r:[8,16,24],f:[4,7],s:[5,9]};
+function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!id||c[k][id])return;c[k][id]=1;cxSync(true)}
+function cxSync(){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});for(const id of save.relics||[])c.r[id]=1;
+ for(const k in CXM){const n=Object.keys(c[k]).length;CXM[k].forEach((m,i)=>{const key=k+i;if(n>=m&&!c.c[key]){c.c[key]=1;save.merit+=1;lastLog='도감 보상! 공훈 +1';try{sfx&&sfx('reveal')}catch(_){}}})}}
+
 const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]:1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
 const bandC=x=>x>(PX[0]+PX[1])/2?0:x>(PX[1]+PX[2])/2?1:2,bandL=y=>y<ZY0+61?0:y<ZY0+123?1:2,SEP=34;
@@ -102,7 +108,7 @@ function freeSpot(x,y,ign){[x,y]=zc(x,y);const ok=(px,py)=>army.every(o=>o===ign
  return[x,y]}
 let lastBS=1e9,autoMerged=0;
 function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}lastBS=bs;return best}
-function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero)pendingFx.push(e);
+function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero){pendingFx.push(e);cxMark('h',e.hero.name)}
  if(lastBS<SEP*.8){const n0=army.length;silentAbsorb();autoMerged+=n0-army.length}
  parts.push({ring:1,x:e.x,y:e.y,r:2,dr:70,life:.45,max:.45,col:'#ffffff'});sfx('pop');rebuildPV()}
 window.usedH=new Set();
@@ -160,12 +166,12 @@ function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name
 // ---- 병종 시너지: 출전 부대의 병종 조합 보너스 (유물 '병법 죽간'으로 1.5배) ----
 const SYNT=[{a:5,b:6,n:'창궁 엄호',fx:{5:{hp:.15},6:{atk:.12}}},{a:1,b:3,n:'기검 협공',fx:{1:{atk:.12},3:{atk:.12}}},{a:2,b:4,n:'극노 방어선',fx:{2:{hp:.15},4:{atk:.12}}},
  {a:3,b:5,n:'검창 전열',fx:{3:{hp:.12},5:{atk:.1}}},{a:1,b:6,n:'기궁 유격',fx:{1:{atk:.1},6:{atk:.1}}},{a:2,b:6,n:'극궁 철벽',fx:{2:{hp:.1},6:{atk:.1}}}];
-function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[];
+function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[];
  const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k};
- for(const S of SYNT)if(cnt[S.a]&&cnt[S.b]){for(const f in S.fx)for(const t in S.fx[f])add(f,t,S.fx[f][t]);txt.push(S.n+' '+Object.entries(S.fx).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*k*100)+'%').join('·'))}
- for(const f in cnt)if(cnt[f]>=3){add(f,'atk',.1);txt.push(TYPES[f].n+' 집중 '+cnt[f]+'부대 공격 +'+Math.round(10*k)+'%')}
- if(Object.keys(cnt).length>=5){for(let f=1;f<=6;f++){add(f,'atk',.05);add(f,'hp',.05)}txt.push('제병 합동 공격·체력 +'+Math.round(5*k)+'%')}
- return{mods,txt}}
+ for(const S of SYNT)if(cnt[S.a]&&cnt[S.b]){for(const f in S.fx)for(const t in S.fx[f])add(f,t,S.fx[f][t]);names.push(S.n);txt.push(S.n+' '+Object.entries(S.fx).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*k*100)+'%').join('·'))}
+ for(const f in cnt)if(cnt[f]>=3){add(f,'atk',.1);names.push('병종 집중');txt.push(TYPES[f].n+' 집중 '+cnt[f]+'부대 공격 +'+Math.round(10*k)+'%')}
+ if(Object.keys(cnt).length>=5){for(let f=1;f<=6;f++){add(f,'atk',.05);add(f,'hp',.05)}names.push('제병 합동');txt.push('제병 합동 공격·체력 +'+Math.round(5*k)+'%')}
+ return{mods,txt,names}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
  // 진형은 위치뿐 아니라 그 자리에 맞는 병종(M 근접·R 원거리)이 있어야 성립
  if([0,1,2].every(l=>has(0,l,M)))return'방진';
@@ -195,7 +201,7 @@ function fight(){
  const fm=fmOf;
  const US=unitSyn(mine);{const RM=relicMods();for(const q of mine){const f=q.f;let am=1+RM.atk+(RM.fatk[f]||0),hm=1+RM.hp+(RM.fhp[f]||0);if(q.hero){am+=RM.hero;hm+=RM.hero}const us=US.mods[f];if(us){am+=us.atk;hm+=us.hp}q.dmg*=am;q.hpMax*=hm;for(const g of q.figs){g.hp*=hm;g.max*=hm}}}
  const syn=heroSynergy(mine);
- forms={p:fm(mine),e:fm(en)};FR=fvRate(st.tc,forms.p);mine.forEach(q=>q.form=forms.p);en.forEach(q=>q.form=forms.e);
+ forms={p:fm(mine),e:fm(en)};if(forms.p)cxMark('f',forms.p);for(const q of en)if(q.hero)cxMark('h',q.hero.name);for(const n of US.names)cxMark('s',n);for(const t of syn.txt)for(const n of['도원결의','강동의 쌍벽','오호대장군'])if(t.startsWith(n))cxMark('s',n);FR=fvRate(st.tc,forms.p);mine.forEach(q=>q.form=forms.p);en.forEach(q=>q.form=forms.e);
  const nW=st.w||1;wv={q:[],n:1,total:nW,pend:0,t0:0,heal:.3+relicMods().heal};for(let w=1;w<nW;w++)wv.q.push(en.filter(q=>q.wave==w));
  squads=[...mine,...en.filter(q=>!q.wave)];heroes=mine.filter(q=>q.hero);projs=[];phase='battle';btime=0;result=null;dly.length=0;
  {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:'전투 시작!',sub:((syn.txt.length||US.txt.length)?[...syn.txt,...US.txt].join(' · ')+' | ':'')+(nW>1?'웨이브 '+nW+'회 · ':'')+(eh.length?'적 영웅 '+eh.join(', ')+' 출현':'')+`${forms.p?' 아군 '+forms.p:''}${forms.p&&forms.e?' /':''}${forms.e?' 적 '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
