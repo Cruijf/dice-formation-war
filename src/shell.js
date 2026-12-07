@@ -265,6 +265,8 @@ function drawFlag(q){const al=q.figs.filter(f=>!f.dead&&!f.gone);if(!al.length||
 function drawParts(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
   if(!p.scr){const e=P(p.x,p.y);p.x=e[0];p.y=e[1]+(p.oy||0);p.scr=1}
+  if(p.slash){const u=1-p.life/p.max,L=p.len*(.5+u*.7),c=Math.cos(p.a),sn=Math.sin(p.a);ctx.globalAlpha=Math.min(1,p.life/p.max*1.6);ctx.fillStyle=p.col;const st0=Math.floor(L*u*.4);for(let q=st0;q<L;q++)ctx.fillRect(Math.round(p.x-c*L*.5+c*q),Math.round(p.y-sn*L*.5+sn*q),2,2);ctx.globalAlpha=1;continue}
+  if(p.star){const s=p.sz,a2=p.life/p.max;ctx.globalAlpha=a2;ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x)-s,Math.round(p.y),s*2+1,1);ctx.fillRect(Math.round(p.x),Math.round(p.y)-s,1,s*2+1);ctx.fillRect(Math.round(p.x)-1,Math.round(p.y)-1,3,3);ctx.globalAlpha=1;continue}
   if(p.ring){p.r+=p.dr*dt*.7;ctx.globalAlpha=p.life/p.max;ctx.strokeStyle=p.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.5,0,0,7);ctx.stroke();ctx.globalAlpha=1;continue}
   if(p.txt!==undefined){p.y+=p.vy*dt;ctx.globalAlpha=Math.min(1,p.life/p.max*2);txt(String(p.txt),clamp(Math.round(p.x),String(p.txt).length*(p.size>9?6:3)+8,W-String(p.txt).length*(p.size>9?6:3)-8),Math.round(p.y),p.size,p.col);ctx.globalAlpha=1;continue}
   if(!p.stick){p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;p.vy+=(p.g||0)*dt}
@@ -314,6 +316,7 @@ if(phase=='battle'&&wv&&wv.total>1)tx('웨이브 '+Math.min(wv.total,wv.n)+'/'+w
  THM.on=true;fieldButtons();THM.on=false}
 const formOf=fmOf;
 function fieldButtons(){
+ if(phase=='battle'&&!result){if(cmdT>0)tx('지휘 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
  const px=FX+W-30,py=FY+4;
  btn(px-30,py,28,13,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed');
  btn(px,py,26,13,muted?'끔':'소리','#3a4a50','#5a7078','#1c2a30',true,()=>{muted=!muted},'mute');
@@ -495,7 +498,7 @@ function render(t,dt){THM.on=true;
 let last=performance.now(),acc=0,T=0;
 let fEma=1/60;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
- if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
+ if(hitStop>0)hitStop-=dt;else if(phase=='battle'||phase=='end'){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  updReels(dt);if(seq)updSeq(dt);
  if(deferBanner&&!ui.tab&&!ui.modal&&!ui.relic&&!ui.chest){banner=deferBanner;deferBanner=null}
  render(T,dt);requestAnimationFrame(loop)}
