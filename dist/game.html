@@ -1706,10 +1706,8 @@ const PATS=[
  {n:'toss',z0:[62,78],bh:BH,sx:'top',pe:1.5,spin:[3,5]},
  {n:'high',z0:[130,165],bh:[62,27,11,4],sx:'top',pe:1.3,spin:[5,7]},
  {n:'skid',z0:[22,30],bh:[9,5,2.6,1.2],sx:'far',pe:1.0,spin:[5,7],ax:[0,1,0]},
- {n:'zig',z0:[70,90],bh:[34,19,10,4],sx:'top',pe:1.4,la:26,lf:9,spin:[4,6]},
  {n:'side',z0:[40,50],bh:[24,12,6,2.5],sx:'side',pe:1.25,spin:[4,6],ax:[1,0,.2]},
- {n:'drop',z0:[150,175],bh:[15,6.5,2.8,1],sx:'above',pe:1,spin:[1,2]},
- {n:'orbit',z0:[90,110],bh:[30,15,7,3],sx:'top',pe:1.6,orb:34,spin:[4,6]}];
+  {n:'drop',z0:[150,175],bh:[15,6.5,2.8,1],sx:'above',pe:1,spin:[1,2]}];
 let lastPat=-1;
 function resetReels(){for(const r of reels){r.sp=null;r.val=0;r.glow=0;r.dx=null}}
 function roll(){
@@ -1734,7 +1732,7 @@ function throwDie(i,isRR){
  const tdx=tg[0]-sx,tdy=tg[1]-sy,TL=Math.hypot(tdx,tdy)||1,roll=PT.n!='drop';
  const ax=roll?[-tdy/TL,tdx/TL,rnd(-.15,.15)]:[Math.cos(ang),Math.sin(ang),rnd(-.6,.6)];
  r.sp={t:0,v,reach,mv,tT,ph:'fly',segs,bh,Tf,z0,sx,sy,tx:tg[0],ty:tg[1],pe:PT.pe,la:PT.la||0,lf:PT.lf||0,orb:PT.orb||0,lph:rnd(0,6),
-  tv:Math.floor(Math.random()*6),tamp:rnd(.85,1.25),tfq:rnd(6,10),axis:ax,TH:roll?Math.max(PI*2*(PT.spin[0]*.5),TL/(DSZ[d]*.32))+rnd(0,PI):PI*2*(PT.spin[0]+Math.floor(rnd(0,PT.spin[1]-PT.spin[0]+1)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
+  tv:Math.random()<.5?0:2,tamp:rnd(.85,1.25),tfq:rnd(6,10),axis:ax,TH:roll?Math.max(PI*2*(PT.spin[0]*.5),TL/(DSZ[d]*.32))+rnd(0,PI):PI*2*(PT.spin[0]+Math.floor(rnd(0,PT.spin[1]-PT.spin[0]+1)))+rnd(0,PI),seg:0,hb:0,t2:0,phi:0,Rfin:FROT[reach?mv:v]};
  r.val=0;r.dx={x:r.sp.sx,y:r.sp.sy,z:z0,R:M3.mul(M3.ax(...r.sp.axis,r.sp.TH),r.sp.Rfin),sz:DSZ[d],tilt:.5};
  sfx('rattle')}
 function bounceFx(r,k){const dx=r.dx;sfx('bounce',k);tshk=Math.max(tshk,[4,2.5,1.5,1][k]||1);
@@ -1751,10 +1749,10 @@ function updReels(dt){if(rd&&rd.auto>0){rd.auto-=dt;if(rd.auto<=0&&rd.queue.leng
   if(s.t>=s.Tf){dx.z=0;dx.R=s.Rfin;bounceFx(r,4);if(s.reach){s.ph='teeter';s.t2=0;sfx('drum')}else{fin(r)}}}
  else if(s.ph=='teeter'){s.t2+=dt;const k=Math.min(1,s.t2/s.tT),ok=s.v==s.mv,t2=s.t2,tv=s.tv;
   let A=(.18+.42*Math.min(1,k*1.6))*s.tamp;if(ok&&k>.8)A*=Math.max(0,1-(k-.8)/.2);
-  let Rr,zk=5;
+  let Rr,zk=1.6;
   if(tv==0){s.phi=A*Math.sin(t2*s.tfq+k*6);Rr=M3.rx(s.phi)}
   else if(tv==1){s.phi=A*Math.sin(t2*s.tfq*.75);Rr=M3.ax(0,1,0,s.phi)}
-  else if(tv==2){const a=A*Math.sin(t2*s.tfq),b=A*.7*Math.cos(t2*s.tfq*.62);s.phi=a;Rr=M3.mul(M3.ax(1,0,0,a),M3.ax(0,1,0,b))}
+  else if(tv==2){const a=A*Math.sin(t2*s.tfq),b=A*.35*Math.cos(t2*s.tfq*.62);s.phi=a;Rr=M3.mul(M3.ax(1,0,0,a),M3.ax(0,0,1,b))}
   else if(tv==3){const bu=.35+.65*k;s.phi=A*bu*Math.sin(t2*s.tfq*.45)*1.5;Rr=M3.ax(.7,.7,0,s.phi);zk=7}
   else if(tv==4){const sn=Math.sin(t2*s.tfq*1.4);s.phi=A*Math.sign(sn)*Math.sqrt(Math.abs(sn));Rr=M3.rx(s.phi);zk=8}
   else{const a=A*Math.sin(t2*s.tfq*.9),b=A*.5*Math.sin(t2*s.tfq*1.9+1);s.phi=a;Rr=M3.mul(M3.ax(0,0,1,b),M3.ax(1,0,0,a));zk=6}
@@ -1762,9 +1760,9 @@ function updReels(dt){if(rd&&rd.auto>0){rd.auto-=dt;if(rd.auto<=0&&rd.queue.leng
   if(tv==3||tv==5){dx.x=s.tx+Math.sin(t2*s.tfq*.4)*3*(1-k);dx.y=s.ty+Math.cos(t2*s.tfq*.3)*2*(1-k)}
   if(s.t2-s.hb>.5){s.hb=s.t2;sfx('drum')}
   if(s.t2%.25<dt)sfx('tick',8);
-  if(s.t2>=s.tT){dx.x=s.tx;dx.y=s.ty;if(ok){dx.R=s.Rfin;dx.z=0;fin(r)}else{s.ph='tip';s.t2=0;s.R0=dx.R;s.R1=FROT[s.v];s.TH2=PI*2+PI*.5;s.axis=[rnd(-1,1),rnd(-1,1),rnd(-.4,.4)]}}}
+  if(s.t2>=s.tT){dx.x=s.tx;dx.y=s.ty;if(ok){dx.R=s.Rfin;dx.z=0;fin(r)}else{s.ph='tip';s.t2=0;s.R0=dx.R;s.R1=FROT[s.v];s.TH2=PI*.5;s.axis=[rnd(-1,1),rnd(-1,1),0]}}}
  else if(s.ph=='tip'){s.t2+=dt;const u=Math.min(1,s.t2/.6),spin=M3.mul(M3.ax(...s.axis,s.TH2*Math.pow(1-u,1.4)),s.R1);
-  dx.R=M3.lerp(s.R0,spin,Math.min(1,u*4));dx.z=16*Math.sin(Math.PI*Math.min(1,u*1.15));dx.tilt=.5*Math.min(1,dx.z/8);
+  dx.R=M3.lerp(s.R0,spin,Math.min(1,u*4));dx.z=5*Math.sin(Math.PI*Math.min(1,u*1.15));dx.tilt=.5*Math.min(1,dx.z/8);
   if(u>=1){dx.R=s.R1;dx.z=0;bounceFx(r,1);fin(r)}}}}
 function fin(r){const s=r.sp,dx=r.dx;dx.z=0;dx.tilt=0;dx.R=FROT[s.v];dx.x=s.tx;dx.y=s.ty;r.sp=null;onStop(r.i,s.v)}
 function onStop(i,v){const r=reels[i];r.val=v;r.glow=1;rd.vals[i]=v;sfx('thud');sfx('reveal');shk=Math.max(shk,4);
