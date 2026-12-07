@@ -2209,6 +2209,8 @@ let CX=FX+W/2;
 const tx=(s,x,y,col,al,sc,ol)=>PIX.drawText(ctx,s,x,y,col||'#f4e6cc','#14100c',al||'left',sc||1,ol===undefined?1:ol);
 function txt(s,x,y,size,col,al){s=String(s);const ko=/[^\x00-\x7f]/.test(s),sc=ko?(size<=14?1:Math.round(size/12)):(size<=8?1:size<=14?2:Math.round(size/9));
  PIX.drawText(ctx,s,x,y-(ko?5:3)*sc,col||'#fff','#000',al||'center',sc,2)}
+// 1.5배 글씨: 3배로 그린 도트 글씨를 절반으로 줄여 찍는다(중간 크기)
+function txtH(s,x,y,col){if(!s)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(.5,.5);ctx.imageSmoothingEnabled=false;PIX.drawText(ctx,String(s),0,-15,col||'#fff','#000','center',3,2);ctx.restore()}
 // ---------- 도트 프레임 ----------
 function bev(g,x,y,w,h,fill,hi,lo,out='#141a1e'){
  if(THM.id){const bd=THM.shade(fill,-.42);g.fillStyle=bd;g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);if(w>2&&h>2){g.fillStyle=fill;g.fillRect(x+1,y+1,w-2,h-2);if(h>8&&w>6){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+2,y+1,w-4,1)}}return}
@@ -2483,11 +2485,10 @@ function renderField(t,dt){
 if(phase=='battle'&&wv&&wv.total>1)tx('웨이브 '+Math.min(wv.total,wv.n)+'/'+wv.total,W/2,32,'#ffe890','center',1,2);
  {const fx=n=>n&&FORMS[n]?'진형: '+n+' - '+FORMS[n].fx:'';const pf=prep&&pv.length?formOf(pv):(!prep&&forms.p)||'';if(pf)tx(fx(pf),6,26,'#ffe890','left',1,2);if(!prep&&forms.e)tx('적 '+fx(forms.e),6,40,'#ff9a88','left',1,2);if(prep&&st&&st.tc)tx('적 전술: '+TAC[st.tc].n,6,40,'#ffb070','left',1,2)}
  if(banner){banner.t+=dt;const k=banner.t;if(!banner.hold&&k>2.4)banner=null;else{ctx.globalAlpha=banner.hold?1:k>1.8?1-(k-1.8)/.6:1;const z=Math.min(1,k*5);
-   if(banner.hold){const bt=H/2-134,bh=222;ctx.fillStyle='rgba(8,6,14,.66)';ctx.fillRect(0,bt,W,bh);ctx.fillStyle='#e8c060';ctx.fillRect(0,bt,W,2);ctx.fillRect(0,bt+bh-2,W,2);
-    const big=(s,y,col)=>{if(s)txt(s,W/2,y,PIX.width(s,2)<=W-24?22:12,col)};
-    txt(banner.sub,W/2,H/2-114,22,'#ffd890');txt(banner.txt,W/2,H/2-76,36*(.7+z*.3),'#fff');big(banner.sub2,H/2-38,'#ffe890');
-    (banner.sub5||[]).forEach((l,n)=>big(l,H/2-8+n*24,'#f4e6cc'));
-    if(k>.5){ctx.globalAlpha=.55+.45*Math.sin(k*5);txt('화면을 눌러 시작',W/2,H/2+56,22,'#fff4d8')}ctx.globalAlpha=1}
+   if(banner.hold){const bt=H/2-134,bh=196;ctx.fillStyle='rgba(8,6,14,.66)';ctx.fillRect(0,bt,W,bh);ctx.fillStyle='#e8c060';ctx.fillRect(0,bt,W,2);ctx.fillRect(0,bt+bh-2,W,2);
+    txt(banner.sub,W/2,H/2-114,22,'#ffd890');txt(banner.txt,W/2,H/2-76,36*(.7+z*.3),'#fff');
+    txtH(banner.sub2,W/2,H/2-38,'#ffe890');(banner.sub5||[]).forEach((l,n)=>txtH(l,W/2,H/2-12+n*22,'#f4e6cc'));
+    if(k>.5){ctx.globalAlpha=.55+.45*Math.sin(k*5);txtH('화면을 눌러 시작',W/2,H/2+44,'#fff4d8')}ctx.globalAlpha=1}
    else{txt(banner.txt,W/2,H/2-22,banner.big?34:26*(.6+z*.4),banner.big?(result&&result.win?'#ffd040':'#ff6060'):'#fff');if(banner.sub)txt(banner.sub,W/2,H/2+4,10,'#ffe890');ctx.globalAlpha=1}}}
  ctx.restore();
  // 부대 터치 영역(진형 수정 중)
