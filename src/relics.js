@@ -21,3 +21,40 @@ window.rollRelic=function(boss,exclude){const W=boss?{C:40,R:42,L:18}:{C:62,R:30
  let tot=0;for(const r of pool)tot+=W[r.g]/RELICS.filter(x=>x.g==r.g&&!(exclude||[]).includes(x.id)).length;let x=Math.random()*tot;
  for(const r of pool){x-=W[r.g]/RELICS.filter(y=>y.g==r.g&&!(exclude||[]).includes(y.id)).length;if(x<0)return r}return pool[0]};
 })();
+
+// ===== 유물 도트 아이콘(10x10 그림 + 자동 외곽선 → 12x12) =====
+(()=>{
+const PAL={k:'#1a1410',w:'#ffffff',g:'#c8d0d8',G:'#7a8694',y:'#f4d050',Y:'#b88a20',r:'#d84030',R:'#8a1c18',b:'#4a80e0',B:'#2a4a98',n:'#a06a34',N:'#5e3a1c',l:'#58c050',L:'#2a7a30',p:'#a060d0',P:'#603a90',o:'#f09030',c:'#e8dcc0',C:'#b8a888',t:'#58e0d0',T:'#208888'};
+function mk(fn){const g=Array.from({length:10},()=>Array(10).fill(null));
+ const P=(x,y,c)=>{if(x>=0&&x<10&&y>=0&&y<10)g[y][x]=c};
+ const L=(x0,y0,x1,y1,c)=>{const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,x=x0,y=y0;for(;;){P(x,y,c);if(x==x1&&y==y1)break;const e2=2*e;if(e2>=dy){e+=dy;x+=sx}if(e2<=dx){e+=dx;y+=sy}}};
+ const Rc=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)P(x+i,y+j,c)};
+ const Ci=(cx,cy,r,c)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.6)P(cx+i,cy+j,c)};
+ fn({P,L,Rc,Ci});
+ const cv=document.createElement('canvas');cv.width=cv.height=12;const c=cv.getContext('2d');
+ const at=(x,y)=>x>=0&&x<10&&y>=0&&y<10&&g[y][x];
+ for(let y=-1;y<=10;y++)for(let x=-1;x<=10;x++){if(at(x,y)){c.fillStyle=PAL[g[y][x]];c.fillRect(x+1,y+1,1,1)}else{let near=false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&at(x+i,y+j))near=true;if(near){c.fillStyle=PAL.k;c.fillRect(x+1,y+1,1,1)}}}
+ return cv}
+const sword=(h,bl,bd,gd)=>({P,L,Rc,Ci})=>{L(2,7,8,1,bl);L(3,7,8,2,bd);L(2,5,4,7,gd);L(1,8,2,9,'n');P(0,9,gd);P(3,6,h)};
+const armor=(a,b,c)=>({P,L,Rc,Ci})=>{Rc(0,1,10,3,b);Rc(2,3,6,6,a);Rc(3,3,4,1,c);L(5,4,5,8,b);P(3,5,'w');P(7,5,'w');Rc(2,7,6,1,'n')};
+const D={
+ qinggang:sword('b','g','G','y'),
+ chitu:({P,L,Rc,Ci})=>{Rc(2,4,3,4,'r');Rc(4,2,4,6,'r');P(5,1,'R');P(6,1,'R');L(8,2,8,8,'R');P(4,4,'k');P(2,6,'R');L(3,5,5,5,'y');Rc(5,7,3,2,'R')},
+ qinglong:({P,L,Rc,Ci})=>{L(1,9,6,4,'n');Rc(6,1,3,4,'l');L(9,1,9,5,'w');P(6,5,'L');P(5,5,'r');P(4,6,'r');P(7,3,'L')},
+ zhangba:({P,L,Rc,Ci})=>{L(1,9,7,3,'N');L(7,3,9,0,'g');P(8,2,'G');P(6,3,'g');P(5,4,'r');P(4,5,'r');P(3,6,'R')},
+ zhuge:({P,L,Rc,Ci})=>{Rc(1,4,8,2,'n');Rc(7,0,1,9,'N');L(7,0,2,4,'c');L(7,8,2,5,'c');Rc(2,3,6,1,'g');P(2,6,'G')},
+ tiegong:({P,L,Rc,Ci})=>{L(3,0,6,3,'G');L(6,3,6,6,'G');L(6,6,3,9,'G');L(3,0,3,9,'c');Rc(1,4,7,1,'n');P(8,4,'g');P(1,3,'r');P(1,5,'r')},
+ tiejia:armor('g','G','w'),
+ junyang:({P,L,Rc,Ci})=>{Rc(2,3,6,4,'c');Rc(5,3,3,4,'C');P(4,2,'n');P(5,2,'n');Rc(1,7,8,1,'n');Ci(3,8,1,'N');Ci(7,8,1,'N')},
+ yitian:({P,L,Rc,Ci})=>{L(2,7,8,1,'w');L(3,7,8,2,'b');L(2,5,4,7,'y');L(1,8,2,9,'n');P(0,9,'y');P(3,6,'r');P(7,0,'y')},
+ qinggangjia:armor('b','B','w'),
+ sunzi:({P,L,Rc,Ci})=>{for(let i=0;i<5;i++)Rc(i*2,0,1,10,i%2?'L':'l');Rc(0,3,10,1,'r');Rc(0,6,10,1,'r')},
+ baiyu:({P,L,Rc,Ci})=>{Rc(2,1,6,5,'w');Rc(3,0,4,1,'w');L(3,5,6,1,'C');L(5,5,5,1,'C');L(2,5,2,3,'C');L(2,9,5,6,'n');P(5,6,'r');P(4,6,'r')},
+ dunjia:({P,L,Rc,Ci})=>{Rc(0,0,10,10,'B');Rc(1,0,9,10,'b');Rc(0,0,1,10,'P');P(5,2,'y');Rc(4,3,3,1,'y');P(5,4,'y');P(3,7,'w');P(7,6,'w');P(7,2,'w')},
+ yuxi:({P,L,Rc,Ci})=>{Rc(1,5,8,4,'T');Rc(1,5,8,1,'t');Rc(3,2,4,3,'t');P(4,1,'t');P(5,1,'t');P(4,3,'w');Rc(2,8,6,1,'r');P(2,6,'w')},
+ heshi:({P,L,Rc,Ci})=>{Ci(5,5,4,'t');Ci(5,5,1,'T');L(2,3,3,2,'w');L(3,8,7,8,'T');P(8,6,'T')},
+ wuhu:({P,L,Rc,Ci})=>{Rc(0,0,1,10,'n');Rc(1,1,8,6,'r');Rc(1,6,8,1,'R');Rc(4,2,3,3,'y');P(5,3,'R');P(8,1,'y');P(8,6,'y')},
+ taiping:({P,L,Rc,Ci})=>{Rc(1,1,8,8,'c');Rc(0,0,10,1,'n');Rc(0,9,10,1,'n');Ci(5,5,2,'r');P(5,4,'w');P(5,6,'k');L(2,3,3,3,'k');L(7,3,8,3,'k');L(2,7,3,7,'k');L(7,7,8,7,'k')}};
+const cache={};
+window.RICON=id=>cache[id]||(cache[id]=mk(D[id]||(()=>{})));
+})();
