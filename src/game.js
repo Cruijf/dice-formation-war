@@ -73,7 +73,7 @@ function startStage(){
  {const S0=STAGES[Math.min(save.stage,STAGES.length-1)],D=Math.min(S0.d,save.dice);st=Object.assign({},S0,{d:D,r:S0.r+Math.round((S0.d-D)*DK)})}const S0_=STAGES[Math.min(save.stage,STAGES.length-1)];{const o_=THM.on;THM.on=false;bg=THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc));THM.on=o_}st.tc=tacticOf(st);usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
- enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:'서기 '+st.yr+'년',sub2:st.ds,sub3:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n+' → 유리한 진형: '+TAC[st.tc].good.join(' · ')};
+ enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:'서기 '+st.yr+'년',sub2:st.ds,sub3:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
  resetReels();lastLog='주사위 굴리기를 눌러 주사위를 하나씩 던지고 병력을 모으세요.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
@@ -98,8 +98,10 @@ const zc=(x,y)=>[clamp(x,ZX0,ZX1),clamp(y,ZY0,ZY1)];
 function freeSpot(x,y,ign){[x,y]=zc(x,y);const ok=(px,py)=>army.every(o=>o===ign||Math.hypot(o.x-px,o.y-py)>=SEP);if(ok(x,y))return[x,y];
  for(let r=6;r<160;r+=6)for(let k=0;k<Math.max(8,Math.round(r/3));k++){const a=k/Math.max(8,Math.round(r/3))*6.283+r,p=zc(x+Math.cos(a)*r,y+Math.sin(a)*r*.8);if(ok(p[0],p[1]))return p}
  return[x,y]}
-function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}return best}
+let lastBS=1e9,autoMerged=0;
+function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}lastBS=bs;return best}
 function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero)pendingFx.push(e);
+ if(lastBS<SEP*.8){const n0=army.length;silentAbsorb();autoMerged+=n0-army.length}
  parts.push({ring:1,x:e.x,y:e.y,r:2,dr:70,life:.45,max:.45,col:'#ffffff'});sfx('pop');rebuildPV()}
 window.usedH=new Set();
 function pickHero(f,tier){const list=heroPool(f,tier,st);if(!list.length)return null;let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
@@ -109,6 +111,7 @@ const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.
 function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
  parts.push({txt:'승급!',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
+function silentAbsorb(){let again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);again=true;break}}}}
 function absorbAll(){let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
  lastLog=n?`${n}번 합쳤습니다! 부대는 줄고 장비는 좋아집니다.`:'합칠 수 있는 같은 병종·같은 단계 부대가 없습니다.';renderUI();return n}
 // ===== 전투 =====
@@ -151,6 +154,7 @@ window.fmOf=list=>{const has=(c,l)=>list.some(s=>s.c==c&&s.l==l),ln=l=>list.filt
  for(const l of[0,2])if([0,1,2].every(c=>has(c,l)))return'장사진';
  if([0,1,2].every(c=>has(c,c))||[0,1,2].every(c=>has(c,2-c)))return'안행진';
  return null};
+const TS={rush:'돌격',volley:'사격',phalanx:'창벽',flank:'우회',siege:'농성'};
 const TAC={rush:{n:'기병 돌격',good:['방진','원진'],bad:['학익진','안행진','장사진']},volley:{n:'원거리 집중사격',good:['학익진','안행진'],bad:['방진','원진','장사진']},
  phalanx:{n:'밀집 창벽',good:['어린진','종대'],bad:['방진','장사진']},flank:{n:'측면 우회',good:['원진','장사진'],bad:['학익진','종대','어린진']},siege:{n:'성문 농성',good:['종대','방진'],bad:['원진','안행진','장사진']}};
 function tacticOf(s){let tot=0,cav=0,rng=0,pk=0;for(const e of s.e||[]){tot+=e[3];if(e[2]==1)cav+=e[3];else if(e[2]==4||e[2]==6)rng+=e[3];else if(e[2]==2||e[2]==5)pk+=e[3]}
@@ -381,6 +385,7 @@ function endRound(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val)
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length;
  for(const v in cnt)if(cnt[v]>=2){const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');continue}usedH.add(h[0]);if(tier=='A')nA++;placeNew({f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}});
   q.push({f:+v,tier,h,tr:cnt[v]>=3});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
+ if(autoMerged){rdLog.push('자리가 부족해 같은 병종 '+autoMerged+'개를 자동으로 합쳤습니다');autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
