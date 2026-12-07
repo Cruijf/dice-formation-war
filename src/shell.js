@@ -76,11 +76,11 @@ const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
 const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(rd.hold[i])n++;return n};
 const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
-const upCost=(k,f)=>2+save.up[k][f],UPMAX=10;
+const upCost=(k,f)=>1+(save.up[k][f]>>2),UPMAX=10;
 const runIdle=()=>phase=='prep'&&save.stage==save.runStart&&rollsLeft==st.r&&army.every(a=>a.hero&&a.hero.guest)&&!seq;
 let deferBanner=null;
 function reprep(){startStage();deferBanner=banner;banner=null}
-function newRun(){startStage();if(save.merit>0){deferBanner=banner;banner=null;ui.tab='SHOP';lastLog='원정 준비: 상인에서 병종 강화, 공훈 상점에서 주사위·유물을 사세요. 탭을 닫거나 주사위를 굴리면 시작합니다.'}}
+function newRun(){startStage();if(save.merit>0){deferBanner=banner;banner=null;ui.tab='SHOP';ui.prep=true;lastLog='원정 준비: 병종 강화와 공훈 상점에서 강화·주사위·유물을 고른 뒤 원정 시작을 누르세요.'}}
 const DICEC=[3,8],RP={C:2,R:5,L:10};
 function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다. 보스를 격파하면 공훈을 얻습니다.';renderUI();return}save.merit-=c;save.dice++;persist();sfx('reveal');reprep();lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
 const RCOST=[4,8,14,22];
@@ -317,7 +317,7 @@ const TABS=[['UNIT','tab_UNIT'],['SHOP','tab_SHOP'],['STAGE','tab_BAG'],['RELIC'
 function drawTabs(){
  TABS.forEach(([id,ic],i)=>{const act=ui.tab==id,x=act?768:772,y=62+i*30;bev(ctx,x,y,22,26,act?'#8c643c':'#5c4028',act?'#c49464':'#855e3c','#382414','#140e0a');
   ctx.drawImage(PS[ic],x+5,y+7);hit(x,y,22,26,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)});
- if(ui.tab)drawPopup()}
+ if(ui.tab){drawPopup();if(ui.prep)drawPrepBar()}else ui.prep=false}
 // ---------- 유물 ----------
 const wrapK=(str,mw)=>{const o=[];let c='';for(const wd of String(str).split(/(?<=[\s,·])/)){if(c&&PIX.width((c+wd).trim(),1)>mw){o.push(c.trim());c=''}if(PIX.width(wd.trim(),1)>mw){for(const ch of wd){if(c&&PIX.width(c+ch,1)>mw){o.push(c.trim());c=''}c+=ch}}else c+=wd}if(c.trim())o.push(c.trim());return o};
 function relicCard(x,y,w,h,r,own,equipped,realOwn){const G=GRADE[r.g];bev(ctx,x,y,w,h,own?G.col:'#8a7a62',own?G.hi:'#a89a80',equipped?'#58c868':'#3b2414','#180c08');
@@ -342,6 +342,9 @@ function drawRelicPick(dt){const u=ui.relic;if(!u)return;u.t+=dt;ctx.fillStyle='
   if(save.equip.length<save.slots)tx('슬롯에 자동 장착',x+w/2,y+h-14,'#9af0a0','center',1,0);
   hit(x,y0,w,h,()=>{pickRelic(id);return true},'rp'+i)})}
 const SLOTC=[0,3,6,12];
+function drawPrepBar(){const x=FX+8,y=FY+6,w=W-16;
+ [['SHOP','병종 강화'],['RELIC','공훈 상점']].forEach(([id,nm],i)=>btn(x+6+i*76,y+3,72,15,nm,ui.tab==id?'#855836':'#b8a88a','#b07a4e','#3b2414',true,()=>{ui.tab=id;sfx('pop')},'pt'+id));
+ btn(x+w-96,y+3,90,15,'원정 시작!','#2f9040','#58c868','#14481e',true,()=>{ui.prep=false;ui.tab=null;sfx('horn')},'prepGo')}
 function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
  hit(x,y,w,h,()=>true,'popup');
  bev(ctx,x,y,w,h,'#e8d5b0','#fbf0d8','#a88c62','#1c120a');
@@ -351,7 +354,7 @@ function drawPopup(){const x=FX+8,y=FY+6,w=W-16,h=H-12;
    tx(f+' '+TYPES[f].n+'  공격 '+Math.round(DPB*TYPES[f].iv*TYPES[f].m)+'  방어 '+Math.round((DEFB[f]||0)*100)+'  체력 '+Math.round(HPB/f),x+28,ry+6,c,'left',1,0);tx(`${TYPES[BEATS[f]].n}에 강함`,x+28,ry+19,'#7a4a24','left',1,0);tx(SKN[f].map((n,i)=>'승급'+(i+1)+' '+n).join(' - '),x+28,ry+32,'#2a6a3a','left',1,0);
    tx(`강화 공격 +${save.up.atk[f]*10}%  방어 +${save.up.def[f]*10}%  체력 +${save.up.hp[f]*10}%`,x+w-12,ry+19,'#5a4430','right',1,0)}
   tx('상성 우세 +50%  열세 -30%  (1이 6을 이김)',x+w/2,y+h-13,'#5a4430','center',1,0)}
- else if(ui.tab=='SHOP'){PIX.drawText(ctx,'상인',x+w/2-60,y+7,c,sh,'center',1);ctx.drawImage(PS.coin,x+w-86,y+6);tx(String(save.merit),x+w-72,y+4,'#7a4a10','left',2,0);
+ else if(ui.tab=='SHOP'){PIX.drawText(ctx,'병종 강화 · 공훈 '+save.merit,x+w/2,y+7,c,sh,'center',1);
   for(let f=1;f<=6;f++){const ry=y+24+(f-1)*44;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,40);ctx.drawImage(PS['w'+f],x+10,ry+14);
    tx(TYPES[f].n,x+28,ry+16,c,'left',1,0);
    [['atk','공격'],['def','방어'],['hp','체력']].forEach(([k,nm],ci)=>{const bx=x+64+ci*((w-76)/3),bw=(w-76)/3-6,lv=save.up[k][f],cost=upCost(k,f),on=lv<UPMAX&&save.merit>=cost&&runIdle();
@@ -428,6 +431,6 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(
  updReels(dt);if(seq)updSeq(dt);
  if(deferBanner&&!ui.tab&&!ui.modal&&!ui.relic&&!ui.chest){banner=deferBanner;deferBanner=null}
  render(T,dt);requestAnimationFrame(loop)}
-function init(){Object.assign(SP,buildSprites());SPT[1]=SP;buildIcons();bakeShell();startStage();THM.on=true;requestAnimationFrame(loop)}
+function init(){Object.assign(SP,buildSprites());SPT[1]=SP;buildIcons();bakeShell();startStage();if(save.merit>0){deferBanner=banner;banner=null;ui.tab='SHOP';ui.prep=true;lastLog='원정 준비: 병종 강화와 공훈 상점에서 강화·주사위·유물을 고른 뒤 원정 시작을 누르세요.'}THM.on=true;requestAnimationFrame(loop)}
 init();
 window.__dbg={confirmRoll,toggleHold,doReroll,get rd(){return rd},get st(){return st},get mode(){return mode},get phase(){return phase},get army(){return army},roll,goPlace,autoPlace,fight,get rollsLeft(){return rollsLeft},get seq(){return seq},reels,get ui(){return ui},hits,get selE(){return selE},get pv(){return pv}};
