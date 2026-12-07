@@ -1381,6 +1381,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
  case 'tick':tone(220+Math.min(x||0,12)*30,.03,'square',.03);break;
  case 'pop':tone(500,.08,'square',.04,900);break;}}
 let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
+const HB={'여포':{S:3.2,A:2}};
 let GKB=.14,DK=2,EMK=2.0,TM=[1,2.3,5.3,12.2],EM=[0.74,0.776,0.813,0.937,0.893,0.936,0.981,1.028,1.078,1.13,1.302,1.241,1.171,1.227,1.429,1.483,1.57,1.645,1.466,0.904,1.894,1.986,2.289,2.181,2.058,2.636],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
@@ -1389,8 +1390,8 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,sk:mkSk(f,hero?0:tier),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=EM[Math.min(save.stage,EM.length-1)]*EMK*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]:emv,ua=side=='p'?1+.1*save.up.atk[f]:emv;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK:1):HPB*tm*lvMul(lv))*um;
- q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar*(side=='e'?EHK:1):DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
+ const emv=EM[Math.min(save.stage,EM.length-1)]*EMK*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]:emv,ua=side=='p'?1+.1*save.up.atk[f]:emv;const hbf=(side=='e'&&hero&&HB[hero.name])?HB[hero.name][hero.tier]||1:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1):HPB*tm*lvMul(lv))*um;
+ q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:2.5)*rar*(side=='e'?EHK*hbf:1):DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
   const fg={q,r,k,x:0,y:0,hp:hp/nf,max:hp/nf,cd:rnd(0,t.iv),face:q.dir,dead:false,gone:false,tg:null,rt:rnd(0,.3),kx:0,ky:0,flash:0,atkT:0,atkA:0,ph:eid?((eid*37+i*11)%60)/10:rnd(0,6),mv:false,first:true,chg:false,dust:0};
