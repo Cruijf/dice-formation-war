@@ -141,7 +141,32 @@ function desc(sk,val,f){
  if(sk=='aoe')return'5초마다 '+(f==4&&val>=2?'연노 폭풍':AOE[f]);
  return val==1?'한 줄을 관통':'관통, 위력 x'+val}
 const HLIST=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1])}});
-window.HLIST=HLIST;window.heroByName=n=>HLIST.find(h=>h.name==n);
+window.HLIST=HLIST;
+const XRAW=`동탁|2|S|D|189|192|30|rage|2
+장각|6|S|D|184|184|25|aoe|1.2
+이유|6|A|D|189|192|20|buff|.25
+장보|4|A|D|184|184|20|aoe|1
+장량|3|A|D|184|184|20|buff|.2
+마속|6|A|S|221|228|25|rage|1.5
+장포|5|A|S|222|234|30|first|3
+등지|4|A|S|221|251|20|buff|.2
+황권|4|A|S|214|222|20|guard|.2
+하후무|3|A|W|220|230|15|guard|.2
+조상|3|A|W|238|249|20|guard|.2
+문빙|5|A|W|208|230|30|guard|.2
+이통|3|A|W|200|209|20|first|3
+곽도|6|A|Y|190|200|20|buff|.2
+전풍|6|A|Y|190|200|20|guard|.2
+도겸|5|A|D|190|194|20|guard|.2
+유표|6|A|D|190|208|25|guard|.2
+유장|6|A|D|214|220|20|guard|.2
+공손도|3|A|D|184|204|15|first|3
+육적|6|A|O|195|219|15|buff|.2
+제갈각|3|A|O|240|253|20|rage|1.5
+육항|6|A|O|246|274|20|guard|.2`;
+// 영웅 대결 전용 추가 영웅(스토리 풀·도감과 분리)
+window.XLIST=XRAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1]),x:1}});
+window.heroByName=n=>HLIST.find(h=>h.name==n)||XLIST.find(h=>h.name==n);
 // HEROES[병종][등급] = [이름,가중,스킬,수치,설명] (갤러리·호환용)
 window.HEROES={};for(let f=1;f<=6;f++)HEROES[f]={A:[],S:[]};
 for(const h of HLIST)HEROES[h.f][h.tier].push([h.name,h.w,h.sk,h.val,h.desc]);
@@ -158,7 +183,7 @@ window.heroPool=function(f,tier,s){
  return l.map(h=>[h.name,h.w,h.sk,h.val,h.desc])};
 // 영웅 개인 스킨(HK에 없는 인물): 진영색 + 이름 해시
 const FC={W:['black','blue'],S:['green','green'],O:['red','orange'],Y:['bronze','red'],D:['iron','purple'],C:['iron','blue'],H:['leather','red'],N:['leather','orange']};
-window.HSKIN=function(name){const h=HLIST.find(x=>x.name==name);if(!h)return null;let s=0;for(const c of name)s=(s*31+c.charCodeAt(0))>>>0;
+window.HSKIN=function(name){const h=HLIST.find(x=>x.name==name)||XLIST.find(x=>x.name==name);if(!h)return null;let s=0;for(const c of name)s=(s*31+c.charCodeAt(0))>>>0;
  const t=h.tags[h.tags.length-1],c=FC[h.tags.includes('W')?'W':h.tags.includes('S')?'S':h.tags.includes('O')?'O':t]||FC.C;
  const hair=['hair','hair2'][s%2],beard=['','short','long'][(s>>2)%3],extra=['','','headband','','scholar'][(s>>4)%5];
  return[c[0],c[1],hair,c[1],beard,'',h.f==4&&(s%3==0)?'scholar':extra]};
