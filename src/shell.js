@@ -5,7 +5,7 @@ const PS=PIX.sprites;
 let SC=2;
 const MOB=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 let SAL=0,SAT=0;
-let HY=0,REGZ=null,REGS=null,REGC=[],POY=450,PWd=397,PHd=300,BNY=0,BNH=72,AB=null,PORT=false,OFF=false,CVW=800,CVH=450,off=null,offCtx=null,bgP=null,REG=[];
+let HY=0,REGZ=null,REGS=null,REGC=[],POY=450,PWd=397,PHd=300,BNY=0,BNH=72,AB=null,PORT=false,IB=null,OFF=false,CVW=800,CVH=450,off=null,offCtx=null,bgP=null,REG=[];
 const PW=596,PHMIN=960,PHMAX=1300;let LREADY=false,LP=null;
 function fit(){const dpr=window.devicePixelRatio||1,de=document.documentElement;let cw=de.clientWidth||innerWidth,ch=de.clientHeight||innerHeight;
  {const sa=document.getElementById('sa');if(sa){const c=getComputedStyle(sa);SAL=parseFloat(c.paddingLeft)||0;const SAR=parseFloat(c.paddingRight)||0;SAT=parseFloat(c.paddingTop)||0;const SAB=parseFloat(c.paddingBottom)||0;cw-=SAL+SAR;ch-=SAT+SAB}}
@@ -582,13 +582,14 @@ function bakeLayout(){
  const on0=THM.on;THM.on=true;wood(g,0,0,CVW,CVH);
  if(!PORT){HY=0;setCam(0,596);const ox=Math.floor((CVW-800)/2);REG=[{dx:ox,dy:0,dw:800,dh:450,sx:0,sy:0,k:1}];LP=null;
   g.fillStyle='#140e0a';g.fillRect(ox-3,0,3,CVH);g.fillRect(ox+800,0,3,CVH)}
- else{HY=18;const kt=Math.max(1,Math.min(1.32,(CVH-632)/356)),sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);setCam(Math.max(0,Math.round(292-sw/2)),Math.max(0,Math.round(292-sw/2))+sw);
-  const fy=54,ty=fy+Fh+2,ay=ty+BNH+4,ah=56,tby=ay+ah+4,th=50,cy=tby+th+4,shH=CVH-6-cy;
+ else{HY=18;const kt=1,sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);setCam(Math.max(0,Math.round(292-sw/2)),Math.max(0,Math.round(292-sw/2))+sw);
+  const bh0=Math.round(198*1.9),ex0=CVH-(54+Fh+2+72+4+56+4+50+4+bh0+6),gg=Math.max(0,Math.min(18,Math.floor(ex0*.07)));BNH=72+Math.max(0,Math.min(14,Math.floor(ex0*.08)));
+  const fy=54,ty=fy+Fh+2+gg,ay=ty+BNH+4+gg,ah=56,tby=ay+ah+4+gg,th=50,cy=tby+th+4+gg,shH=CVH-6-cy;
   const R=(dx,dy,sx,sy,sw,sh,k)=>({dx,dy,dw:sw*k,dh:sh*k,sx,sy,k});
   BNY=ty;AB={ay,ah,tby,th,cy};REGZ={dx:0,dy:fy,dw:596,dh:Fh,sx:FX+VX0,sy:FY,k};
   const kS=596/PWd;PHd=Math.floor(shH/kS);REGS={dx:0,dy:cy,dw:596,dh:PHd*kS,sx:FX+8,sy:POY+4,k:kS};
-  const bh=Math.round(198*1.9),cyc=cy+Math.min(40,Math.max(0,Math.round((shH-bh)/2)));
-  REGC=[R(4,cyc,6,48,146,198,1.9),R(296,cyc,6,374,146,70,2),R(296,cyc+bh-148,6,300,146,74,2)];REG=[REGZ,...REGC];LP={};
+  const bh=Math.round(198*1.9),cyc=cy+Math.min(70,Math.max(0,Math.round((shH-bh)/2)));
+  REGC=[R(4,cyc,6,48,146,198,1.9),R(296,cyc,6,374,146,70,2)];IB={x:294,y:cyc+140+6,w:296,h:cyc+bh-(cyc+140+6)+2};REG=[REGZ,...REGC];LP={};
   bev(g,0,0,CVW,52,'#2a3b42','#47606a','#192428','#11181c');g.fillStyle='#11181c';g.fillRect(0,26,CVW,1);g.fillStyle='#47606a';g.fillRect(0,27,CVW,1);
   g.fillStyle='#140e0a';g.fillRect(0,52,CVW,2);g.fillRect(0,fy+Fh,CVW,2);
   for(const q of REGC){bev(g,q.dx-2,q.dy-2,q.dw+4,q.dh+4,'#5c3c24','#855836','#382212','#140e0a')}}
@@ -602,6 +603,9 @@ function drawTopP(){
  tx((save.stage+1)+'/'+STAGES.length+'  '+(/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+' ('+st.yr+')',6,31,'#f8e6b8','left',2);
  const bx=CVW-6-STAGES.length*4;ctx.fillStyle='#141c20';ctx.fillRect(bx-2,34,STAGES.length*4+3,12);
  for(let q=0;q<STAGES.length;q++){ctx.fillStyle=q<save.stage?'#f8e6b8':q==save.stage?(Math.floor(T*3)%2?'#f8a848':'#c07828'):'#3b4e54';ctx.fillRect(bx+q*4,36,3,8)}}
+function drawInfoP(){if(!IB||ui.tab)return;const{x,y,w,h}=IB;bev(ctx,x,y,w,h,'#14222e','#0a1218','#4a6676','#0a0e12');
+ const mw=w-16,sc=2,out=[];for(const para of String(lastLog||'').split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch,sc)>mw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}
+ const lh=24,n=Math.max(1,Math.floor((h-12)/lh));out.slice(-n).forEach((l,i)=>tx(l,x+8,y+8+i*lh,'#f0e8c8','left',sc,0))}
 function drawTabsP(){const L=AB,gp=3,w=Math.floor((596-12-gp*(TABL.length-1))/TABL.length),y=L.tby,h=L.th;
  TABL.forEach(([id,icn],i)=>{const act=ui.tab==id,x=6+i*(w+gp);
   bev(ctx,x,y,w,h,act?'#8c643c':'#5c4028',act?'#d4a474':'#855e3c','#382414','#140e0a');
@@ -629,7 +633,7 @@ function render(t,dt){THM.on=true;
  if(PORT&&REGZ)REG=ui.tab?[REGS,REGZ]:[REGZ,...REGC];ctx=offCtx;renderLand(t,dt);ctx=mainCtx;
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(bgP,0,0);ctx.setTransform(SC,0,0,SC,0,0);
  for(const g of REG)ctx.drawImage(off,g.sx*SC,g.sy*SC,g.dw/g.k*SC,g.dh/g.k*SC,g.dx,g.dy,g.dw,g.dh);
- if(PORT){THM.on=true;drawTopP();drawTabsP();drawBenchP();drawActionP()}
+ if(PORT){THM.on=true;drawTopP();drawTabsP();drawBenchP();drawActionP();drawInfoP()}
  VW=CVW;VH=CVH;CX=CVW/2;renderOver(t,dt);VW=800;VH=450;CX=FX+W/2}
 // ---------- 루프 ----------
 let last=performance.now(),acc=0,T=0;
