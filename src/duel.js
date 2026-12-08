@@ -60,7 +60,7 @@ function dPos(u,L){const c=u.col,x=u.side=='p'?L.W/2-12-L.px*(c+.5):L.W/2+12+L.p
 function dDmg(a,v,mult){const d=ui.duel;let x=a.atk*a.am*mult*(.92+Math.random()*.16);if(BEATS[a.f]==v.f)x*=1.2;else if(BEATS[v.f]==a.f)x*=.9;
  const mor=dMy(a).mor,vm=dMy(v).mor;if(mor&&mor.atk)x*=1+mor.atk;x*=(1-v.df)*v.tk;if(vm&&vm.tk)x*=1+vm.tk;return Math.max(1,Math.round(x))}
 const DBGN={'steppe':'초원','dusk':'황혼','castle':'성채','river':'강변','camp':'진영','desert':'사막','grassfire':'화공'},DBGK=Object.keys(DBGN),DBGC={};
-function dBg(w,h,k){const key=w+'x'+h+k;if(DBGC[key])return DBGC[key];const o=THM.on;THM.on=false;let c=null;try{c=(window.lookBg||(x=>x))(THM.soften(mkScene(w,h,2,23,k)))}catch(e){c=null}THM.on=o;return DBGC[key]=c}
+function dBg(w,h,k){const key=w+'x'+h+k+'v2';if(DBGC[key])return DBGC[key];const o=THM.on;THM.on=false;let c=null;try{const hf=.18,Hs=Math.round((1-hf)*h/.63),cut=Math.round(.37*Hs-hf*h),sc=THM.soften(mkScene(w,Hs,2,23,k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sc,0,-cut);c=(window.lookBg||(x=>x))(cv)}catch(e){c=null}THM.on=o;return DBGC[key]=c}
 const dFxAdd=(d,o)=>d.fx.push(Object.assign({t:0,T:.4},o));
 function dBurst(d,x,y,n,cols,sp){d.pt=d.pt||[];for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.4+Math.random())*sp;d.pt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.35,g:300,t:0,life:.3+Math.random()*.35,c:cols[i%cols.length],s:2+(Math.random()<.3?1:0)})}}
 const dBody=(v,L)=>{const[x,y]=dPos(v,L);return[x,y-L.z*22]};
