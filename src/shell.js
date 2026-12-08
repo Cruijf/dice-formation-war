@@ -116,7 +116,7 @@ function tapGround(x,y){if(!editing()||!selE)return false;
 function onPress(x,y){ac();
  if(ui.duel){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^(du|cx)/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.conf||ui.set){const re=ui.set?/^st/:/^cf/;for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(re.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
- if(ui.help){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^hp/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
+ if(ui.help){if(seq&&seq.hp){if(seq.phase=='hero'||seq.phase=='pick'||seq.phase=='sil')csSkip(seq);return}for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^hp/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.lobby){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^lb/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.modal){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^modal2?$/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
@@ -685,7 +685,7 @@ function renderLand(t,dt){
  if(!PORT)tx((/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+(endless?'':' ('+st.yr+')'),CX,38,'#3b2414','center',1,0);
  if(!PORT)drawBench();drawTabs()}
 function renderOver(t,dt){
- THM.on=false;if(seq)drawSeq(t);THM.on=true;uxCheck();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
+ THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 세로·와이드 레이아웃 ----------
 const TABL=[['UNIT','tab_UNIT',0,0,1],['SHOP','tab_SHOP',1,0,1],['STAGE','tab_BAG',0,1,1],['RELIC','tab_REL',1,1,1],['FORM','tab_DEF',0,2,2],['CODEX','tab_DEX',1,2,1]];
 // 확대창: 보이는 가로 범위 [a,b]에 맞춰 배치 구역·진영 열 위치를 조정(가로 화면은 원래 값)
