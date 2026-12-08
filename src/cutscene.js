@@ -1,7 +1,7 @@
 // cutscene.js — 영웅 등장 컷신. 페어(A급)는 짧고 단출하게, 트리플(S급)은 6단계 대형 연출.
 // S급 흐름: 조명 속 실루엣 → 하늘 상승 → 우주 → 병종색 오라 폭발 → 화이트아웃 → 방사 광선 속 영웅 공개
 const AURA={1:[255,96,64],2:[196,104,255],3:[255,164,56],4:[80,232,128],5:[72,176,255],6:[255,216,72]};
-const CS_DUR={A:2.6,S:8.8},CS_WHITE=5.6;
+const CS_DUR={A:2.6,S:6.8},CS_WHITE=3.9;
 const SILC={};
 const rgba=(c,a)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(+a).toFixed(3)+')';
 const fr_=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
@@ -23,7 +23,7 @@ function csRays(cx,cy,n,len,rot,col,alpha,wid){if(window.__lowq)n=Math.max(6,n>>
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,alpha);ctx.translate(cx,cy);ctx.rotate(rot);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,-len,-len,len*2,len*2);ctx.restore()}
 window.csPrewarm=function(c){const tr=c.tr,col=AURA[c.f]||[255,220,100],B=csBox(c,tr?.62:.5);csSil(B.S,B.fr,c.f+c.h[0]);
  const R=(n,len,cl,w)=>rayCv(n,Math.round(len/8)*8,cl,w);
- if(tr){R(16,VH*.9,[255,255,255],.03);R(20,VH*1.1,mixw(col,.5),.025);R(28,VH*1.3,col,.04);R(14,VH*1.3,mixw(col,.6),.03);R(36,VH*1.4,[255,240,170],.03);R(18,VH*1.4,mixw(col,.5),.04)}
+ if(tr){R(16,VH*1.3,col,.04);R(24,VH*1.4,[255,240,170],.035);R(12,VH*1.4,mixw(col,.5),.04);csStormBg();csBeam(col);csGlowC(col);csRevBg(col)}
  else{R(24,VH*1.4,[255,230,140],.03);R(18,VH*1.4,mixw(col,.5),.04);R(18,VH,[255,220,120],.04)}};
 function csStar(x,y,r,col,rot){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
 function csSpark(x,y,r,a,col){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(col||[255,255,255],a);ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.18,y-r*.18);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.18,y+r*.18);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.18,y+r*.18);ctx.lineTo(x-r,y);ctx.lineTo(x-r*.18,y-r*.18);ctx.closePath();ctx.fill();ctx.restore()}
@@ -99,10 +99,54 @@ function csReveal(c,u,t,tr,col,B){ // 5) 공개
  if(tr){for(let i=0;i<26;i++){const q=((t*.55+fr_(i,1))%1),x=VW/2+(fr_(i,2)-.5)*VW*.95,y=-10+q*(VH+20);ctx.save();ctx.translate(x,y);ctx.rotate(t*3+i);ctx.fillStyle=['#ff5a50','#ffd850','#58e0ff','#a8ff70','#ff8cf0'][i%5];ctx.fillRect(-3,-2,6,4);ctx.restore()}
   for(let i=0;i<10;i++){const a=t*1.7+i*2.1,r=130+fr_(i,3)*90;csSpark(VW/2+Math.cos(a)*r*1.4,VH*.45+Math.sin(a*1.3)*r*.55,6+fr_(i,4)*9,.5+.5*Math.sin(t*6+i),[255,250,210])}}
  csStars(tr?5:3,VW/2,tr?VH*.1:VH*.17,Math.max(0,u-.12),tr?'#ffd850':'#f0c050',tr?34:30);
- txt((tr?'S급 영웅':'A급 영웅')+' - '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
+ txt((tr?'S':(c.ent&&c.ent.hero&&c.ent.hero.tier)||'A')+'급 영웅 - '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
  csPlate(c,Math.max(0,u-.1)*1.4,tr,col);csQuote(c,u,tr);
  if(tr){const q=clamp01(u*3);ctx.save();ctx.translate(VW*.12,VH*.2);ctx.rotate(-.18);ctx.scale(overshoot(q),overshoot(q));ctx.fillStyle='#b01818';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#ffd850';ctx.lineWidth=4;ctx.stroke();ctx.font='bold 70px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S',2,26);ctx.fillStyle='#fff0a0';ctx.fillText('S',0,24);ctx.restore()}
  if(u<.25){csFlash((.25-u)*2.4)}}
+
+// ===== 트리플(S급) 연출 '천둥 강림': 번개 → 빛기둥 강림 → 폭발 → 공개. 그림자 블러·대형 그라데이션을 매 프레임 만들지 않고 캐시 사용 =====
+const CSC={};
+function csCache(key,fn){key=key+'|'+VW+'x'+VH;let c=CSC[key];if(!c){c=document.createElement('canvas');c.width=VW;c.height=VH;fn(c.getContext('2d'));CSC[key]=c}return c}
+const csStormBg=()=>csCache('storm',g=>{const gr=g.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#07050f');gr.addColorStop(.55,'#241646');gr.addColorStop(1,'#0c0814');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
+ for(let i=0;i<14;i++){const x=fr_(i,1)*VW,y=VH*(.04+fr_(i,2)*.4),r=50+fr_(i,3)*70;g.fillStyle='rgba(70,52,110,'+(.18+fr_(i,4)*.15).toFixed(2)+')';g.beginPath();g.ellipse(x,y,r*1.8,r*.45,0,0,7);g.fill()}
+ g.fillStyle='#120a1c';g.fillRect(0,VH*.8,VW,VH*.2);g.fillStyle='rgba(120,90,160,.25)';g.fillRect(0,VH*.8,VW,2)});
+const csBeam=col=>csCache('beam'+col.join(),g=>{const gr=g.createLinearGradient(0,0,0,VH*.84);gr.addColorStop(0,rgba(mixw(col,.7),.0));gr.addColorStop(.25,rgba(mixw(col,.55),.55));gr.addColorStop(1,rgba(col,.9));g.fillStyle=gr;g.fillRect(VW/2-60,0,120,VH*.84);
+ const gx=g.createLinearGradient(VW/2-60,0,VW/2+60,0);gx.addColorStop(0,'rgba(0,0,0,.9)');gx.addColorStop(.3,'rgba(0,0,0,0)');gx.addColorStop(.7,'rgba(0,0,0,0)');gx.addColorStop(1,'rgba(0,0,0,.9)');g.globalCompositeOperation='destination-out';g.fillStyle=gx;g.fillRect(VW/2-60,0,120,VH*.84)});
+const csGlowC=col=>csCache('glow'+col.join(),g=>{const rg=g.createRadialGradient(VW/2,VH*.52,0,VW/2,VH*.52,VH*.75);rg.addColorStop(0,'rgba(255,255,255,.9)');rg.addColorStop(.25,rgba(mixw(col,.5),.55));rg.addColorStop(1,rgba(col,0));g.fillStyle=rg;g.fillRect(0,0,VW,VH)});
+const csRevBg=col=>csCache('revbg'+col.join(),g=>{const bg=g.createRadialGradient(VW/2,VH*.5,10,VW/2,VH*.5,VH*.9);bg.addColorStop(0,'#fff8d8');bg.addColorStop(.35,rgba(mixw(col,.35),1));bg.addColorStop(1,'#1a0814');g.fillStyle=bg;g.fillRect(0,0,VW,VH)});
+function csBolt(x0,y1,seed,w,col,a){if(a<=0)return;ctx.save();ctx.globalAlpha=Math.min(1,a);ctx.lineJoin='round';const pts=[[x0,0]];let x=x0,y=0,i=0;while(y<y1){y+=20+fr_(i,seed)*30;x+=(fr_(i,seed+3)-.5)*70;pts.push([x,Math.min(y,y1)]);i++}
+ ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=rgba(mixw(col,.3),.55);ctx.lineWidth=w*2.6;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=w;ctx.stroke();ctx.restore()}
+function csStorm(c,pt,t,B,col,F){ // 1) 먹구름과 번개 (0~1.5초)
+ ctx.drawImage(csStormBg(),0,0);
+ ctx.strokeStyle='rgba(170,160,220,.35)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<34;i++){const x=((fr_(i,1)*VW+t*40)%VW),y=((fr_(i,2)*VH+t*520)%VH);ctx.moveTo(x,y);ctx.lineTo(x-4,y+14)}ctx.stroke();
+ const K=[[.25,.28],[.7,.62],[1.15,.5]];let fl=0;
+ K.forEach(([ts,px],i)=>{const d=pt-ts;if(d>=0&&d<.4){if(!F['s'+i]){F['s'+i]=1;sfx(i==2?'boom':'clash');shk=Math.max(shk,4+i*3)}csBolt(VW*px,VH*.8,10+i*7,3+i,col,1-d/.4);fl=Math.max(fl,(1-d/.4)*(.25+i*.12))}});
+ if(pt>1.1){const a=clamp01((pt-1.1)*2.6),sil=csSil(B.S,B.fr,c.f+c.h[0]);ctx.globalAlpha=a;csDrawSil(sil,B.fr,VW/2,VH*.8,Math.max(2,Math.round(B.z*.88)));ctx.globalAlpha=1}
+ if(fl>0)csFlash(fl)}
+function csDescend(c,u,t,B,col){ // 2) 빛기둥 속 강림 (1.5~3.1초)
+ ctx.drawImage(csStormBg(),0,0);
+ const k=easeOut(clamp01(u*1.6));ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55+.4*k;const bw=VW*.45*(.35+.65*k);ctx.drawImage(csBeam(col),VW/2-60,0,120,VH*.84,VW/2-bw/2,0,bw,VH*.84);ctx.restore();
+ for(let r=0;r<3;r++){const q=((u*1.5+r*.33)%1);ctx.strokeStyle=rgba(mixw(col,.5),(1-q)*.7);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(VW/2,VH*.8,30+q*VW*.4,8+q*VH*.12,0,0,7);ctx.stroke()}
+ const y=VH*(.25+.55*easeOut(clamp01(u*1.15))),sil=csSil(B.S,B.fr,c.f+c.h[0]);csDrawSil(sil,B.fr,VW/2,y,Math.max(2,Math.round(B.z*(.88+.12*u))));csEyes(B.fr,VW/2,y,Math.max(2,Math.round(B.z*.9)),.8+u,[255,255,255]);
+ ctx.fillStyle=rgba(mixw(col,.6),.8);for(let i=0;i<22;i++){const q=((t*(.5+fr_(i,1))+fr_(i,2))%1),x=VW/2+(fr_(i,3)-.5)*VW*.3*(.4+q),yy=VH*.82-q*VH*.8;ctx.fillRect(x,yy,2,2+(i%2))}
+ if(u>.82)csFlash((u-.82)/.18*.7)}
+function csBurst2(c,u,t,B,col){ // 3) 병종색 폭발 (3.1~3.9초)
+ ctx.fillStyle='#060410';ctx.fillRect(0,0,VW,VH);ctx.save();ctx.globalAlpha=.55+.45*u;ctx.drawImage(csGlowC(col),0,0);ctx.restore();
+ csRays(VW/2,VH*.52,16,VH*1.3,t*(.6+u*2),col,.4,.04);
+ const sil=csSil(B.S,B.fr,c.f+c.h[0]),z=Math.max(2,Math.round(B.z*(1+u*.15)));csDrawSil(sil,B.fr,VW/2,VH*.8,z);csEyes(B.fr,VW/2,VH*.8,z,2+u*2,[255,255,255]);
+ csFlash(u>.5?(u-.5)*2:0)}
+function csRevealS(c,u,t,col,B){ // 4) 공개 (3.9초~)
+ ctx.drawImage(csRevBg(col),0,0);
+ csRays(VW/2,VH*.5,24,VH*1.4,t*.35,[255,240,170],.45,.035);csRays(VW/2,VH*.5,12,VH*1.4,-t*.5,mixw(col,.5),.3,.04);
+ ctx.save();ctx.globalAlpha=.8;ctx.drawImage(csGlowC(col),0,0);ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(VW/2,VH*.7,B.fr[2]*B.z*.35,12,0,0,7);ctx.fill();
+ const sc=overshoot(u*2.6)*(1+.012*Math.sin(t*3)),z=Math.max(2,B.z*sc),by=VH*.7;csDraw(B.S,B.fr,VW/2,by,Math.round(z*2)/2);if(u<.12)csDraw(B.S,B.fr,VW/2,by,Math.round(z*2)/2,1);
+ const pal=['#ff5a50','#ffd850','#58e0ff','#a8ff70','#ff8cf0'];for(let i=0;i<16;i++){const q=((t*.55+fr_(i,1))%1);ctx.fillStyle=pal[i%5];ctx.fillRect(VW/2+(fr_(i,2)-.5)*VW*.95,-10+q*(VH+20),6,4)}
+ csStars(5,VW/2,VH*.1,Math.max(0,u-.12),'#ffd850',34);
+ txt('S급 영웅 - '+TYPES[c.f].n,VW/2,VH*.1+52,24,'#fff0a0');
+ csPlate(c,Math.max(0,u-.1)*1.4,true,col);csQuote(c,u,true);
+ {const q=clamp01(u*3);ctx.save();ctx.translate(VW*.12,VH*.2);ctx.rotate(-.18);ctx.scale(overshoot(q),overshoot(q));ctx.fillStyle='#b01818';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#ffd850';ctx.lineWidth=4;ctx.stroke();ctx.font='bold 70px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S',2,26);ctx.fillStyle='#fff0a0';ctx.fillText('S',0,24);ctx.restore()}
+ if(u<.25)csFlash((.25-u)*2.4)}
 function mixc2(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
 // ----------------------------------------------------------------
 window.csHint=(t)=>{ctx.save();ctx.globalAlpha=.55+.45*Math.sin(t*5);txt('화면을 눌러 계속',VW-120,VH-58,16,'#fff6c8');ctx.restore()};
@@ -118,18 +162,15 @@ window.drawHeroSeq=function(s,t){const c=s.cur,tr=c.tr,col=AURA[c.f]||[255,220,1
   const u=clamp01(pt/CS_DUR.A);csReveal(c,clamp01(pt/1.2),t,false,col,B);csBars(bars);
   if(pt>CS_DUR.A-.3){csFlash(0)}if(s.wait)csHint(t);ctx.restore();return}
  // ===== S급 =====
- const spotE=1.3,skyE=3.0,spaceE=4.4,burstE=5.4;
  if(!s.fl){s.fl={}}
- const F=s.fl;
- if(pt<spotE){if(!F.a){F.a=1;sfx('charge')}csSpot(c,pt/spotE,t,B)}
- else if(pt<skyE){if(!F.b){F.b=1;sfx('reveal');shk=Math.max(shk,6)}csSky(c,(pt-spotE)/(skyE-spotE),t,B,col)}
- else if(pt<spaceE){if(!F.c){F.c=1;sfx('horn');shk=Math.max(shk,8)}csSpace(c,(pt-skyE)/(spaceE-skyE),t,B,col)}
- else if(pt<CS_WHITE){if(!F.d){F.d=1;sfx('boom');shk=Math.max(shk,16)}csBurst(c,(pt-spaceE)/(CS_WHITE-spaceE),t,B,col)}
+ const F=s.fl,stE=1.5,beE=3.1;
+ if(pt<stE){if(!F.a){F.a=1;sfx('charge')}csStorm(c,pt,t,B,col,F)}
+ else if(pt<beE){if(!F.b){F.b=1;sfx('horn');shk=Math.max(shk,8)}csDescend(c,(pt-stE)/(beE-stE),t,B,col)}
+ else if(pt<CS_WHITE){if(!F.d){F.d=1;sfx('boom');shk=Math.max(shk,16)}csBurst2(c,(pt-beE)/(CS_WHITE-beE),t,B,col)}
  else{if(!F.e){F.e=1;sfx('fanfare');sfx('win');shk=Math.max(shk,18)}
-  const u=(pt-CS_WHITE)/(CS_DUR.S-CS_WHITE),shake=Math.max(0,.5-(pt-CS_WHITE))*14;if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);csReveal(c,clamp01(u),t,true,col,B);
+  const u=(pt-CS_WHITE)/(CS_DUR.S-CS_WHITE),shake=Math.max(0,.5-(pt-CS_WHITE))*14;if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);csRevealS(c,clamp01(u),t,col,B);
   csFlash(Math.max(0,.45-(pt-CS_WHITE)*1.6))}
- // 장면 전환 번쩍임
- for(const b of[spotE,skyE,spaceE])csFlash(Math.max(0,.55-Math.abs(pt-b)*3.2));
+ csFlash(Math.max(0,.4-Math.abs(pt-stE)*3));
  if(s.wait)csHint(t);ctx.restore()};
 
 // ===== 영웅 추첨 회전판: 후보를 보여 주고 감속하며 돌다가 당첨 =====

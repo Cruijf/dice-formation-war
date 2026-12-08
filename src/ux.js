@@ -18,11 +18,11 @@ function uxCheck(){if(!save.ux||save.ux.all||ui.lobby||endless)return;
 function uxTip(){if(!save.tut||endless||save.runs>=3||(save.set&&save.set.t))return null;
  const cnt={};let tot=0;for(const q of enemyP)if(!q.hero){cnt[q.f]=(cnt[q.f]||0)+q.n;tot+=q.n}
  let E=0,m=0;for(const f in cnt)if(cnt[f]>m){m=cnt[f];E=+f}
- if(mode=='edit'&&army.length>=3&&!formOf(pv))return'진형을 쓰면 배치가 쉬워지고 효과도 붙어요';
+ if(mode=='edit')return null;
  if(E&&m>=tot*.5)return'적은 '+TYPES[E].n+' 위주예요 · '+LOSERS(E).map(f=>TYPES[f].n).join('·')+'이 잘 맞아요';
  return null}
 function drawUx(dt){bigOff=1;try{
- const ty=PORT?58:49;let s=null,col='#ffe890';
+ const ty=PORT?AB.ay-26:FY+H-38;let s=null,col='#ffe890';
  if(uxToast){uxToast.t+=dt;if(uxToast.t>4.5)uxToast=null;else s=uxToast.txt}
  if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
  if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),x=CX-w/2;
