@@ -113,12 +113,13 @@ function tapEnt(b){if(!editing())return false;
 function tapGround(x,y){if(!editing()||!selE)return false;
  const[fx,fy]=IP(x-FX,y-FY),p=freeSpot(fx,fy,selE);selE.x=p[0];selE.y=p[1];selE=null;sfx('pop');renderUI();return true}
 function onPress(x,y){ac();
+ if(ui.duel){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^du/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.lobby){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^lb/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.modal){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^modal2?$/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
  for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^(rl\d+|sy\d+|dh)$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
  if(selE)selE=null;else if(ui.tab)ui.tab=null}
-const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest||ui.lobby);
+const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest||ui.lobby||ui.duel);
 function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CVW,y=(e.clientY-r.top)/r.height*CVH;
  if(!OFF||ovlOn())return[x,y];
  if(drag){const g=REGZ;return[g.sx+(x-g.dx)/g.k,g.sy+(y-g.dy)/(g.ky||g.k)]}
@@ -127,7 +128,7 @@ function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.wi
 const hitN=(x,y,w,h,fn,id)=>hit(x+2000,y+2000,w,h,fn,id);
 const topHit=(x,y)=>{for(let i=hits.length-1;i>=0;i--)if(inR(hits[i],x,y))return hits[i];return null};
 let drag=null,relPress=null,synTip=-1;
-screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();mobStart();if(ui.lobby||ui.modal){onPress(x,y);e.preventDefault();return}if(banner&&banner.hold&&banner.t>.25){banner=null;sfx('tick',6);e.preventDefault();return}if(seq&&(seq.phase=='hero'||seq.phase=='pick')){csSkip(seq);return}
+screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();mobStart();if(ui.lobby||ui.modal||ui.duel){onPress(x,y);e.preventDefault();return}if(banner&&banner.hold&&banner.t>.25){banner=null;sfx('tick',6);e.preventDefault();return}if(seq&&(seq.phase=='hero'||seq.phase=='pick')){csSkip(seq);return}
  if(editing()){const h=topHit(x,y);if(h&&h.id&&h.id.startsWith('sq')){const q=pv.find(s=>'sq'+s.id==h.id);if(q){const[fx,fy]=IP(x-FX,y-FY);drag={ent:q.ent,x0:x,y0:y,moved:false,ox:q.ent.x-fx,oy:q.ent.y-fy};try{screen.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}}}
  onPress(x,y);e.preventDefault()});
 screen.addEventListener('pointermove',e=>{const[x,y]=pos(e);
@@ -312,7 +313,7 @@ function renderField(t,dt){
  if(ed){const by=Math.round(Math.sin(t*6)*1.5);if(selE){const q=pv.find(s=>s.ent===selE),b=q&&squadBox(q);if(b){const cx=Math.round((b[0]+b[1])/2),ay=Math.round(b[2])-(q.hero?54:q.f==1?40:34)+by;ctx.fillStyle='#000';ctx.fillRect(cx-4,ay,9,3);ctx.fillRect(cx-3,ay+3,7,2);ctx.fillRect(cx-2,ay+5,5,2);ctx.fillRect(cx-1,ay+7,3,1);ctx.fillStyle='#ffe060';ctx.fillRect(cx-3,ay+1,7,1);ctx.fillRect(cx-2,ay+2,5,2);ctx.fillRect(cx-1,ay+4,3,2)}}}
  if(!prep){let a=0,b=0,am=1,bm=1;for(const q of squads){const s=q.figs.reduce((x,f)=>x+(f.dead||f.gone?0:f.hp),0);if(q.side=='p'){a+=s;am+=q.hpMax}else{b+=s;bm+=q.hpMax}}
   teamR=clamp(a/am,0,1);const bx=Math.round(W/2-70);ctx.fillStyle='#000';ctx.fillRect(bx-1,3,142,9);ctx.fillStyle='#4a7ee0';const wa=Math.round(69*clamp(a/am,0,1));ctx.fillRect(bx+70-wa,5,wa,5);ctx.fillStyle='#d84a4a';const wb=Math.round(69*clamp(b/bm,0,1));ctx.fillRect(bx+71,5,wb,5);ctx.fillStyle='#fff';ctx.fillRect(bx+70,3,1,9)}
- if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 끌어 배치한 뒤 전투 개시!',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
+ if(PORT){}else if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 끌어 배치한 뒤 전투 개시!',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&rd.stage=='hold'&&!seq)tx('다시 굴릴 주사위를 눌러 선택한 뒤 다시 굴리기 또는 확정',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&!reels.some(r=>r.val)&&rd.idx==0&&!seq)tx('주사위를 굴려 병력을 모으세요',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  {const L=(prep?army:squads.filter(q=>q.side=='p')),chips=[...synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)).chips,...unitSyn(L).chips];if(synTip>=chips.length)synTip=-1;
@@ -328,7 +329,7 @@ if(phase=='battle'&&endless)tx('웨이브 '+endless.w,W/2,32,'#ffe890','center',
     txt(banner.sub,W/2,H/2-114,22,'#ffd890');txt(banner.txt,W/2,H/2-76,36*(.7+z*.3),'#fff');
     txtH(banner.sub2,W/2,H/2-38,'#ffe890');(banner.sub5||[]).forEach((l,n)=>txtH(l,W/2,H/2-12+n*20,'#f4e6cc'));
     if(k>.5){ctx.globalAlpha=.55+.45*Math.sin(k*5);txtH('화면을 눌러 시작',W/2,H/2+44,'#fff4d8')}ctx.globalAlpha=1}
-   else{txt(banner.txt,W/2,H/2-22,banner.big?34:26*(.6+z*.4),banner.big?(result&&result.win?'#ffd040':'#ff6060'):'#fff');if(banner.sub)txt(banner.sub,W/2,H/2+4,10,'#ffe890');ctx.globalAlpha=1}}}
+   else if(PORT&&(banner.txt=='찬스!'||banner.txt=='리치!')){ctx.globalAlpha=1}else{txt(banner.txt,W/2,H/2-22,banner.big?34:26*(.6+z*.4),banner.big?(result&&result.win?'#ffd040':'#ff6060'):'#fff');if(banner.sub)txt(banner.sub,W/2,H/2+4,10,'#ffe890');ctx.globalAlpha=1}}}
  ctx.restore();
  // 부대 터치 영역(진형 수정 중)
  if(ed)for(const q of [...pv].sort((a,b)=>a.my-b.my)){const b=squadBox(q);if(!b)continue;const top=b[2]-(q.hero?46:q.f==1?32:28),bx=Math.round(b[0]-12),bw=Math.round(b[1]-b[0])+24;hit(FX+bx,FY+Math.round(top),Math.max(bw,28),Math.round(b[3]-top)+8,()=>tapEnt(q.ent),'sq'+q.id)}
@@ -533,11 +534,12 @@ function lobbyWipe(){if(performance.now()-lbConfT>3000)lbConf=0;if(lbConf!=2){lb
 function drawLobby(dt){const L=ui.lobby;if(!L)return;L.t+=dt;if(lbConf&&performance.now()-lbConfT>3000)lbConf=0;
  ctx.fillStyle='rgba(14,9,6,.95)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'lbbg');
  const S=PORT?1.75:1.05,oy=VH/2,T=L.t;ctx.save();ctx.translate(CX,oy);ctx.scale(S,S);ctx.translate(-CX,-oy);
- const top=oy-128;txt('주사위 진형전',CX,top+4,30,'#ffd040');tx('삼국지 도트 전술  ·  주사위로 병력을 모아 진형으로 싸운다',CX,top+40,'#cdb98f','center',1,0);
+ const top=oy-150;txt('주사위 진형전',CX,top+4,30,'#ffd040');tx('삼국지 도트 전술  ·  주사위로 병력을 모아 진형으로 싸운다',CX,top+40,'#cdb98f','center',1,0);
  const bw=230,bh=40,bx=CX-bw/2;let by=top+66;const regs=[];
  const B=(lab,sub,c1,c2,fn,id,hot)=>{bev(ctx,bx,by,bw,bh,c1,c2,'#2a180c','#100804');if(hot&&Math.floor(T*2)%2){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx+2,by+2,bw-4,bh-4)}
   tx(lab,CX,by+8,'#fff4d8','center',1,0);tx(sub,CX,by+23,'#ffe8b0','center',1,0);regs.push([bx,by,bw,bh,fn,id]);by+=bh+8};
  const prog=save.stage>0||save.best>0||save.runs>0;B(prog?'이어서 하기':'시작하기',prog?'스토리 모드 · 스테이지 '+(save.stage+1)+' / '+STAGES.length:'스토리 모드 · 새 원정 시작','#2c7a38','#58c868',lobbyStory,'lbstory',1);
+ B('영웅 대결','샘플 · 영웅 5대5 진형전 + 일기토','#8a2a38','#c85868',()=>{ui.lobby=null;ui.duel=dNew();sfx('horn')},'lbduel');
  B('무제한 모드','끝없는 웨이브 · 최고 웨이브 '+(save.endBest||0)+' · 보상 없음','#7a4a2a','#b07a4e',lobbyEndless,'lbend');
  B(lbConf==1?'정말 처음부터? 한 번 더 누르세요':'처음부터 하기',lbConf==1?'지금 원정을 버리고 스테이지 1부터':'스테이지 1부터 다시 · 공훈·강화·도감 유지','#6a4a8a','#9a78c0',lobbyRestart,'lbrestart');
  by+=2;const sw=190,sx=CX-sw/2;bev(ctx,sx,by,sw,18,lbConf==2?'#a83030':'#4a3c34',lbConf==2?'#d85850':'#6a5a50','#201410','#100804');tx(lbConf==2?'모든 기록이 삭제됩니다! 한 번 더':'전체 초기화 (모든 기록 삭제)',CX,by+5,'#e8d8c8','center',1,0);regs.push([sx,by,sw,18,lobbyWipe,'lbwipe']);
@@ -607,7 +609,7 @@ function renderLand(t,dt){
  if(!PORT)tx((/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+(endless?'':' ('+st.yr+')'),CX,38,'#3b2414','center',1,0);
  if(!PORT)drawBench();drawTabs()}
 function renderOver(t,dt){
- THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);drawRelicPick(dt);drawLobby(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
+ THM.on=false;if(seq)drawSeq(t);THM.on=true;drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawDuel(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 세로·와이드 레이아웃 ----------
 const TABL=[['UNIT','tab_UNIT',0,0,1],['SHOP','tab_SHOP',1,0,1],['STAGE','tab_BAG',0,1,1],['RELIC','tab_REL',1,1,1],['FORM','tab_DEF',0,2,2],['CODEX','tab_DEX',1,2,1]];
 // 확대창: 보이는 가로 범위 [a,b]에 맞춰 배치 구역·진영 열 위치를 조정(가로 화면은 원래 값)
@@ -649,10 +651,11 @@ function drawInfoP(){if(!IB||ui.tab)return;const{x,y,w,h}=IB;bev(ctx,x,y,w,h,'#1
   tx('상성 우세 +50% / 열세 -30% 피해',x+8,y+h-34,'#ffe890','left',1,0);tx('주사위 눈 = 병사 수 (1기병 ~ 6궁병)',x+8,y+h-20,'#ffe890','left',1,0);return}
  const mw=w-16,sc=2,out=[];for(const para of String(lastLog||'').split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch,sc)>mw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}
  const lh=24,n=5;out.slice(-n).forEach((l,i)=>tx(l,x+8,y+8+i*lh,'#f0e8c8','left',sc,0));
- const ay=y+8+Math.max(2,Math.min(n,out.length))*lh+8;ctx.fillStyle='#4a6676';ctx.fillRect(x+6,ay-4,w-12,1);tx('부대 '+army.length,x+8,ay+2,'#ffd040','left',1,0);
- const cw2=(w-16)/2,ent=[...army].sort((a,b)=>(b.hero?1:0)-(a.hero?1:0)||(b.tier||0)-(a.tier||0));
- ent.slice(0,Math.floor((y+h-24-(ay+18))/22)*2).forEach((e,i)=>{const cx=x+8+(i%2)*cw2,cy=ay+18+Math.floor(i/2)*22;ctx.drawImage(PS['w'+e.f],cx,cy,18,18);
-  tx(e.hero?e.hero.name:TYPES[e.f].n+' '+(TIERN[e.tier||0]||''),cx+22,cy+1,e.hero?'#ffd040':'#d8e4ec','left',1,0);tx(e.hero?'영웅':'x'+e.n,cx+22,cy+11,'#8aa4b4','left',1,0)});
+ const ay=y+8+Math.max(2,Math.min(n,out.length))*lh+8;ctx.fillStyle='#4a6676';ctx.fillRect(x+6,ay-4,w-12,1);tx('부대 '+army.length,x+8,ay,'#ffd040','left',2,0);
+ const ent=[...army].sort((a,b)=>(b.hero?1:0)-(a.hero?1:0)||(b.tier||0)-(a.tier||0)),rh=30,cap=Math.max(1,Math.floor((y+h-24-(ay+22))/rh));
+ ent.slice(0,ent.length>cap?cap-1:cap).forEach((e,i)=>{const cy=ay+22+i*rh;ctx.drawImage(PS['w'+e.f],x+8,cy+1,24,24);
+  tx(e.hero?e.hero.name:TYPES[e.f].n+' '+(TIERN[e.tier||0]||''),x+40,cy+1,e.hero?'#ffd040':'#e4eef6','left',2,0);tx(e.hero?(e.hero.tier=='S'?'S급':'A급'):'x'+e.n,x+w-10,cy+3,e.hero?'#ffd040':'#9ac8e8','right',2,0)});
+ if(ent.length>cap)tx('외 '+(ent.length-cap+1)+'부대',x+44,ay+22+(cap-1)*rh+9,'#8aa4b4','left',1,0);
  if(!army.length)tx('아직 부대가 없습니다',x+8,ay+22,'#6a8696','left',1,0);
  tx('주사위 판을 꾹 누르면 병종 상성 설명',x+w/2,y+h-14,'#6a8696','center',1,0)}
 function drawTabsP(){const L=AB,gp=3,w=Math.floor((596-12-gp*(TABL.length-1))/TABL.length),y=L.tby,h=L.th;
