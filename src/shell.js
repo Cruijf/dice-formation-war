@@ -116,7 +116,7 @@ function onPress(x,y){ac();
  if(ui.lobby){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^lb/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.modal){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^modal2?$/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
- for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^(rl|sy)\d+$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
+ for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^(rl\d+|sy\d+|dh)$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
  if(selE)selE=null;else if(ui.tab)ui.tab=null}
 const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest||ui.lobby);
 function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CVW,y=(e.clientY-r.top)/r.height*CVH;
@@ -235,6 +235,7 @@ function drawTop(){
 // ---------- 트레이 ----------
 function drawTray(t){
  drawFloor(t);
+ hit(15,57,128,122,()=>true,'dh');
  const tot=st.r;for(let i=0;i<tot;i++){const px=79-(tot*12-4)/2+i*12,py=226,a=i<rollsLeft;ctx.fillStyle='#1c120a';ctx.fillRect(px,py,8,8);ctx.fillStyle=a?'#e8d8b8':'#4a3220';ctx.fillRect(px+1,py+1,6,6);if(a){ctx.fillStyle='#fff';ctx.fillRect(px+2,py+2,2,2)}}
  tx('남은 주사위 '+rollsLeft,79,238,'#f4e6cc','center');
  if(mode=='edit'){}
@@ -609,13 +610,13 @@ function bakeLayout(){
  if(!PORT){HY=0;setCam(0,596);const ox=Math.floor((CVW-800)/2);REG=[{dx:ox,dy:0,dw:800,dh:450,sx:0,sy:0,k:1}];LP=null;
   g.fillStyle='#140e0a';g.fillRect(ox-3,0,3,CVH);g.fillRect(ox+800,0,3,CVH)}
  else{HY=18;const kt=1,sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);setCam(Math.max(0,Math.round(292-sw/2)),Math.max(0,Math.round(292-sw/2))+sw);
-  const bh0=Math.round(198*1.9),ex0=CVH-(54+Fh+2+4+56+4+50+4+bh0+6),fe=Math.max(0,Math.min(Math.round(Fh*.36),ex0-16)),Fd=Fh+fe,ky=Fd/356,gg=Math.max(0,Math.min(26,Math.floor((ex0-fe)/5)));BNH=0;
-  const fy=54,ty=fy+Fd+2,ay=ty+4+gg,ah=56,tby=ay+ah+4+gg,th=50,cy=tby+th+4+gg,shH=CVH-6-cy;
+  const bh0=Math.round(198*1.9),ex0=CVH-(54+Fh+2+4+56+4+50+4+bh0+6),fe=Math.max(0,Math.min(Math.round(Fh*.46),ex0-16)),Fd=Fh+fe,ky=Fd/356,gg=Math.max(0,Math.min(30,Math.floor((ex0-fe)/6)));BNH=0;
+  const fy=54,ty=fy+Fd+2,ay=ty+4+gg,ah=56,th=50,cy=ay+ah+4+gg,tby=CVH-6-th,shH=tby-4-cy;
   const R=(dx,dy,sx,sy,sw,sh,k)=>({dx,dy,dw:sw*k,dh:sh*k,sx,sy,k});
   BNY=ty;AB={ay,ah,tby,th,cy};REGZ={dx:0,dy:fy,dw:596,dh:Fd,sx:FX+VX0,sy:FY,k,ky};
   const kS=596/PWd;PHd=Math.floor(shH/kS);REGS={dx:0,dy:cy,dw:596,dh:PHd*kS,sx:FX+8,sy:POY+4,k:kS};
-  const bh=Math.round(198*1.9),cyc=cy+Math.min(90,Math.max(0,Math.round((shH-bh)/2)));
-  REGC=[R(4,cyc,6,48,146,198,1.9),R(296,cyc,6,374,146,70,2)];IB={x:294,y:cyc+140+6,w:296,h:cyc+bh-(cyc+140+6)+2};REG=[REGZ,...REGC];LP={};
+  const bh=Math.round(198*1.9),cyc=cy+Math.max(0,Math.round((shH-bh)/2));
+  REGC=[R(4,cyc,6,48,146,198,1.9)];IB={x:290,y:cyc-2,w:300,h:bh+4};REG=[REGZ,...REGC];LP={};
   bev(g,0,0,CVW,52,'#2a3b42','#47606a','#192428','#11181c');g.fillStyle='#11181c';g.fillRect(0,26,CVW,1);g.fillStyle='#47606a';g.fillRect(0,27,CVW,1);
   g.fillStyle='#140e0a';g.fillRect(0,52,CVW,2);g.fillRect(0,fy+Fd,CVW,2);
   for(const q of REGC){bev(g,q.dx-2,q.dy-2,q.dw+4,q.dh+4,'#5c3c24','#855836','#382212','#140e0a')}}
@@ -632,8 +633,13 @@ function topBtnsP(){const y=28,h=22,B=(x,w,l,f,hi,lo,fn,id)=>{bev(ctx,x,y,w,h,f,
  let x=CVW-6;x-=44;B(x,44,muted?'끔':'소리','#3a4a50','#5a7078','#1c2a30',()=>{muted=!muted},'mute');x-=44;B(x,40,'X'+speed,'#3a4a50','#5a7078','#1c2a30',()=>{speed=speed==1?2:speed==2?4:1},'speed');
  if(phase=='prep'&&!seq){x-=48;B(x,44,'로비','#5a6a8a','#8a9ac0','#2a2a3a',()=>{ui.lobby={t:0}},'tolobby')}}
 function drawInfoP(){if(!IB||ui.tab)return;const{x,y,w,h}=IB;bev(ctx,x,y,w,h,'#14222e','#0a1218','#4a6676','#0a0e12');
+ if((relPress&&relPress.h.id=='dh'&&performance.now()-relPress.t>=420)||hov=='dh'){tx('병종 상성',x+8,y+8,'#ffd040','left',2,0);
+  for(let f=1;f<=6;f++){const lo=Object.keys(BEATS).find(k=>BEATS[k]==f),yy=y+40+(f-1)*36;ctx.drawImage(PS['w'+f],x+8,yy,20,20);
+   tx(f+'기 '+TYPES[f].n,x+34,yy,'#f0e8c8','left',1,0);tx('강함 '+TYPES[BEATS[f]].n+' · 약함 '+TYPES[lo].n,x+34,yy+13,'#9ac8e8','left',1,0)}
+  [['연노병','곧은 사격, 창병 방패에 막힘'],['궁병','곡사, 후열에서 지원'],['기병','우회 돌격, 궁병을 잡음']].forEach((l,i)=>tx(l[0]+': '+l[1],x+8,y+252+i*14,'#d8c8a8','left',1,0));
+  tx('주사위 눈 = 병사 수',x+8,y+h-34,'#ffe890','left',1,0);tx('1기병 2극병 3검병 4연노 5창병 6궁병',x+8,y+h-20,'#ffe890','left',1,0);return}
  const mw=w-16,sc=2,out=[];for(const para of String(lastLog||'').split('\n')){let cur='';for(const ch of para){if(PIX.width(cur+ch,sc)>mw){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}
- const lh=24,n=Math.max(1,Math.floor((h-12)/lh));out.slice(-n).forEach((l,i)=>tx(l,x+8,y+8+i*lh,'#f0e8c8','left',sc,0))}
+ const lh=24,n=Math.max(1,Math.floor((h-34)/lh));out.slice(-n).forEach((l,i)=>tx(l,x+8,y+8+i*lh,'#f0e8c8','left',sc,0));tx('주사위 판을 꾹 누르면 병종 설명',x+w/2,y+h-16,'#6a8696','center',1,0)}
 function drawTabsP(){const L=AB,gp=3,w=Math.floor((596-12-gp*(TABL.length-1))/TABL.length),y=L.tby,h=L.th;
  TABL.forEach(([id,icn],i)=>{const act=ui.tab==id,x=6+i*(w+gp);
   bev(ctx,x,y,w,h,act?'#8c643c':'#5c4028',act?'#d4a474':'#855e3c','#382414','#140e0a');
