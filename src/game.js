@@ -445,7 +445,7 @@ function throwDie(i,isRR){
 function bounceFx(r,k){const dx=r.dx;sfx('bounce',k);tshk=Math.max(tshk,[4,2.5,1.5,1][k]||1);
  for(let n=0;n<(k==0?10:5);n++)tparts.push({x:dx.x,y:dx.y+dx.sz*.3,vx:rnd(-50,50),vy:rnd(-40,-8),g:120,life:.35,max:.35,col:n%2?'#d8c898':'#a89870'});
  tparts.push({ring:1,x:dx.x,y:dx.y+dx.sz*.35,r:3,dr:50,life:.3,max:.3})}
-function updReels(dt){if(rd&&rd.auto>0){rd.auto-=dt;if(rd.auto<=0&&rd.queue.length&&!reels.some(r=>r.sp))throwDie(rd.queue.shift(),true)}for(const r of reels){const s=r.sp;if(!s){r.glow=Math.max(0,r.glow-dt);continue}const dx=r.dx;
+function updReels(dt){if(rd&&rd.stage=='fin'&&!reels.some(r=>r.sp)){rd.fin-=dt;if(rd.fin<=0){rd.stage='fin2';endRound()}}if(rd&&rd.auto>0){rd.auto-=dt;if(rd.auto<=0&&rd.queue.length&&!reels.some(r=>r.sp))throwDie(rd.queue.shift(),true)}for(const r of reels){const s=r.sp;if(!s){r.glow=Math.max(0,r.glow-dt);continue}const dx=r.dx;
  if(s.ph=='fly'){s.t+=dt;const u=Math.min(1,s.t/s.Tf);
   let t=s.t,k=0,acc=0;while(k<s.segs.length&&t>acc+s.segs[k]){acc+=s.segs[k];k++}
   if(k!=s.seg&&s.t<s.Tf){s.seg=k;bounceFx(r,k-1)}
@@ -476,6 +476,8 @@ function onStop(i,v){const r=reels[i];r.val=v;r.glow=1;rd.vals[i]=v;sfx('thud');
  if(rd.stage=='rr'){if(rd.queue.length)rd.auto=.5;else enterHold();return}
  rd.idx++;if(rd.idx>=st.d)enterHold()}
 function enterHold(){const d=st.d;
+ const c0={};for(let i=0;i<d;i++)c0[reels[i].val]=(c0[reels[i].val]||0)+1;const best0=d>=2?Math.max(...Object.values(c0)):0;
+ if(d>=2&&best0>=2&&(best0>=d||rd.rr<=0)){rd.stage='fin';rd.fin=1.5;rd.auto=0;sfx(best0>=3?'reveal':'chime');lastLog=(best0>=3?'트리플':'페어')+' 완성!';return}
  if(d>=2&&rd.rr>0){rd.stage='hold';rd.hold=[];rd.auto=0;const c={};for(let i=0;i<d;i++)c[reels[i].val]=(c[reels[i].val]||0)+1;
   const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'트리플':'페어')+' 완성! 이대로 확정하세요.':best>=2?'페어! 다른 눈 주사위를 눌러 다시 굴리세요.':'다시 굴릴 주사위를 누르세요.')+'\n다시 굴리기은 스테이지당 1회'}
  else endRound()}
@@ -498,9 +500,10 @@ function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val
  if(q.length){for(const it of q)if(!it.direct)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){if(endless)endless.chosen=null;rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
 function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'진형 배치!',sub:'부대를 끌어 위치를 바꾸세요'};sfx('horn');lastLog='마우스나 터치로 부대를\n배치 구역에 끌어 놓고\n전투 개시를 누르세요.'}
-function csNext(s){s.wait=false;s.go=false;const c=s.queue.shift();if(c.direct){dropHero(c);sfx('pop');if(s.queue.length)csNext(s);else{seq=null;fireHeroFx();afterRound()}return}if(c.tr||csPool(c).length<=1){s.phase='hero';s.cur=c;s.pt=0;s.fl={};s.sfxA=0}else csStartPick(s,c)}
+function csNext(s){s.wait=false;s.go=false;const c=s.queue.shift();if(c.direct){dropHero(c);sfx('pop');if(s.queue.length)csNext(s);else{seq=null;fireHeroFx();afterRound()}return}if(c.tr){s.phase='hero';s.cur=c;s.pt=0;s.fl={};s.sfxA=0}else if(csPool(c).length<=1){s.phase='sil';s.cur=c;s.pt=0;s.fl={};s.sfxA=0;sfx('charge')}else csStartPick(s,c)}
 function updSeq(dt){const s=seq;s.pt+=dt;
- if(s.phase=='hype'&&s.pt>1.1){csNext(s);shk=10}
+ if(s.phase=='hype'&&s.pt>.8){csNext(s);shk=10}
+ else if(s.phase=='sil'&&s.pt>1.6){s.phase='hero';s.pt=0;s.fl={};s.sfxA=0;shk=8}
  else if(s.phase=='pick'&&s.pt>s.pickDur){s.pt=s.pickDur;s.wait=true;if(s.go){s.phase='hero';s.pt=0;s.fl={};s.sfxA=0;s.wait=false;s.go=false}}
  else if(s.phase=='hero'&&s.pt>csDuration(s.cur)){s.pt=csDuration(s.cur);s.wait=true;if(s.go){s.wait=false;s.go=false;dropHero(s.cur);if(s.queue.length){csNext(s)}else{seq=null;fireHeroFx();afterRound()}}}}
 function dropHero(c){if(c&&c.ent&&!c.ent.dropped){c.ent.dropped=1;placeNew(c.ent);fireHeroFx()}}
