@@ -121,8 +121,8 @@ function onPress(x,y){ac();
 const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest||ui.lobby);
 function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CVW,y=(e.clientY-r.top)/r.height*CVH;
  if(!OFF||ovlOn())return[x,y];
- if(drag){const g=REGZ;return[g.sx+(x-g.dx)/g.k,g.sy+(y-g.dy)/g.k]}
- for(const g of REG)if(x>=g.dx&&y>=g.dy&&x<g.dx+g.dw&&y<g.dy+g.dh)return[g.sx+(x-g.dx)/g.k,g.sy+(y-g.dy)/g.k];
+ if(drag){const g=REGZ;return[g.sx+(x-g.dx)/g.k,g.sy+(y-g.dy)/(g.ky||g.k)]}
+ for(const g of REG)if(x>=g.dx&&y>=g.dy&&x<g.dx+g.dw&&y<g.dy+g.dh)return[g.sx+(x-g.dx)/g.k,g.sy+(y-g.dy)/(g.ky||g.k)];
  return[x+2000,y+2000]}
 const hitN=(x,y,w,h,fn,id)=>hit(x+2000,y+2000,w,h,fn,id);
 const topHit=(x,y)=>{for(let i=hits.length-1;i>=0;i--)if(inR(hits[i],x,y))return hits[i];return null};
@@ -215,10 +215,11 @@ function drawFloor(t){const d=st.d,sl=SLOTS[d],S=DSZ[d],ox=tshk>.3?Math.round((M
   if(i>0){ctx.fillStyle='#4a3220';ctx.fillRect(x0,186,1,34)}
   if(rd.stage=='hold'){hit(x0,186,cw,34,()=>{toggleHold(i);return true},'hs'+i);if(rd.hold[i]){ctx.fillStyle='rgba(255,208,64,.25)';ctx.fillRect(x0+1,186,cw-1,34);ctx.strokeStyle='#ffd040';ctx.lineWidth=1;ctx.strokeRect(x0+1.5,186.5,cw-2,33)}}
   if(!ic){tx('-',x0+cw/2,198,'#5a4430','center',2,0);continue}
-  if(d>=3){const iw=ic.width,ih=ic.height;ctx.drawImage(ic,Math.round(x0+4),Math.round(199-ih/2),iw,ih);tx('x'+r.val,x0+iw+8,194,'#f8e688','left',1,0);tx(TYPES[r.val].n,x0+cw/2,208,'#ffffff','center',1,0);continue}
+  if(d>=3){const iw=ic.width,ih=ic.height,xs='x'+r.val,gw=iw+4+PIX.width(xs,1),gx=Math.round(x0+(cw-gw)/2);ctx.drawImage(ic,gx,Math.round(199-ih/2),iw,ih);tx(xs,gx+iw+4,194,'#f8e688','left',1,0);tx(TYPES[r.val].n,x0+cw/2,208,'#ffffff','center',1,0);continue}
   const s2=Math.max(1,Math.min(Math.floor(34/ic.height),Math.floor((cw-30)/ic.width)||1,3));const iw=ic.width*s2,ih=ic.height*s2;
-  ctx.drawImage(ic,Math.round(x0+4),Math.round(203-ih/2),iw,ih);
-  tx('x'+r.val,x0+iw+8,196,'#f8e688','left',2,0);tx(TYPES[r.val].n,x0+iw+8,211,'#ffffff','left',1,0)}}
+  const xs='x'+r.val,nm=TYPES[r.val].n,gw=iw+4+Math.max(PIX.width(xs,2),PIX.width(nm,1)),gx=Math.round(x0+(cw-gw)/2);
+  ctx.drawImage(ic,gx,Math.round(203-ih/2),iw,ih);
+  tx(xs,gx+iw+4,196,'#f8e688','left',2,0);tx(nm,gx+iw+4,211,'#ffffff','left',1,0)}}
 function drawTParts(dt){for(let i=tparts.length-1;i>=0;i--){const p=tparts[i];p.life-=dt;if(p.life<=0){tparts.splice(i,1);continue}
   ctx.save();ctx.beginPath();ctx.rect(12,52,134,132);ctx.clip();
   if(p.ring){p.r+=p.dr*dt;ctx.globalAlpha=p.life/p.max*.6;ctx.strokeStyle='#e8e0b8';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.45,0,0,7);ctx.stroke()}
@@ -583,15 +584,15 @@ function bakeLayout(){
  if(!PORT){HY=0;setCam(0,596);const ox=Math.floor((CVW-800)/2);REG=[{dx:ox,dy:0,dw:800,dh:450,sx:0,sy:0,k:1}];LP=null;
   g.fillStyle='#140e0a';g.fillRect(ox-3,0,3,CVH);g.fillRect(ox+800,0,3,CVH)}
  else{HY=18;const kt=1,sw=Math.round(596/kt),k=596/sw,Fh=Math.round(356*k);setCam(Math.max(0,Math.round(292-sw/2)),Math.max(0,Math.round(292-sw/2))+sw);
-  const bh0=Math.round(198*1.9),ex0=CVH-(54+Fh+2+72+4+56+4+50+4+bh0+6),gg=Math.max(0,Math.min(18,Math.floor(ex0*.07)));BNH=72+Math.max(0,Math.min(14,Math.floor(ex0*.08)));
-  const fy=54,ty=fy+Fh+2+gg,ay=ty+BNH+4+gg,ah=56,tby=ay+ah+4+gg,th=50,cy=tby+th+4+gg,shH=CVH-6-cy;
+  const bh0=Math.round(198*1.9),ex0=CVH-(54+Fh+2+4+56+4+50+4+bh0+6),fe=Math.max(0,Math.min(Math.round(Fh*.36),ex0-16)),Fd=Fh+fe,ky=Fd/356,gg=Math.max(0,Math.min(26,Math.floor((ex0-fe)/5)));BNH=0;
+  const fy=54,ty=fy+Fd+2,ay=ty+4+gg,ah=56,tby=ay+ah+4+gg,th=50,cy=tby+th+4+gg,shH=CVH-6-cy;
   const R=(dx,dy,sx,sy,sw,sh,k)=>({dx,dy,dw:sw*k,dh:sh*k,sx,sy,k});
-  BNY=ty;AB={ay,ah,tby,th,cy};REGZ={dx:0,dy:fy,dw:596,dh:Fh,sx:FX+VX0,sy:FY,k};
+  BNY=ty;AB={ay,ah,tby,th,cy};REGZ={dx:0,dy:fy,dw:596,dh:Fd,sx:FX+VX0,sy:FY,k,ky};
   const kS=596/PWd;PHd=Math.floor(shH/kS);REGS={dx:0,dy:cy,dw:596,dh:PHd*kS,sx:FX+8,sy:POY+4,k:kS};
-  const bh=Math.round(198*1.9),cyc=cy+Math.min(70,Math.max(0,Math.round((shH-bh)/2)));
+  const bh=Math.round(198*1.9),cyc=cy+Math.min(90,Math.max(0,Math.round((shH-bh)/2)));
   REGC=[R(4,cyc,6,48,146,198,1.9),R(296,cyc,6,374,146,70,2)];IB={x:294,y:cyc+140+6,w:296,h:cyc+bh-(cyc+140+6)+2};REG=[REGZ,...REGC];LP={};
   bev(g,0,0,CVW,52,'#2a3b42','#47606a','#192428','#11181c');g.fillStyle='#11181c';g.fillRect(0,26,CVW,1);g.fillStyle='#47606a';g.fillRect(0,27,CVW,1);
-  g.fillStyle='#140e0a';g.fillRect(0,52,CVW,2);g.fillRect(0,fy+Fh,CVW,2);
+  g.fillStyle='#140e0a';g.fillRect(0,52,CVW,2);g.fillRect(0,fy+Fd,CVW,2);
   for(const q of REGC){bev(g,q.dx-2,q.dy-2,q.dw+4,q.dh+4,'#5c3c24','#855836','#382212','#140e0a')}}
  bgP=c;THM.on=on0}
 function drawTopP(){
@@ -632,8 +633,8 @@ function render(t,dt){THM.on=true;
  if(!OFF){ctx.setTransform(SC,0,0,SC,0,0);renderLand(t,dt);renderOver(t,dt);return}
  if(PORT&&REGZ)REG=ui.tab?[REGS,REGZ]:[REGZ,...REGC];ctx=offCtx;renderLand(t,dt);ctx=mainCtx;
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(bgP,0,0);ctx.setTransform(SC,0,0,SC,0,0);
- for(const g of REG)ctx.drawImage(off,g.sx*SC,g.sy*SC,g.dw/g.k*SC,g.dh/g.k*SC,g.dx,g.dy,g.dw,g.dh);
- if(PORT){THM.on=true;drawTopP();drawTabsP();drawBenchP();drawActionP();drawInfoP()}
+ for(const g of REG)ctx.drawImage(off,g.sx*SC,g.sy*SC,g.dw/g.k*SC,g.dh/(g.ky||g.k)*SC,g.dx,g.dy,g.dw,g.dh);
+ if(PORT){THM.on=true;drawTopP();drawTabsP();drawActionP();drawInfoP()}
  VW=CVW;VH=CVH;CX=CVW/2;renderOver(t,dt);VW=800;VH=450;CX=FX+W/2}
 // ---------- 루프 ----------
 let last=performance.now(),acc=0,T=0;
