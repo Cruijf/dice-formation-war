@@ -251,8 +251,8 @@ function drawTray(t){
  if(mode=='edit'){}
  else if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;btn(14,250,130,24,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'roll')}
  else btn(14,250,130,24,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
- if(mode=='roll'&&rd.stage=='hold')btn(14,278,130,16,'확정','#2f7a3c','#58c868','#14481e',!spinning(),confirmRoll,'skip');
- else btn(14,278,130,16,'굴림 건너뛰기','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'skip');
+ if(mode=='roll'&&rd.stage=='hold')btn(14,278,130,16,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'skip');
+ else btn(14,278,130,16,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',mode=='roll'&&idle(),skipRoll,'skip');
  const lines=wrapLines(String(lastLog||''),128).slice(-5);lines.forEach((l,i)=>tx(l,14,306+i*13,'#f0e8c8','left',1,0));
  for(let i=1;i<=6;i++){const cx=14+((i-1)%3)*44,cy=381+(((i-1)/3)|0)*29;bev(ctx,cx,cy,42,26,'#ecdcb8','#fff4d8','#a88c62','#180c08');
   ctx.drawImage(PS['w'+i],0,0,10,10,cx+2,cy+3,20,20);tx(String(i),cx+32,cy+5,'#7a2410','center',1,0);tx(ABBR[i],cx+31,cy+16,'#3b2818','center',1,0)}}
@@ -347,7 +347,7 @@ function drawTut(){const k=tutStep();if(!k)return;
  else tg={x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};
  if(tg){ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg.x-3,tg.y-3,tg.w+6,tg.h+6);ctx.restore()}
  const msg=k==1?['① 굴리기','주사위를 굴려 병력을 모아요. 같은 눈이 2개면 영웅!']:k==2?['② 배치','부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 「진형」 버튼은 자동 배치예요.']:['③ 전투','준비가 끝나면 「전투 개시」! 전투 중에는 「지휘」를 한 번 쓸 수 있어요.'];
- const bw=Math.min(PORT?340:300,VX1-VX0-16),bx=FX+(VX0+VX1)/2-bw/2,rw=PORT?88:62,ln=wrapK(msg[1],bw-rw-16).slice(0,4),bh=Math.max(PORT?66:56,(PORT?30:22)+ln.length*13+6),by=k==3?FY+H-72-bh:FY+(PORT?116:100);
+ const bw=Math.min(PORT?340:300,VX1-VX0-16),bx=FX+(VX0+VX1)/2-bw/2,rw=PORT?88:62,ln=wrapK(msg[1],bw-rw-16).slice(0,4),bh=Math.max(PORT?66:56,(PORT?30:22)+ln.length*13+6),by=k==3?FY+H-72-bh:FY+(PORT?44:32);
  bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
  tx(msg[0],bx+8,by+5,'#8a4a10','left',PORT?2:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?26:19)+i*13,'#3b2414','left',1,0));
  btn(bx+bw-rw-4,by+4,rw,PORT?24:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutEnd()},'tutSkip',null,1);
@@ -543,8 +543,10 @@ function drawLobby(dt){const L=ui.lobby;if(!L)return;L.t+=dt;if(lbConf&&performa
  B('영웅 대결','공훈으로 덱 편성 · 영웅 진형전 + 일기토','#8a2a38','#c85868',()=>{ui.lobby=null;ui.duel=dOpen();sfx('horn')},'lbduel');
  B('도감','영웅 능력치 · 보물 · 진형 · 시너지','#2a5a7a','#5a98c0',()=>{ui.lobby=null;ui.duel=dexOpen();sfx('pop')},'lbdex');
  B('무제한 모드','끝없는 웨이브 · 최고 웨이브 '+(save.endBest||0)+' · 보상 없음','#7a4a2a','#b07a4e',lobbyEndless,'lbend');
- B(lbConf==1?'정말 처음부터? 한 번 더 누르세요':'처음부터 하기',lbConf==1?'지금 원정을 버리고 스테이지 1부터':'스테이지 1부터 다시 · 공훈·강화·도감 유지','#6a4a8a','#9a78c0',lobbyRestart,'lbrestart');
- by+=2;const sw=190,sx=CX-sw/2;bev(ctx,sx,by,sw,18,lbConf==2?'#a83030':'#4a3c34',lbConf==2?'#d85850':'#6a5a50','#201410','#100804');tx(lbConf==2?'모든 기록이 삭제됩니다! 한 번 더':'전체 초기화 (모든 기록 삭제)',CX,by+5,'#e8d8c8','center',1,0);regs.push([sx,by,sw,18,lobbyWipe,'lbwipe']);
+ by+=6;{const gw=(bw-8)/2,sm=(x,w,lab,on,c1,c2,fn,id)=>{bev(ctx,x,by,w,20,c1,c2,'#201410','#100804');tx(lab,x+w/2,by+6,on?'#fff4d8':'#e8d8c8','center',1,0);regs.push([x,by,w,20,fn,id])};
+  if(prog){sm(bx,gw,lbConf==1?'정말? 한 번 더':'처음부터',lbConf==1,lbConf==1?'#a85a28':'#4a3c5a',lbConf==1?'#d88848':'#6a5a80',lobbyRestart,'lbrestart');sm(bx+gw+8,gw,lbConf==2?'정말 삭제? 한 번 더':'전체 초기화',lbConf==2,lbConf==2?'#a83030':'#4a3c34',lbConf==2?'#d85850':'#6a5a50',lobbyWipe,'lbwipe')}
+  else sm(CX-gw/2,gw,lbConf==2?'정말 삭제? 한 번 더':'전체 초기화',lbConf==2,lbConf==2?'#a83030':'#4a3c34',lbConf==2?'#d85850':'#6a5a50',lobbyWipe,'lbwipe');
+  tx(lbConf==1?'지금 원정을 버리고 1스테이지부터 (강화 유지)':lbConf==2?'모든 기록이 삭제됩니다':'처음부터는 공훈·강화 유지 · 초기화는 전부 삭제',CX,by+27,lbConf?'#ffb878':'#8a7a62','center',1,0)}
  ctx.restore();
  for(const [x,y,w,h,fn,id] of regs)hit(CX+(x-CX)*S,oy+(y-oy)*S,w*S,h*S,fn,id)}
 function drawEndShop(x,y,w,h,tc,ts){
@@ -672,8 +674,8 @@ function drawActionP(){const L=AB,y=L.ay,h=L.ah;
  const B=(x,w,label,fill,hi,lo,on,fn,id,sc)=>{bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');tx(label,x+w/2,y+h/2-(sc==3?10:7),on?'#fff4d8':'#a89088','center',sc||2);hitN(x,y,w,h,()=>{if(on)fn();return true},id);if(ui.tab&&!on){}};
  const ts=tutStep();let tg=null;
  if(phase=='prep'&&!seq){
-  if(mode=='roll'){if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;B(6,330,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'aroll',3);B(342,248,'확정','#2f7a3c','#58c868','#14481e',!spinning(),confirmRoll,'askip',2);tg=[6,330]}
-   else{B(6,330,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'aroll',3);B(342,248,'굴림 건너뛰기','#4a6a3c','#6a9a58','#22301c',mode=='roll'&&idle(),skipRoll,'askip',2);tg=[6,330]}}
+  if(mode=='roll'){if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;B(6,330,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'aroll',3);B(342,248,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'askip',2);tg=[6,330]}
+   else{B(6,330,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'aroll',3);B(342,248,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',mode=='roll'&&idle(),skipRoll,'askip',2);tg=[6,330]}}
   else if(mode=='edit'&&!ui.modal){
    if(army.length>0){const cur=formOf(pv),names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0,pu=Math.sin(Date.now()/260)*.5+.5;
     B(6,150,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
