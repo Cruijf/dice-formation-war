@@ -330,7 +330,6 @@ function renderField(t,dt){
   if(chips.length){const mw=Math.round((VX1-VX0)-12);let cy=54+HY,tipI=-1;chips.forEach((c,i)=>c.i=i);
    for(const [lab,grp,TC,BG] of [['적',chips.filter(c=>c.col=='r'),['#7a2a18','#ffd8c8'],'rgba(54,14,8,.55)'],['아군',chips.filter(c=>c.col!='r'),['#244a96','#dbe6ff'],'rgba(8,18,46,.55)']]){if(!grp.length)continue;
     const lw=PIX.width(lab,1)+10,x0=VX0+6;let rows=1,px=x0+lw+3;for(const c of grp){const w_=PIX.width(c.c,1)+8;if(px+w_>x0+mw){rows++;px=x0+lw+3}px+=w_+3}
-    ctx.fillStyle=BG;ctx.fillRect(x0-2,cy-2,mw+4,rows*14+2);ctx.fillStyle=TC[0];ctx.fillRect(x0-2,cy-2,2,rows*14+2);
     ctx.fillStyle=TC[0];ctx.fillRect(x0,cy,lw,12);tx(lab,x0+5,cy+2,TC[1],'left',1,0);
     let cx=x0+lw+3,ry=cy;
     for(const c of grp){const i=c.i,w_=PIX.width(c.c,1)+8;if(cx+w_>x0+mw){cx=x0+lw+3;ry+=14}
