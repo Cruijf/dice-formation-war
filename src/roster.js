@@ -140,7 +140,7 @@ function desc(sk,val,f){
  if(sk=='buff')return'아군 '+TN[f]+' 공격 +'+Math.round(val*100)+'%';
  if(sk=='aoe')return'5초마다 '+(f==4&&val>=2?'연노 폭풍':AOE[f]);
  return val==1?'한 줄을 관통':'관통, 위력 x'+val}
-const HLIST=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],st:a[2]=='S'?'S':'A',tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1])}});
+const HLIST=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],st:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1])}});
 window.HLIST=HLIST;
 const XRAW=`동탁|2|S|D|189|192|30|rage|2
 장각|6|S|D|184|184|25|aoe|1.2
@@ -182,14 +182,14 @@ const XRAW=`동탁|2|S|D|189|192|30|rage|2
 window.XLIST=XRAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1]),x:1}});
 window.heroByName=n=>HLIST.find(h=>h.name==n)||XLIST.find(h=>h.name==n);
 // HEROES[병종][등급] = [이름,가중,스킬,수치,설명] (갤러리·호환용)
-window.HEROES={};for(let f=1;f<=6;f++)HEROES[f]={A:[],S:[]};
+window.HEROES={};for(let f=1;f<=6;f++)HEROES[f]={A:[],S:[],B:[]};
 for(const h of HLIST)HEROES[h.f][h.st].push([h.name,h.w,h.sk,h.val,h.desc]);
 // 아군이 뽑을 수 있는 영웅: 스테이지 아군 진영(al)+연도(yr)에 맞는 인물 + 이벤트 특별 출전(ex). 없으면 반대 등급, 그래도 없으면 시기 무시.
 window.heroPool=function(f,tier,s){
  s=s||(window.st)||{};const al=s.al||'',yr=s.yr||0,ex=s.ex||[],no=s.no||[];
  const ok=h=>!no.includes(h.name)&&!(window.usedH&&usedH.has(h.name))&&(ex.includes(h.name)||[...h.tags].some(t=>al.includes(t))&&yr>=h.y0&&yr<=h.y1);
  const pick=t=>HLIST.filter(h=>h.f==f&&h.st==t&&ok(h));
- let l=pick(tier);if(!l.length)l=pick(tier=='S'?'A':'S');
+ let l=pick(tier);if(tier=='B'){if(!l.length)l=HLIST.filter(h=>h.f==f&&h.st=='B'&&!(window.usedH&&usedH.has(h.name))&&[...h.tags].some(t=>al.includes(t)));return l.map(h=>[h.name,h.w,h.sk,h.val,h.desc])}if(!l.length)l=pick(tier=='S'?'A':'B');if(!l.length)l=pick(tier=='S'?'B':'S');
  const nu=h=>!(window.usedH&&usedH.has(h.name));
  if(!l.length)l=HLIST.filter(h=>h.f==f&&h.st==tier&&nu(h)&&[...h.tags].some(t=>al.includes(t)));
  if(!l.length)l=HLIST.filter(h=>h.f==f&&h.st==tier&&nu(h));
