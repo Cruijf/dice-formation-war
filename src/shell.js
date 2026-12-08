@@ -505,15 +505,16 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
    row(x+6,PS.redDie,'주사위 '+save.dice+'/3개',save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅':'3개: 트리플 영웅','공훈 '+nx,save.dice>=3,save.dice<3&&save.merit>=nx&&runIdle(),buyDice,'dice');
    row(x+10+hw,null,'굴리는 횟수 '+(RBASE+rn)+'회',rn>=RCOST.length?'최대':'+1회 (영구 유지)','공훈 '+rx,rn>=RCOST.length,rn<RCOST.length&&save.merit>=rx&&runIdle(),buyRounds,'rounds')}
   const SY_=BIG?80:58,RP_=PORT?Math.min(BIG?100:36,Math.floor((h-SY_-2)/6)):44,GDR_=(GD.rows=[x+6,y+SY_,w-12,6*RP_]),RH_=PORT?RP_-2:40,Q_=PORT?Math.round((RH_-34)/2):0,BH_=Math.min(BIG?40:28,RH_-4),BY_=Math.round((RH_-BH_)/2);
-  for(let f=1;f<=6;f++){const ry=y+SY_+(f-1)*RP_;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,RH_);ctx.fillStyle='#b8a47c';ctx.fillRect(x+6,ry+RH_-1,w-12,1);ctx.drawImage(PS['w'+f],x+10,ry+14+Q_);
-   tx(TYPES[f].n,x+30,ry+(BIG?Q_-1:9+Q_),c,'left',BIG?2:1,0);tx(`공격·방어·체력 +${save.up.atk[f]*10}%`,x+30,ry+(BIG?Q_+27:23+Q_),'#7a4a24','left',1,0);
-   {const lv=save.up.atk[f],cost=upCost('atk',f),on=lv<UPMAX&&save.merit>=cost&&runIdle(),bw=PORT?(BIG?100:92):104,bx=x+w-bw-(PORT?8:14),bs0=PORT?x+128:x+168,bsw=PORT?9:13;
-    for(let p=0;p<UPMAX;p++){ctx.fillStyle=p<lv?'#e8b020':'#a8987a';ctx.fillRect(bs0+p*bsw,ry+10+Q_,bsw-2,18);ctx.fillStyle=p<lv?'#fff0a0':'#bcac8c';ctx.fillRect(bs0+p*bsw,ry+10+Q_,bsw-2,3);ctx.fillStyle=p<lv?'#9a6a10':'#8a7a5a';ctx.fillRect(bs0+p*bsw,ry+26+Q_,bsw-2,2)}
+  for(let f=1;f<=6;f++){const ry=y+SY_+(f-1)*RP_;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,RH_);ctx.fillStyle='#b8a47c';ctx.fillRect(x+6,ry+RH_-1,w-12,1);{const ev=evoOf(f),ic=iconT(ev,f),k=Math.min(BIG?2:1.2,(RH_-4)/ic.height,40/ic.width),w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+8+Math.round((38-w_)/2),ry+Math.round((RH_-h_)/2),w_,h_)}
+   tx(tnm(f,evoOf(f)),x+48,ry+(BIG?Q_-1:9+Q_),c,'left',BIG?2:1,0);tx(`공·방·체 +${save.up.atk[f]*10}%`,x+48,ry+(BIG?Q_+27:23+Q_),'#7a4a24','left',1,0);
+   {const lv=save.up.atk[f],cost=upCost('atk',f),on=lv<UPMAX&&save.merit>=cost&&runIdle(),bw=PORT?(BIG?100:92):104,bx=x+w-bw-(PORT?8:14),bs0=PORT?(BIG?x+156:x+128):x+168,bsw=PORT?9:13;
+    for(let p=0;p<UPMAX;p++){const ep=EVL.includes(p+1);ctx.fillStyle=p<lv?'#e8b020':'#a8987a';ctx.fillRect(bs0+p*bsw,ry+10+Q_,bsw-2,18);ctx.fillStyle=ep?(p<lv?'#ff6a50':'#c0604a'):p<lv?'#fff0a0':'#bcac8c';ctx.fillRect(bs0+p*bsw,ry+10+Q_,bsw-2,ep?5:3);ctx.fillStyle=p<lv?'#9a6a10':'#8a7a5a';ctx.fillRect(bs0+p*bsw,ry+26+Q_,bsw-2,2)}
     tx(lv+'/'+UPMAX,bs0+UPMAX*bsw+4,ry+13+Q_,c,'left',1,0);
+    if(!PORT||BIG){const ev=evoOf(f),nx=EVL.find(v=>v>lv);tx(nx?'Lv'+nx+' 진화: '+tnm(f,ev+1):'최종 진화 완료',bs0,ry+(BIG?34:32)+Q_,nx?'#2a6a3a':'#a8741c','left',1,0)}
     bev(ctx,bx,ry+BY_,bw,BH_,lv>=UPMAX?'#6a7a4a':on?'#855836':'#a89878',lv>=UPMAX?'#8a9a6a':on?'#c08a5a':'#bcac8c','#3b2414','#180c08');
     tx(lv>=UPMAX?'최대':'강화  '+cost+' 공훈',bx+bw/2,ry+BY_+Math.round((BH_-8)/2)-1,on||lv>=UPMAX?'#fff4d8':'#5a4a38','center',1,0);
     hit(bx,ry+BY_,bw,BH_,()=>{upgrade('atk',f);return true},'up'+f)}}
-  if(!PORT)tx('공훈으로 강화합니다. 한 번에 공격·방어·체력이 함께 +10%, 원정 시작 전에만 가능',x+w/2,y+h-13,'#5a4430','center',1,0)}
+  if(!PORT)tx('공훈으로 강화합니다. 공격·방어·체력 +10%씩, 붉은 칸(Lv3/6/9)에서 병종이 진화 · 원정 시작 전에만 가능',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='STAGE'&&endless){drawEndShop(x,y,w,h,tc,ts)}
  else if(ui.tab=='STAGE'){PORT?PIX.drawText(ctx,'기록 · 최고 '+save.best+' · 원정 '+save.runs+'회',x+8,y+7,tc,ts,'left',1):PIX.drawText(ctx,'원정 기록 - 최고 '+save.best+'스테이지 · 원정 '+save.runs+'회',x+w/2,y+7,tc,ts,'center',1);
   {const bw=PORT?96:104,bx=x+w-bw-8,on=runIdle();bev(ctx,bx,y+2,bw,16,on?'#855836':'#9a8a70',on?'#b07a4e':'#b0a088','#3b2414','#180c08');tx('무제한 런'+(save.endBest?' ('+save.endBest+')':''),bx+bw/2,y+6,on?'#fff4d8':'#e0d0b0','center',1,0);hit(bx,y+2,bw,16,()=>{if(on)startEndless();else sfx('tick',2);return true},'endgo')}
