@@ -24,13 +24,13 @@ function drawHelp(dt){const H=ui.help;if(!H)return;H.t+=dt;const T=H.t,D=H.d;
  ctx.fillStyle='#0e0906';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'hpbg');
  ctx.save();ctx.translate(CX,oy);ctx.scale(S,S);ctx.translate(-HP_W/2,-HP_H/2);
  const hp_=(x,y,w,h,fn,id)=>hit(CX+(x-HP_W/2)*S,oy+(y-HP_H/2)*S,w*S,h*S,fn,id);
- const B=(x,y,w,h,lab,c1,c2,c3,fn,id,sc,on)=>{on=on!==false;sc=sc||1;bev(ctx,x,y,w,h,on?c1:'#4d3a34',on?c2:'#665048',on?c3:'#2e221e','#180c08');tx(lab,x+w/2,y+Math.round(h/2)-4*sc-(sc>1?1:0),on?'#fff4d8':'#a89088','center',sc);hp_(x,y,w,h,()=>{if(on)fn();return true},id)};
+ const B=(x,y,w,h,lab,c1,c2,c3,fn,id,sc,on)=>{on=on!==false;sc=sc||1;rbox(x,y,w,h,Math.min(9,h/2.4),on?'#2a1f17':'#1c1510',on?(c1=='SEL'?'#f0c050':'#8a6a42'):'#3a2e22',c1=='SEL'?2.5:1.5);tx(lab,x+w/2,y+Math.round(h/2)-4*sc-(sc>1?1:0),on?'#fff4d8':'#6a5a4a','center',sc);hp_(x,y,w,h,()=>{if(on)fn();return true},id)};
  const pg=H.pg;
  tx(pg<0?'도움말':HP_MENU[pg][0],HP_W/2,10,'#ffd040','center',2);
  if(pg<0){
   tx('직접 눌러 보면서 익혀 보세요',HP_W/2,40,'#cdb98f','center',1,0);
-  HP_MENU.forEach((m,i)=>{const y=62+i*60;bev(ctx,10,y,HP_W-20,52,['#2c7a38','#8a2a38','#2a5a7a','#6a4a8a','#7a4a2a'][i],['#58c868','#c85868','#5a98c0','#9a78c0','#b07a4e'][i],'#2a180c','#100804');
-   tx(String(i+1)+'. '+m[0],HP_W/2,y+10,'#fff4d8','center',1);tx(m[1],HP_W/2,y+30,'#ffe8b0','center',1,0);hp_(10,y,HP_W-20,52,()=>{H.pg=i;H.d={};H.t=0;sfx('pop');return true},'hpm'+i)});
+  HP_MENU.forEach((m,i)=>{const y=62+i*60;rbox(10,y,HP_W-20,52,10,'#2a1f17','#6a5238',1.5);
+   tx(String(i+1)+'. '+m[0],HP_W/2,y+10,'#fff4d8','center',1);tx(m[1],HP_W/2,y+30,'#a89878','center',1,0);hp_(10,y,HP_W-20,52,()=>{H.pg=i;H.d={};H.t=0;sfx('pop');return true},'hpm'+i)});
   B(HP_W/2-60,HP_H-50,120,32,'닫기','#5a4a40','#8a7a70','#2a1e18',helpClose,'hpclose',1)}
  else{
   B(8,6,52,22,'◀ 목록','#5a4a40','#8a7a70','#2a1e18',()=>{H.pg=-1;H.d={};sfx('pop')},'hpback',1);
@@ -39,7 +39,7 @@ function drawHelp(dt){const H=ui.help;if(!H)return;H.t+=dt;const T=H.t,D=H.d;
    const n=D.d,spin=D.r.some(x=>x>0);
    for(let i=0;i<3;i++)if(D.r[i]>0){D.r[i]-=dt;if(D.r[i]<=0){D.r[i]=0;sfx('pop');if(!D.r.some(x=>x>0))hpRolled(D)}}
    tx('주사위 개수',14,44,'#cdb98f','left',1,0);
-   for(let k=1;k<=3;k++)B(96+(k-1)*70,36,64,22,k+'개',k==n?'#2c7a38':'#3a4a58',k==n?'#58c868':'#5a7088',k==n?'#14481e':'#1a2a38',()=>{if(spin)return;D.d=k;D.v=[];D.r=[];D.sel=[];D.st='idle';D.msg='';sfx('pop')},'hpn'+k,1);
+   for(let k=1;k<=3;k++)B(96+(k-1)*70,36,64,22,k+'개',k==n?'SEL':0,0,0,()=>{if(spin)return;D.d=k;D.v=[];D.r=[];D.sel=[];D.st='idle';D.msg='';sfx('pop')},'hpn'+k,1);
    const by=68;ctx.fillStyle='#2e6a44';ctx.fillRect(14,by,HP_W-28,96);ctx.strokeStyle='#14301e';ctx.lineWidth=2;ctx.strokeRect(14,by,HP_W-28,96);
    for(let i=0;i<n;i++){const x=HP_W/2+(i-(n-1)/2)*76,y=by+46,r=D.r[i]>0,fv=r?1+Math.floor(T*13+i*2)%6:D.v[i],sl=D.st=='hold'&&D.sel[i];
     if(sl){ctx.fillStyle='rgba(255,208,64,.28)';ctx.fillRect(x-32,y-34,64,68);ctx.strokeStyle='#ffd040';ctx.lineWidth=2;ctx.strokeRect(x-32,y-34,64,68)}
@@ -81,7 +81,7 @@ function drawHelp(dt){const H=ui.help;if(!H)return;H.t+=dt;const T=H.t,D=H.d;
    hpLines('창병은 기병, 기병은 궁병, 궁병은 검병, 검병은 창병을 잡아요. 극병도 검병을, 연노병은 극병을 잡아요. 적 병종을 보고 이기는 병종을 앞에 세우세요. 상성이 유리하면 피해 +50%, 불리하면 -30%예요.',HP_W-28).forEach((l,i)=>tx(l,14,288+i*13,'#f0e8c8','left',1,0))}
   else if(pg==3){ // 진형
    const names=Object.keys(FORMS),sel=D.sel==null?0:D.sel;
-   names.forEach((n,i)=>{const x=8+(i%4)*84,y=40+((i/4)|0)*32,on=sel==i;B(x,y,80,28,n,on?'#855836':'#3a4a58',on?'#d4a474':'#5a7088',on?'#3b2414':'#1a2a38',()=>{D.sel=i},'hpf'+i,1)});
+   names.forEach((n,i)=>{const x=8+(i%4)*84,y=40+((i/4)|0)*32,on=sel==i;B(x,y,80,28,n,on?'SEL':0,0,0,()=>{D.sel=i},'hpf'+i,1)});
    const n=names[sel],F=FORMS[n],gx=30,gy=124;ctx.fillStyle='#2a2018';ctx.fillRect(gx-6,gy-6,3*34+10,3*34+10);
    for(let ll=0;ll<3;ll++)for(let cc=0;cc<3;cc++){const occ=F.mini.some(m=>m[0]==cc&&m[1]==ll),rl=occ&&(F.cells.find(z=>z[0]==cc&&z[1]==ll)||[])[2],x=gx+(2-cc)*34,y=gy+ll*34;ctx.fillStyle=occ?(rl=='R'?'#3060c0':rl=='A'?'#c08020':'#c03030'):'#4a3c30';ctx.fillRect(x,y,30,30);if(occ){ctx.fillStyle=rl=='R'?'#90b0ff':rl=='A'?'#ffd080':'#ff9080';ctx.fillRect(x,y,30,4)}}
    tx('적 →',gx+3*34+2,gy+40,'#cdb98f','left',1,0);
