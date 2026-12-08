@@ -1,6 +1,6 @@
 // ---------- 도움말(체험형) + 첫 공훈 가이드 ----------
 const HP_W=340,HP_H=440;
-const HP_MENU=[['주사위 굴리기','눈의 수 = 병사 수, 눈마다 병종이 달라요'],['영웅 뽑기','같은 눈이 나오면? 페어·트리플 체험'],['병종 상성','눌러서 강한 상대·약한 상대 확인'],['진형','진형마다 다른 배치와 효과'],['공훈 상점','가상 공훈으로 직접 사 보기']];
+const HP_MENU=[['주사위 굴리기','눈의 수 = 병사 수, 눈마다 병종이 달라요'],['영웅 뽑기','같은 눈이 나오면? 페어·트리플 체험'],['병종 상성','눌러서 강한 상대·약한 상대 확인'],['진형','진형마다 다른 배치와 효과'],['공훈 상점','가상 공훈으로 직접 사 보기'],['첫 플레이 안내 다시 보기','게임 화면에서 단계별 안내를 다시 봐요']];
 const HP_NT={1:'우회 돌격으로 후열 궁병을 노림',2:'느리지만 두꺼운 방어, 전열 버팀',3:'균형 잡힌 근접 전열',4:'직선 사격, 창병 방패에 막힘',5:'긴 창으로 기병을 저지, 방어 높음',6:'곡사로 후열 지원, 방어 없음'};
 function helpOpen(){ui.lobby=null;ui.help={t:0,pg:-1,d:{}};sfx('pop')}
 function helpClose(){if(seq&&seq.hp)seq=null;ui.help=null;ui.lobby={t:0};sfx('pop')}
@@ -29,9 +29,9 @@ function drawHelp(dt){const H=ui.help;if(!H)return;H.t+=dt;const T=H.t,D=H.d;
  tx(pg<0?'도움말':HP_MENU[pg][0],HP_W/2,10,'#ffd040','center',2);
  if(pg<0){
   tx('직접 눌러 보면서 익혀 보세요',HP_W/2,40,'#cdb98f','center',1,0);
-  HP_MENU.forEach((m,i)=>{const y=62+i*60;rbox(10,y,HP_W-20,52,10,'#2a1f17','#6a5238',1.5);
-   tx(String(i+1)+'. '+m[0],HP_W/2,y+10,'#fff4d8','center',1);tx(m[1],HP_W/2,y+30,'#a89878','center',1,0);hp_(10,y,HP_W-20,52,()=>{H.pg=i;H.d={};H.t=0;sfx('pop');return true},'hpm'+i)});
-  B(HP_W/2-60,HP_H-50,120,32,'닫기','#5a4a40','#8a7a70','#2a1e18',helpClose,'hpclose',1)}
+  HP_MENU.forEach((m,i)=>{const y=58+i*54;rbox(10,y,HP_W-20,48,10,'#2a1f17','#6a5238',1.5);
+   tx(String(i+1)+'. '+m[0],HP_W/2,y+9,'#fff4d8','center',1);tx(m[1],HP_W/2,y+28,'#a89878','center',1,0);hp_(10,y,HP_W-20,48,()=>{if(i==5){tutReplay();helpClose();ui.lobby=null;sfx('pop');return true}H.pg=i;H.d={};H.t=0;sfx('pop');return true},'hpm'+i)});
+  B(HP_W/2-60,HP_H-46,120,30,'닫기','#5a4a40','#8a7a70','#2a1e18',helpClose,'hpclose',1)}
  else{
   B(8,6,52,22,'◀ 목록','#5a4a40','#8a7a70','#2a1e18',()=>{H.pg=-1;H.d={};sfx('pop')},'hpback',1);
   if(pg==0){ // 주사위 굴리기 (실제 인터페이스와 동일: 개수 선택→굴리기→눌러 고르기→다시 굴리기/확정)

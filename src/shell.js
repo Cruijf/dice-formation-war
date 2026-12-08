@@ -89,6 +89,15 @@ const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
 const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(rd.hold[i])n++;return n};
 const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
+// 모두 굴리기: 남은 라운드를 주사위 전부 동시에 굴려 자동 확정(다시 굴리기 없음). 영웅 컷신은 그대로 재생.
+let autoRoll=false,autoT=0;
+const canAuto=()=>phase=='prep'&&mode=='roll'&&!seq&&rd.stage=='throw'&&rd.idx==0&&rollsLeft>0&&!spinning()&&!(banner&&banner.hold)&&!ui.modal&&!ui.lobby;
+function autoStart(){if(autoRoll){autoRoll=false;sfx('tick',2);return}if(!canAuto())return;if(deferBanner){deferBanner=null;ui.tab=null}autoRoll=true;autoT=0;lastLog='모두 굴리기: 남은 횟수를 자동으로 굴려요.\n(다시 굴리기는 쓰지 않아요)';sfx('pop')}
+function autoTick(dt){if(!autoRoll)return;if(phase!='prep'||mode!='roll'||ui.modal||ui.lobby||ui.help){autoRoll=false;return}
+ if(seq||spinning()||(banner&&banner.hold)||ui.chest||ui.relic)return;
+ if(rd.stage=='hold'){confirmRoll();return}
+ if(rd.stage=='throw'&&rd.idx==0&&rollsLeft>0){autoT-=dt;if(autoT<=0){autoT=.35;ac();for(let i=0;i<st.d;i++)throwDie(i,false)}}
+ else if(rollsLeft<=0)autoRoll=false}
 const upCost=(k,f)=>1+(save.up.atk[f]>>2),UPMAX=10;
 const runIdle=()=>!endless&&phase=='prep'&&save.stage==save.runStart&&rollsLeft==st.r&&army.every(a=>a.hero&&a.hero.guest)&&!seq;
 let deferBanner=null;
@@ -259,9 +268,10 @@ function drawTray(t){
  tx('남은 주사위 '+rollsLeft,79,PORT?231:238,'#f4e6cc','center');
  if(mode=='edit'){}
  else if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;btn(14,250,130,24,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'roll')}
- else btn(14,250,130,24,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'roll');
- if(mode=='roll'&&rd.stage=='hold')btn(14,278,130,16,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'skip');
- else btn(14,278,130,16,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',mode=='roll'&&idle(),skipRoll,'skip');
+ else btn(14,250,130,24,autoRoll?'자동 굴리는 중':spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll()&&!autoRoll,roll,'roll');
+ if(mode=='roll'&&rd.stage=='hold'&&!autoRoll)btn(14,278,130,16,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'skip');
+ else if(mode=='roll'){btn(14,278,64,16,autoRoll?'중지':'모두 굴리기','#7a4a2a','#b07a4e','#3b2414',autoRoll||canAuto(),autoStart,'autoall');btn(82,278,62,16,'건너뛰기','#5a5048','#80746a','#2a221c',idle()&&!autoRoll,skipRoll,'skip')}
+ else btn(14,278,130,16,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',false,skipRoll,'skip');
  const lines=wrapLines(String(lastLog||''),128).slice(-5);lines.forEach((l,i)=>tx(l,14,306+i*13,'#f0e8c8','left',1,0));
  for(let i=1;i<=6;i++){const cx=14+((i-1)%3)*44,cy=381+(((i-1)/3)|0)*29;bev(ctx,cx,cy,42,26,'#ecdcb8','#fff4d8','#a88c62','#180c08');
   ctx.drawImage(PS['w'+i],0,0,10,10,cx+2,cy+3,20,20);tx(String(i),cx+32,cy+5,'#7a2410','center',1,0);tx(ABBR[i],cx+31,cy+16,'#3b2818','center',1,0)}}
@@ -370,20 +380,26 @@ function infoChips(prep){const out=[];
  return out}
 // ----- 첫 플레이 단계별 안내 -----
 const TUT=[
+ {ph:0,t:'짭국지 시작!',m:'목표는 보스까지 가는 거예요. 주사위로 병력을 모으고, 진형을 짠 뒤 자동 전투로 적을 이겨요. 져도 공훈과 강화는 남아서 다음 원정이 쉬워져요.',hl:'hud'},
  {ph:0,t:'주사위 판',m:'굴린 주사위가 여기에 놓여요. 눈의 수가 병종이에요: 1 기병 · 2 극병 · 3 검병 · 4 연노병 · 5 창병 · 6 궁병. 눈이 N이면 병사 N명 부대가 생겨요.',hl:'tray'},
  {ph:0,t:'굴리기',m:'버튼을 눌러 주사위를 굴려 보세요.',hl:'roll',act:1,hint:'굴리기 버튼을 누르세요'},
  {ph:0,t:'굴림 결과',m:'나온 눈이 병종 부대가 돼요. 같은 눈이 2개 이상이면 그 눈은 병사 대신 영웅이 나타나요! 마음에 안 드는 주사위는 눌러서 고른 뒤 다시 굴리기로 바꿀 수 있어요(횟수 제한).',hl:'tray',when:()=>!spinning()&&(rd.stage=='hold'||army.length>0)},
  {ph:0,t:'라운드',m:'굴림은 상단의 라운드 수만큼 반복해요. 병력이 충분하면 굴림 건너뛰기로 바로 배치 단계로 넘어갈 수 있어요.',hl:'skip',when:()=>idle()},
+ {ph:0,t:'모두 굴리기',m:'굴리기가 번거로우면 모두 굴리기로 남은 횟수를 한 번에 굴려요. 이 경우 다시 굴리기는 쓰지 않아요. 직접 고르고 싶을 땐 하나씩 굴리세요.',hl:'auto',when:()=>idle()},
  {ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병종은 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
  {ph:1,t:'합치기',m:'같은 병종·같은 단계 부대 2개를 겹치거나 합치기를 누르면 숙련도 ★이 올라 병사가 더 강해져요(최대 ★3). 병종 진화는 공훈 강화 레벨로 해요.',hl:'abs'},
+ {ph:1,t:'적 정보',m:'위쪽 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'hud'},
+ {ph:1,t:'병종 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병종에 강한 병종을 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
+ {ph:1,t:'시너지',m:'아래 "아군" 줄은 발동 중인 시너지와 보물 효과예요. 한 병종을 3부대 이상 모으거나, 근접과 원거리를 함께 쓰면 켜져요. 칩을 눌러 확인하세요.',hl:'hud'},
  {ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
  {ph:1,t:'되돌리기',m:'배치가 마음에 안 들면 되돌리기로 직전 상태로 돌아갈 수 있어요.',hl:'undo'},
  {ph:1,t:'전투 개시',m:'준비가 끝났어요! 전투 개시를 누르면 자동으로 싸워요.',hl:'fight',act:1,hint:'전투 개시를 누르세요'},
  {ph:2,t:'전투',m:'전투는 자동으로 진행돼요. 병종 상성(화살표 = 이김)과 진형·배치가 승패를 가릅니다.',hl:'hud'},
  {ph:2,t:'지휘',m:'전투 중 한 번 지휘를 쓰면 8초간 공격 +30%, 영웅은 필살기를 써요. 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',last:1}];
-let tutI=0;
-const tutOK=()=>!(ui.lobby||save.tut||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||save.stage>1||endless);
-function tutEnd(){save.tut=1;try{persist()}catch(_){}}
+let tutI=0,tutForce=0;
+function tutReplay(){save.tut=0;tutI=0;tutForce=1;try{persist()}catch(_){}}
+const tutOK=()=>!(ui.lobby||save.tut||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||(save.stage>1&&!tutForce)||endless);
+function tutEnd(){tutForce=0;save.tut=1;try{persist()}catch(_){}}
 function tutCur(){if(!tutOK())return null;
  const P=phase=='battle'?(result?-1:2):phase!='prep'?-1:mode=='roll'?0:1;
  if(P<0){if(phase=='battle'&&result)tutEnd();return null}
@@ -391,9 +407,9 @@ function tutCur(){if(!tutOK())return null;
  while(tutI<TUT.length&&TUT[tutI].act&&TUT[tutI].ph==P&&tutDone(tutI))tutI++;
  if(tutI>=TUT.length){tutEnd();return null}
  const c=TUT[tutI];if(c.ph!=P||(c.when&&!c.when()))return null;return c}
-const tutDone=i=>i==1?(rd.stage!='throw'||spinning()||rollsLeft<st.r):false;
+const tutDone=i=>TUT[i].hl=='roll'?(rd.stage!='throw'||spinning()||rollsLeft<st.r):false;
 function tutNext(){tutI++;sfx('tick',6)}
-const TUTID={roll:'roll',skip:'skip',abs:'absorb',form:'formcyc',undo:'undo',fight:'fightC',cmd:'cmd'},TUTP={roll:'aroll',skip:'askip',abs:'aabs',form:'aform',undo:'aundo',fight:'afight',cmd:'acmd'};
+const TUTID={auto:'autoall',roll:'roll',skip:'skip',abs:'absorb',form:'formcyc',undo:'undo',fight:'fightC',cmd:'cmd'},TUTP={auto:'aauto',roll:'aroll',skip:'askip',abs:'aabs',form:'aform',undo:'aundo',fight:'afight',cmd:'acmd'};
 let AR={};
 function tutRect(c){const h=c.hl;if(h=='tray')return{x:12,y:PORT?54:54,w:134,h:126};if(h=='zone')return{x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};if(h=='hud')return null;
  if(PORT)return null;const q=hits.find(o=>o.id==TUTID[h]);return q?{x:q.x,y:q.y,w:q.w,h:q.h}:null}
@@ -403,9 +419,9 @@ function drawTut(){const c=tutCur();if(!c)return;
  tutBox(c,0)}
 function tutBox(c,low){
  const n=TUT.length,msg=c.m,K=PORT?1.5:1,bw=Math.min(PORT?520:320,VX1-VX0-16),bx=(low?CVW/2:FX+(VX0+VX1)/2)-bw/2,rw=PORT?96:62,ln=wrapK(msg,(bw-16)/K).slice(0,PORT?6:5),hint=c.hint?1:0,lh=Math.round(13*K),bsc=PORT?1.5:1;
- const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(56,24+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:FY+32;
+ const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:FY+32;
  bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
- tx((TUT.indexOf(c)+1)+'/'+n+'  '+c.t,bx+8,by+(PORT?8:5),'#8a4a10','left',PORT?2.25:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?46:19)+i*lh,'#3b2414','left',bsc,0));
+ tx((TUT.indexOf(c)+1)+'/'+n+'  '+c.t,bx+8,by+(PORT?8:5),'#8a4a10','left',PORT?2.25:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?46:22)+i*lh,'#3b2414','left',bsc,0));
  btn(bx+bw-rw-4,by+4,rw,PORT?34:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutEnd()},'tutSkip',null,bsc);
  if(!c.act){if(PORT)btn(bx+bw-2*rw-8,by+4,rw,34,c.last?'확인 ✓':'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{c.last?tutEnd():tutNext()},'tutNext',null,bsc);else btn(bx+bw-rw-4,by+bh-19,rw,16,c.last?'확인 ✓':'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{c.last?tutEnd():tutNext()},'tutNext',null,1)}
  else tx('▶ '+c.hint,bx+8,by+bh-(PORT?24:15),'#c05020','left',bsc,0)}
@@ -767,7 +783,7 @@ function drawActionP(){const L=AB,y=L.ay,h=L.ah;
  AR={};
  if(phase=='prep'&&!seq){
   if(mode=='roll'){if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;B(6,330,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'aroll',3);B(342,248,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'askip',2)}
-   else{B(6,330,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'aroll',3);B(342,248,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',mode=='roll'&&idle(),skipRoll,'askip',2)}}
+   else{B(6,214,autoRoll?'자동 굴림':spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll()&&!autoRoll,roll,'aroll',3);B(226,196,autoRoll?'중지':'모두 굴리기','#7a4a2a','#b07a4e','#3b2414',autoRoll||canAuto(),autoStart,'aauto',2);B(428,160,'건너뛰기','#5a5048','#80746a','#2a221c',idle()&&!autoRoll,skipRoll,'askip',2)}}
   else if(mode=='edit'&&!ui.modal){
    if(army.length>0){const cur=formOf(pv),names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0,pu=Math.sin(Date.now()/260)*.5+.5;
     B(6,122,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
@@ -789,7 +805,7 @@ let last=performance.now(),acc=0,T=0;
 let fEma=1/60;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
  hsCD-=dt;if(hitStop>0)hitStop-=dt;else if((phase=='battle'||phase=='end')&&!ui.duel){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
- updReels(dt);if(seq)updSeq(dt);
+ autoTick(dt);updReels(autoRoll?dt*2:dt);if(seq)updSeq(dt);
  if(deferBanner&&!ui.tab&&!ui.lobby&&!ui.modal&&!ui.relic&&!ui.chest){banner=deferBanner;deferBanner=null}
  render(T,dt);requestAnimationFrame(loop)}
 function init(){LREADY=true;setInit();uxInit();fit();Object.assign(SP,buildSprites());SPT[1]=SP;buildIcons();bakeShell();startStage();ui.lobby={t:0};THM.on=true;requestAnimationFrame(loop)}
