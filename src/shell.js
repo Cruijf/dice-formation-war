@@ -325,7 +325,7 @@ function renderField(t,dt){
  if(PORT){}else if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 끌어 배치한 뒤 전투 개시!',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&rd.stage=='hold'&&!seq)tx('다시 굴릴 주사위를 눌러 선택한 뒤 다시 굴리기 또는 확정',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&!reels.some(r=>r.val)&&rd.idx==0&&!seq)tx('주사위를 굴려 병력을 모으세요',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
- {const L=(prep?army:squads.filter(q=>q.side=='p')),chips=[...infoChips(prep),...synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)).chips,...unitSyn(L).chips];if(synTip>=chips.length)synTip=-1;
+ {const L=(prep?army:squads.filter(q=>q.side=='p')),chips=[...infoChips(prep),...synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)).chips,...unitSyn(L).chips,...relicChips()];if(synTip>=chips.length)synTip=-1;
   // 적 칸 / 아군 칸 분리: 적 전술·적 진형은 위 줄, 아군 진형·시너지는 아래 줄
   if(chips.length){const mw=Math.round((VX1-VX0)-12);let cy=54+HY,tipI=-1;chips.forEach((c,i)=>c.i=i);
    for(const [lab,grp,TC,BG] of [['적',chips.filter(c=>c.col=='r'),['#7a2a18','#ffd8c8'],'rgba(54,14,8,.55)'],['아군',chips.filter(c=>c.col!='r'),['#244a96','#dbe6ff'],'rgba(8,18,46,.55)']]){if(!grp.length)continue;
@@ -334,10 +334,10 @@ function renderField(t,dt){
     let cx=x0+lw+3,ry=cy;
     for(const c of grp){const i=c.i,w_=PIX.width(c.c,1)+8;if(cx+w_>x0+mw){cx=x0+lw+3;ry+=14}
      const id='sy'+i,on=hov==id||synTip==i||(relPress&&relPress.h.id==id&&performance.now()-relPress.t>=420);if(on)tipI=i;
-     const CC=c.col=='r'?['#3a1408','#7a3a1c','#5a2412','#f0a070','#ffe0d0']:c.col=='b'?['#08122a','#2c4a8a','#1a2e5a','#90b0ff','#dbe6ff']:['#08180c','#2c6a3c','#1a4426','#9af0a0','#d8ffd8'];ctx.fillStyle=CC[0];ctx.fillRect(cx-1,ry-1,w_+2,14);ctx.fillStyle=on?CC[1]:CC[2];ctx.fillRect(cx,ry,w_,12);ctx.fillStyle=CC[3];ctx.fillRect(cx,ry,w_,1);ctx.fillRect(cx,ry+11,w_,1);
+     const CC=c.col=='r'?['#3a1408','#7a3a1c','#5a2412','#f0a070','#ffe0d0']:c.col=='y'?['#2a1c04','#8a6a20','#5a4210','#ffd870','#fff0c0']:c.col=='b'?['#08122a','#2c4a8a','#1a2e5a','#90b0ff','#dbe6ff']:['#08180c','#2c6a3c','#1a4426','#9af0a0','#d8ffd8'];ctx.fillStyle=CC[0];ctx.fillRect(cx-1,ry-1,w_+2,14);ctx.fillStyle=on?CC[1]:CC[2];ctx.fillRect(cx,ry,w_,12);ctx.fillStyle=CC[3];ctx.fillRect(cx,ry,w_,1);ctx.fillRect(cx,ry+11,w_,1);
      tx(c.c,cx+4,ry+2,CC[4],'left',1,0);hit(FX+cx,FY+ry,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3}
     cy+=rows*14+4}
-   if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+2;const TB=chips[tipI].col=='r'?['#3a1408','#4a2010']:chips[tipI].col=='b'?['#08122a','#14224a']:['#08180c','#143a20'];ctx.fillStyle=TB[0];ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle=TB[1];ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
+   if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+2;const TB=chips[tipI].col=='r'?['#3a1408','#4a2010']:chips[tipI].col=='y'?['#2a1c04','#4a3410']:chips[tipI].col=='b'?['#08122a','#14224a']:['#08180c','#143a20'];ctx.fillStyle=TB[0];ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle=TB[1];ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
 if(phase=='battle'&&endless)tx('웨이브 '+endless.w,W/2,32,'#ffe890','center',1,2);else if(phase=='battle'&&wv&&wv.total>1)tx('웨이브 '+Math.min(wv.total,wv.n)+'/'+wv.total,W/2,32,'#ffe890','center',1,2);
  if(banner){banner.t+=dt;const k=banner.t;if(!banner.hold&&k>2.4)banner=null;else{ctx.globalAlpha=banner.hold?1:k>1.8?1-(k-1.8)/.6:1;const z=Math.min(1,k*5);
    if(banner.hold){const bt=H/2-134,bh=188;ctx.fillStyle='rgba(8,6,14,.66)';ctx.fillRect(0,bt,W,bh);ctx.fillStyle='#e8c060';ctx.fillRect(0,bt,W,2);ctx.fillRect(0,bt+bh-2,W,2);
@@ -533,7 +533,6 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
   if(!PORT)tx('공훈으로 강화합니다. 공격·방어·체력 +10%씩, 붉은 칸(Lv3/6/9)에서 병종이 진화 · 원정 시작 전에만 가능',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='STAGE'&&endless){drawEndShop(x,y,w,h,tc,ts)}
  else if(ui.tab=='STAGE'){PORT?PIX.drawText(ctx,'기록 · 최고 '+save.best+' · 원정 '+save.runs+'회',x+8,y+7,tc,ts,'left',1):PIX.drawText(ctx,'원정 기록 - 최고 '+save.best+'스테이지 · 원정 '+save.runs+'회',x+w/2,y+7,tc,ts,'center',1);
-  {const bw=PORT?96:104,bx=x+w-bw-8,on=runIdle();bev(ctx,bx,y+2,bw,16,on?'#855836':'#9a8a70',on?'#b07a4e':'#b0a088','#3b2414','#180c08');tx('무제한 런'+(save.endBest?' ('+save.endBest+')':''),bx+bw/2,y+6,on?'#fff4d8':'#e0d0b0','center',1,0);hit(bx,y+2,bw,16,()=>{if(on)startEndless();else sfx('tick',2);return true},'endgo')}
   const NC_=PORT?6:5,cw=(w-24)/NC_,chh=PORT?Math.min(44,Math.floor((h-22-30)/Math.ceil(STAGES.length/NC_))-3):44,nm_=PORT&&chh<42?1:0;STAGES.forEach((s_,i)=>{const cx=x+12+(i%NC_)*cw,cy=y+22+Math.floor(i/NC_)*(chh+(PORT?3:4)),cur=i==save.stage;
    const boss=/^\[BOSS\]/.test(s_.n),ok=runIdle()&&(i==0||i<=save.unlock&&BOSS.includes(i-1)),cl=cur?['#c8782a','#f0a850']:ok&&i>0?['#4a6a98','#6e8ec0']:i<save.stage?['#6a8a4a','#8aaa6a']:i<save.best?['#b4a484','#c8b898']:['#8a7a62','#a0907a'];
    bev(ctx,cx,cy,cw-4,chh,cl[0],cl[1],'#3b2414','#180c08');tx(String(i+1),cx+(PORT?4:10),cy+(PORT?2:6),'#fff4d8','left',1,0);if(boss)tx('보스',cx+cw-(PORT?6:10),cy+(PORT?2:6),'#ffd040','right',1,0);

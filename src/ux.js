@@ -41,3 +41,6 @@ function defeatTips(){const T=['이런 방향은 어떨까요?'];
  else if(top&&save.up.atk[top]<UPMAX&&mer>=1+(save.up.atk[top]>>2))T.push('· 공훈 '+mer+': '+tnm(top,evoOf(top))+' 강화');
  else T.push(mer>0?'· 공훈이 더 모이면 병종 강화하기':'· 보스를 쓰러뜨려 공훈 모으기');
  return T.slice(0,4)}
+
+// 아군 칸에 장착한 보물 효과 칩
+function relicChips(){return(save.equip||[]).map(id=>RELIC_BY[id]).filter(Boolean).map(r=>({c:r.n,col:'y',t:r.n+' ('+GRADE[r.g].n+') - '+r.d}))}
