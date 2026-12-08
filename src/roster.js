@@ -8,36 +8,36 @@ const RAW=`
 방덕|1|A|W|216|220|35|rage|1.5
 한수|1|A|D|184|215|20|buff|.3
 조홍|1|A|CW|190|230|40|first|2.5
-유봉|1|A|S|200|220|35|first|3
+유봉|1|B|S|200|220|35|first|3
 주치|1|A|O|190|215|35|first|3
-안량|1|A|Y|190|200|35|rage|1.5
-호열|1|A|W|255|264|35|first|3
+안량|1|S|Y|190|200|35|rage|1.5
+호열|1|B|W|255|264|35|first|3
 마초|1|S|S|214|222|70|pierce|1
-공손찬|1|S|HC|184|199|30|buff|.6
-조창|1|S|W|200|220|50|first|3
+공손찬|1|A|HC|184|199|30|buff|.6
+조창|1|A|W|200|220|50|first|3
 손권|1|S|O|200|252|40|buff|.6
 등애|1|S|W|249|264|55|pierce|1.2
 전위|2|A|W|192|197|45|guard|.15
-태사자|2|A|O|195|206|35|first|2.5
-감녕|2|A|O|208|220|20|rage|2
+태사자|2|S|O|195|206|35|first|2.5
+감녕|2|S|O|208|220|20|rage|2
 조인|2|A|CW|190|220|40|guard|.2
-조무|2|A|CO|190|200|30|guard|.15
+조무|2|B|CO|190|200|30|guard|.15
 관평|2|A|S|200|219|40|guard|.15
 요화|2|A|S|219|264|35|rage|1.5
-고람|2|A|Y|190|200|35|guard|.2
-위관|2|A|W|240|264|35|guard|.2
+고람|2|B|Y|190|200|35|guard|.2
+위관|2|B|W|240|264|35|guard|.2
 장료|2|S|W|199|226|45|aoe|1
 관우|2|S|HCS|184|219|30|pierce|1.5
 여포|1|S|D|187|198|25|pierce|1.5
 여몽|2|S|O|200|220|45|first|3
 주태|3|A|CO|190|225|45|guard|.2
 능통|3|A|O|200|220|35|first|2.5
-하후돈|3|A|CW|190|220|20|rage|2
-황개|3|A|O|184|215|40|rage|2
+하후돈|3|S|CW|190|220|20|rage|2
+황개|3|S|O|184|215|40|rage|2
 악진|3|A|W|196|218|35|first|2.5
-진도|3|A|S|205|230|35|first|2.5
-순우경|3|A|Y|190|200|35|rage|1.5
-사찬|3|A|W|255|264|35|rage|2
+진도|3|B|S|205|230|35|first|2.5
+순우경|3|B|Y|190|200|35|rage|1.5
+사찬|3|B|W|255|264|35|rage|2
 화웅|3|A|D|184|190|35|first|2.5
 손책|3|S|O|194|200|55|aoe|1.2
 허저|3|S|W|196|230|45|rage|3
@@ -46,90 +46,90 @@ const RAW=`
 유비|3|S|HCS|184|223|40|guard|.3
 위연|3|S|S|211|234|45|rage|2.5
 육손|3|S|O|219|245|45|aoe|1.2
-사마소|3|S|W|240|265|40|guard|.3
+사마소|3|A|W|240|265|40|guard|.3
 왕평|4|A|S|219|248|45|guard|.15
-마충|4|A|S|214|222|35|first|3
-진식|4|A|S|221|231|20|buff|.3
-이전|4|A|CW|190|220|40|first|2.5
+마충|4|B|S|214|222|35|first|3
+진식|4|B|S|221|231|20|buff|.3
+이전|4|B|CW|190|220|40|first|2.5
 여범|4|A|O|190|228|35|first|2.5
 국의|4|A|Y|189|191|40|first|3
 마량|4|A|S|208|222|35|buff|.3
-노숙|4|A|O|200|217|35|buff|.3
-곽가|4|A|W|196|207|35|buff|.3
-전속|4|A|W|250|264|35|first|3
+노숙|4|S|O|200|217|35|buff|.3
+곽가|4|S|W|196|207|35|buff|.3
+전속|4|B|W|250|264|35|first|3
 강유|4|S|S|228|264|70|aoe|1
 제갈량|4|S|S|207|234|30|aoe|2
 주유|4|S|O|195|210|45|aoe|1.5
 가후|4|S|W|199|223|40|aoe|1
 사마의|4|S|W|215|251|40|aoe|1.2
 고순|5|A|D|190|198|45|guard|.25
-문추|5|A|Y|190|200|35|rage|1.5
+문추|5|S|Y|190|200|35|rage|1.5
 장합|5|A|YW|190|231|20|buff|.3
 우금|5|A|CW|190|219|40|guard|.2
 정보|5|A|CO|184|215|45|guard|.2
 반장|5|A|O|216|234|35|rage|1.5
 장수|5|A|D|190|200|35|guard|.2
-제갈서|5|A|W|255|264|30|rage|1.5
-황조|5|A|D|184|208|35|guard|.2
-곽회|5|A|W|228|255|35|guard|.2
-맹획|5|A|N|225|226|45|rage|2
-서황|5|S|W|199|227|40|pierce|1.2
+제갈서|5|B|W|255|264|30|rage|1.5
+황조|5|B|D|184|208|35|guard|.2
+곽회|5|B|W|228|255|35|guard|.2
+맹획|5|S|N|225|226|45|rage|2
+서황|5|A|W|199|227|40|pierce|1.2
 장비|5|S|HCS|184|221|70|aoe|1.2
 조운|5|S|S|200|229|30|pierce|1.5
 엄안|6|A|S|212|220|45|rage|1.5
 정봉|6|A|O|208|250|35|first|3
 손상향|6|A|OS|209|240|20|buff|.3
 한당|6|A|CO|190|227|35|first|3
-조휴|6|A|W|190|228|35|first|2.5
+조휴|6|B|W|190|228|35|first|2.5
 심배|6|A|Y|190|204|35|buff|.3
-채모|6|A|W|200|208|30|buff|.3
-등충|6|A|W|255|264|30|first|3
+채모|6|B|W|200|208|30|buff|.3
+등충|6|B|W|255|264|30|first|3
 축융|6|A|N|225|226|35|rage|1.5
 하후연|6|S|W|190|219|70|aoe|1
 황충|6|S|S|208|220|30|rage|3
-종회|6|S|W|250|264|50|aoe|1.2
+종회|6|A|W|250|264|50|aoe|1.2
 미축|1|A|S|184|220|35|buff|.3
 관흥|1|A|S|222|264|35|first|3
 주환|1|A|O|200|238|35|first|3
 서성|2|A|O|200|234|35|guard|.15
-오반|3|A|S|221|260|35|first|2.5
+오반|3|B|S|221|260|35|first|2.5
 원소|3|S|Y|190|202|40|guard|.3
 손건|4|A|S|184|215|35|buff|.3
-방통|4|A|S|209|214|35|buff|.3
+방통|4|S|S|209|214|35|buff|.3
 법정|4|A|S|212|220|35|first|2.5
-미방|5|A|S|184|219|35|guard|.2
-장익|5|A|S|222|264|35|guard|.2
-간옹|6|A|S|184|220|30|buff|.3
+미방|5|B|S|184|219|35|guard|.2
+장익|5|B|S|222|264|35|guard|.2
+간옹|6|B|S|184|220|30|buff|.3
 마등|1|A|D|184|212|35|first|3
-조진|1|A|W|200|231|35|first|3
+조진|1|B|W|200|231|35|first|3
 하후패|1|A|W|228|262|30|rage|1.5
-원담|1|A|Y|190|205|30|first|2.5
-주창|2|A|S|200|219|40|guard|.15
-만총|2|A|W|190|242|35|guard|.15
+원담|1|B|Y|190|205|30|first|2.5
+주창|2|B|S|200|219|40|guard|.15
+만총|2|B|W|190|242|35|guard|.15
 주연|2|A|O|200|250|35|guard|.15
 장흠|3|A|O|195|220|35|first|2.5
-이각|3|A|D|189|198|30|rage|1.5
-곽사|3|A|D|189|198|30|rage|1.5
+이각|3|B|D|189|198|30|rage|1.5
+곽사|3|B|D|189|198|30|rage|1.5
 원술|3|A|CD|189|199|30|buff|.3
-포신|3|A|C|189|192|30|first|2.5
+포신|3|B|C|189|192|30|first|2.5
 황보숭|3|A|H|184|195|40|guard|.2
 순욱|4|S|W|190|212|35|buff|.3
 순유|4|A|W|196|214|35|buff|.3
 정욱|4|A|W|190|220|35|buff|.3
 서서|4|A|SW|207|220|35|buff|.3
 진궁|4|A|DC|189|198|35|buff|.3
-허유|4|A|Y|190|200|30|buff|.3
+허유|4|B|Y|190|200|30|buff|.3
 저수|4|A|Y|190|200|35|buff|.3
 노식|4|A|H|184|192|40|buff|.3
 장소|4|A|O|195|235|35|buff|.3
-장완|4|A|S|214|246|35|buff|.3
-비의|4|A|S|220|253|35|buff|.3
+장완|4|B|S|214|246|35|buff|.3
+비의|4|B|S|220|253|35|buff|.3
 학소|5|A|W|225|230|35|guard|.2
-장억|5|A|S|220|264|35|guard|.2
+장억|5|B|S|220|264|35|guard|.2
 주준|5|A|H|184|195|40|guard|.2
-올돌골|5|A|N|225|226|30|guard|.25
-고간|6|A|Y|195|206|30|first|2.5
-타사대왕|6|A|N|225|226|30|aoe|1
+올돌골|5|B|N|225|226|30|guard|.25
+고간|6|B|Y|195|206|30|first|2.5
+타사대왕|6|B|N|225|226|30|aoe|1
 `;
 const TN={1:'기병',2:'극병',3:'검병',4:'연노병',5:'창병',6:'궁병'};
 const AOE={1:'돌격파',2:'충격파',3:'강타',4:'일제 사격',5:'함성',6:'화살비'};
@@ -140,45 +140,59 @@ function desc(sk,val,f){
  if(sk=='buff')return'아군 '+TN[f]+' 공격 +'+Math.round(val*100)+'%';
  if(sk=='aoe')return'5초마다 '+(f==4&&val>=2?'연노 폭풍':AOE[f]);
  return val==1?'한 줄을 관통':'관통, 위력 x'+val}
-const HLIST=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1])}});
+const HLIST=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],st:a[2]=='S'?'S':'A',tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1])}});
 window.HLIST=HLIST;
 const XRAW=`동탁|2|S|D|189|192|30|rage|2
 장각|6|S|D|184|184|25|aoe|1.2
-이유|6|A|D|189|192|20|buff|.25
-장보|4|A|D|184|184|20|aoe|1
-장량|3|A|D|184|184|20|buff|.2
+이유|6|B|D|189|192|20|buff|.25
+장보|4|B|D|184|184|20|aoe|1
+장량|3|B|D|184|184|20|buff|.2
 마속|6|A|S|221|228|25|rage|1.5
 장포|5|A|S|222|234|30|first|3
 등지|4|A|S|221|251|20|buff|.2
 황권|4|A|S|214|222|20|guard|.2
-하후무|3|A|W|220|230|15|guard|.2
-조상|3|A|W|238|249|20|guard|.2
-문빙|5|A|W|208|230|30|guard|.2
-이통|3|A|W|200|209|20|first|3
-곽도|6|A|Y|190|200|20|buff|.2
+하후무|3|B|W|220|230|15|guard|.2
+조상|3|B|W|238|249|20|guard|.2
+문빙|5|B|W|208|230|30|guard|.2
+이통|3|B|W|200|209|20|first|3
+곽도|6|B|Y|190|200|20|buff|.2
 전풍|6|A|Y|190|200|20|guard|.2
-도겸|5|A|D|190|194|20|guard|.2
+도겸|5|B|D|190|194|20|guard|.2
 유표|6|A|D|190|208|25|guard|.2
-유장|6|A|D|214|220|20|guard|.2
-공손도|3|A|D|184|204|15|first|3
-육적|6|A|O|195|219|15|buff|.2
-제갈각|3|A|O|240|253|20|rage|1.5
-육항|6|A|O|246|274|20|guard|.2`;
+유장|6|B|D|214|220|20|guard|.2
+공손도|3|B|D|184|204|15|first|3
+육적|6|B|O|195|219|15|buff|.2
+제갈각|3|B|O|240|253|20|rage|1.5
+육항|6|B|O|246|274|20|guard|.2
+제갈근|4|A|O|200|241|30|buff|.3
+보즐|5|B|O|200|247|30|guard|.2
+고옹|4|B|O|200|243|30|buff|.3
+우번|4|B|O|195|233|30|buff|.3
+감택|4|B|O|200|243|30|buff|.3
+하제|1|A|O|195|250|30|first|2.5
+전종|3|B|O|200|250|30|first|2.5
+손환|1|B|O|200|250|30|first|2.5
+곽준|5|B|S|214|228|30|guard|.2
+부융|5|B|S|220|222|30|guard|.2
+풍습|3|B|S|215|222|30|first|2.5
+장남|3|B|S|215|222|30|first|2.5
+동윤|4|B|S|220|246|30|buff|.3
+`;
 // 영웅 대결 전용 추가 영웅(스토리 풀·도감과 분리)
 window.XLIST=XRAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],f:+a[1],tier:a[2],tags:a[3],y0:+a[4],y1:+a[5],w:+a[6],sk:a[7],val:+a[8],desc:desc(a[7],+a[8],+a[1]),x:1}});
 window.heroByName=n=>HLIST.find(h=>h.name==n)||XLIST.find(h=>h.name==n);
 // HEROES[병종][등급] = [이름,가중,스킬,수치,설명] (갤러리·호환용)
 window.HEROES={};for(let f=1;f<=6;f++)HEROES[f]={A:[],S:[]};
-for(const h of HLIST)HEROES[h.f][h.tier].push([h.name,h.w,h.sk,h.val,h.desc]);
+for(const h of HLIST)HEROES[h.f][h.st].push([h.name,h.w,h.sk,h.val,h.desc]);
 // 아군이 뽑을 수 있는 영웅: 스테이지 아군 진영(al)+연도(yr)에 맞는 인물 + 이벤트 특별 출전(ex). 없으면 반대 등급, 그래도 없으면 시기 무시.
 window.heroPool=function(f,tier,s){
  s=s||(window.st)||{};const al=s.al||'',yr=s.yr||0,ex=s.ex||[],no=s.no||[];
  const ok=h=>!no.includes(h.name)&&!(window.usedH&&usedH.has(h.name))&&(ex.includes(h.name)||[...h.tags].some(t=>al.includes(t))&&yr>=h.y0&&yr<=h.y1);
- const pick=t=>HLIST.filter(h=>h.f==f&&h.tier==t&&ok(h));
+ const pick=t=>HLIST.filter(h=>h.f==f&&h.st==t&&ok(h));
  let l=pick(tier);if(!l.length)l=pick(tier=='S'?'A':'S');
  const nu=h=>!(window.usedH&&usedH.has(h.name));
- if(!l.length)l=HLIST.filter(h=>h.f==f&&h.tier==tier&&nu(h)&&[...h.tags].some(t=>al.includes(t)));
- if(!l.length)l=HLIST.filter(h=>h.f==f&&h.tier==tier&&nu(h));
+ if(!l.length)l=HLIST.filter(h=>h.f==f&&h.st==tier&&nu(h)&&[...h.tags].some(t=>al.includes(t)));
+ if(!l.length)l=HLIST.filter(h=>h.f==f&&h.st==tier&&nu(h));
  if(!l.length)l=HLIST.filter(h=>h.f==f&&nu(h)&&[...h.tags].some(t=>al.includes(t)));
  return l.map(h=>[h.name,h.w,h.sk,h.val,h.desc])};
 // 영웅 개인 스킨(HK에 없는 인물): 진영색 + 이름 해시

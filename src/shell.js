@@ -519,11 +519,11 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,h=PORT?PHd:H
 const SILH={};function silh(cv,key){if(SILH[key])return SILH[key];const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const g=o.getContext('2d');g.drawImage(cv,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#2a2018';g.fillRect(0,0,o.width,o.height);return SILH[key]=o}
 let cxTab=0,cxPage=0,cxSel=null;
 function cxList(k){const c=save.cx||{h:{},r:{},f:{},s:{}};
- if(k==0)return HLIST.map(h=>({id:h.name,h,on:!!c.h[h.name]})).sort((a,b)=>(b.on-a.on)||((a.h.tier=='S'?0:1)-(b.h.tier=='S'?0:1)));
+ if(k==0)return HLIST.map(h=>({id:h.name,h,on:!!c.h[h.name]})).sort((a,b)=>(b.on-a.on)||(('SAB'.indexOf(a.h.tier))-('SAB'.indexOf(b.h.tier))));
  if(k==1)return RELICS.map(r=>({id:r.id,r,on:!!c.r[r.id]}));
  if(k==2)return Object.keys(FORMS).map(n=>({id:n,fm:n,on:!!c.f[n]}));
  return[...SYNT.map(z=>({id:z.n,sy:z.n,d:z.fx,on:!!c.s[z.n]})),{id:'병종 집중',sy:'병종 집중',on:!!c.s['병종 집중'],t:'같은 병종 3부대 이상 공격 +10%'},{id:'제병 합동',sy:'제병 합동',on:!!c.s['제병 합동'],t:'5종 이상 병종 공격·체력 +5%'},...HSYN.map(Z=>({id:Z.n,sy:Z.n,on:!!c.s[Z.n],t:Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':'')+' — '+(Z.atk&&Z.hp?'공격·체력 +'+Math.round(Z.atk*100)+'%':Z.atk?'공격 +'+Math.round(Z.atk*100)+'%':'체력 +'+Math.round(Z.hp*100)+'%')+' · '+Z.h}))]}
-function cxDetail(it){if(it.h)return[it.h.name+'  ('+(it.h.tier=='S'?'S급':'A급')+' '+TYPES[it.h.f].n+')',it.h.desc||'',(window.heroQuote&&heroQuote(it.h.name,null))||''];
+function cxDetail(it){if(it.h)return[it.h.name+'  ('+(it.h.tier+'급')+' '+TYPES[it.h.f].n+')',it.h.desc||'',(window.heroQuote&&heroQuote(it.h.name,null))||''];
  if(it.r)return[it.r.n+'  ('+GRADE[it.r.g].n+')',it.r.d,''];if(it.fm)return[it.fm,FORMS[it.fm].d,FORMS[it.fm].fx];
  return[it.sy,it.t||Object.entries(it.d||{}).map(([f,o])=>TYPES[f].n+(o.atk?' 공격':' 체력')+' +'+Math.round(Object.values(o)[0]*100)+'%').join(' · '),it.d?TYPES[SYNT.find(z=>z.n==it.sy).a].n+'+'+TYPES[SYNT.find(z=>z.n==it.sy).b].n+' 함께 출전':'']}
 let eShopPg=0,relPg=0;
@@ -570,7 +570,7 @@ function drawCodex(x,y,w,h,tc,ts){const c=save.cx||{h:{},r:{},f:{},s:{},c:{}},ke
  const list=cxList(cxTab),top=y+52,detH=48,area=h-52-detH-20;let cw=cxTab==3?w-16:cxTab==2?(w-20)/2:Math.max(60,Math.min(84,(w-16)/Math.floor((w-16)/70))),chh=cxTab==0?64:cxTab==1?58:cxTab==2?40:34;
  const cols=cxTab>=2?(cxTab==2?2:1):Math.floor((w-16)/cw),rows=Math.max(1,Math.floor(area/(chh+3))),per=cols*rows,np=Math.ceil(list.length/per);cxPage=Math.min(cxPage,np-1);
  list.slice(cxPage*per,cxPage*per+per).forEach((it,j)=>{const cx=x+8+(j%cols)*(cw+(cxTab==2?4:0)),cy=top+Math.floor(j/cols)*(chh+3),sel=cxSel==it.id,tw=cw-(cxTab==2?0:3);
-  const G=it.h?(it.h.tier=='S'?['#b8782a','#f0b850']:['#3a6aa8','#6a9ad8']):it.r?[GRADE[it.r.g].col,GRADE[it.r.g].hi]:['#8a7a62','#b4a484'];
+  const G=it.h?(it.h.tier=='S'?['#b8782a','#f0b850']:it.h.tier=='B'?['#5a6a5a','#8a9a8a']:['#3a6aa8','#6a9ad8']):it.r?[GRADE[it.r.g].col,GRADE[it.r.g].hi]:['#8a7a62','#b4a484'];
   bev(ctx,cx,cy,tw,chh,it.on?G[0]:'#6a5a48',it.on?G[1]:'#8a7a62',sel?'#ffd040':'#3b2414','#180c08');
   if(it.h){const S=heroSprite(it.h.f,it.h.name),fr=S.a.idle[0];if(window.lookSprite)for(const kk in S.v)lookSprite(S.v[kk]);const sc=Math.min(1,(chh-18)/fr[3],(tw-8)/fr[2]),dw=Math.round(fr[2]*sc),dh=Math.round(fr[3]*sc),src=it.on?S.v.h:silh(S.v.h,it.id);ctx.drawImage(src,fr[0],fr[1],fr[2],fr[3],cx+Math.round((tw-dw)/2),cy+3+Math.round((chh-18-dh)/2),dw,dh);tx(it.on?it.h.name:'???',cx+tw/2,cy+chh-13,it.on?'#fff4d8':'#a8987a','center',1,0)}
   else if(it.r){const ic=RICON(it.r.id);ctx.save();if(!it.on)ctx.globalAlpha=.35;ctx.drawImage(ic,cx+Math.round(tw/2)-18,cy+3,36,36);ctx.restore();tx(it.on?it.r.n:'???',cx+tw/2,cy+41,it.on?'#fff4d8':'#a8987a','center',1,0)}

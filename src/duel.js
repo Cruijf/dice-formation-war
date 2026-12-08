@@ -15,7 +15,9 @@ const DSK={1:'질풍 돌격',2:'철벽 강타',3:'연환 참격',4:'연노 속�
 const DST={g:'강공',t:'기습',d:'방어',u:'필살'};
 const DSTD={g:'힘으로 눌러 기습을 이김',t:'허를 찔러 방어를 이김',d:'받아쳐 강공을 이김',u:'기력 100 · 강공·기습 무조건 적중'};
 const DCNT={g:'d',t:'g',d:'t'};
-const DBASE={S:{hp:2900,atk:112},A:{hp:2100,atk:82}};
+const DBASE={S:{hp:2900,atk:112},A:{hp:2100,atk:82},B:{hp:1700,atk:66}};
+const DHM={'여포':[.95,1.15],'관우':[1.05,1.1],'장비':[1.1,1.05],'조운':[1.02,1.08],'마초':[.95,1.1],'허저':[1.12,1],'손책':[.95,1.1],'제갈량':[.92,1.06],'주유':[.94,1.08],'사마의':[1.05,1],'장료':[1.04,1.06],'동탁':[1.12,1.02],'황충':[.94,1.1]}; // 네임드 S급 개별 능력 보정 [체력,공격]
+const DTR={S:0,A:1,B:2},dTn=h=>h.tier=='S'||h.tier=='B'?h.tier:'A';
 const DTB={1:{hp:.92,atk:1.12,spd:1.18},2:{hp:1.28,atk:.9,spd:.88},3:{hp:1,atk:1.05,spd:1},4:{hp:.82,atk:1.1,spd:.95},5:{hp:1.1,atk:.98,spd:.98},6:{hp:.8,atk:1.08,spd:1.02}};
 const DPS={guard:.25,buff:.4,rage:.2,aoe:.35,pierce:.35,first:20}; // 영웅 고유 스킬 계수(대결용)
 const dprim=h=>h.tags[h.tags.length-1];
@@ -33,7 +35,7 @@ function dSyn(hs){const out=[];let atk=1,hp=1;const cnt={};for(const h of hs){co
  for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push({n:FACN[f]+'×'+cnt[f],t:'공격 +'+Math.round((m-1)*100)+'%'})}
  const names=hs.map(h=>h.name);for(const Z of HSYN){if(Z.who.filter(n=>names.includes(n)).length<(Z.k||Z.who.length))continue;const pa=Z.atk||0,ph=Z.hp||0;atk*=1+pa;hp*=1+ph;out.push({n:Z.n,t:(pa&&ph?'공격·체력':pa?'공격':'체력')+' +'+Math.round((pa||ph)*100)+'%'})}
  return{atk,hp,list:out}}
-function dMk(h,side){const b=DBASE[h.tier=='S'?'S':'A'],t=DTB[h.f];return{h,name:h.name,f:h.f,tier:h.tier=='S'?'S':'A',side,hpB:b.hp*t.hp,atkB:b.atk*t.atk,spdB:t.spd,df:DEFB[h.f]||0,sk:h.sk,sv:+h.val||0,ph:Math.random()*4}}
+function dMk(h,side){const T=dTn(h),b=DBASE[T],t=DTB[h.f],m=DHM[h.name]||[1,1];return{h,name:h.name,f:h.f,tier:T,side,hpB:b.hp*t.hp*m[0],atkB:b.atk*t.atk*m[1],spdB:t.spd,df:DEFB[h.f]||0,sk:h.sk,sv:+h.val||0,ph:Math.random()*4}}
 function dAssign(side,form){ // 진형 칸 배정: 전열은 근접, 후열은 원거리 우선
  const F=DFORM[form],rest=[...side.us].sort((a,b)=>b.hpB*b.atkB-a.hpB*a.atkB);
  F.c.forEach((c,i)=>{if(!rest.length)return;let bi=0,bs=-1e9;rest.forEach((u,j)=>{const mel=!!TYPES[u.f].mel,want=c[0]==0?(mel?2:0):c[0]==2?(mel?0:2):1,s=want*1e6+(i<2?u.hpB*u.atkB:0)-j;if(s>bs){bs=s;bi=j}});const u=rest.splice(bi,1)[0];u.col=c[0];u.row=c[1];u.slot=i})}
@@ -249,7 +251,7 @@ function dIchi(d,L,dt,sc){const I=d.ich,{W,fy,py,P}=L,fh=P?dBtnTop(L,4)-fy-6:L.f
  ctx.fillStyle='rgba(8,4,2,.8)';ctx.fillRect(0,fy,W,fh);
  const lh=sc==2?25:13;
  if(I.st=='offer'){const b=I.b;txt('적장의 일기토 신청!',cx,fy+fh*.1,P?26:20,'#ff8a70','center');dBigHero(b,cx+W*.2,fy+fh*.72,Math.min(L.z*1.6,P?3.2:2.6),true,d.t,0,0);
-  dText(b.name+'  ('+TYPES[b.f].n+(b.tier=='S'?' · S급':' · A급')+')',cx,fy+fh*.2,'#f0e8d0','center',sc);dText('수락하면 아군 영웅 한 명이 나가 겨룹니다. 이기면 사기 상승, 지면 전사할 수 있습니다.',cx,fy+fh*.2+lh+4,'#cdb98f','center',sc);
+  dText(b.name+'  ('+TYPES[b.f].n+(' · '+b.tier+'급')+')',cx,fy+fh*.2,'#f0e8d0','center',sc);dText('수락하면 아군 영웅 한 명이 나가 겨룹니다. 이기면 사기 상승, 지면 전사할 수 있습니다.',cx,fy+fh*.2+lh+4,'#cdb98f','center',sc);
   dText('거절하면 아군 기력 -30',cx,fy+fh*.2+lh*2+8,'#ffc080','center',sc);
   dBtn(L,0,2,'수락','#2f7a3c','#58c868','#14481e',true,()=>{I.st='pick'},'duyes');dBtn(L,1,2,'거절','#5a4a40','#8a7a70','#2a1e18',true,()=>{d.ich=null;for(const u of dAl(d.P))u.rage=Math.max(0,u.rage-30);d.log.push('일기토를 거절했다 · 아군 기력 -30');sfx('tick',3)},'duno');return}
  if(I.st=='pick'){const als=dAl(d.P);txt(I.by=='p'?'일기토 — 나갈 영웅을 고르세요':'일기토 수락 — 나갈 영웅을 고르세요',cx,fy+fh*.08,P?22:17,'#ffd040','center');
@@ -289,8 +291,8 @@ function dIchi(d,L,dt,sc){const I=d.ich,{W,fy,py,P}=L,fh=P?dBtnTop(L,4)-fy-6:L.f
 let DBUD=30,DCB=6; // 예산(공훈). 영웅 비용은 시뮬(영웅 교체 시 승패 차이)로 산정: A급 기준 4, S급 ×1.45, 병종·스킬 보정
 const DBF={1:1.1,2:1.1,3:1,4:1.03,5:1.05,6:1};
 const DSKM={guard:v=>1.09+.35*v,buff:v=>1+.38*v,aoe:v=>.95+.12*v,first:v=>1+.012*v,rage:v=>1+.03*v,pierce:v=>1+.06*v};
-let DCA=1.5,DCS=1.6; // 비용 = 영웅당 기본료 + 능력치 비례(적은 수의 강한 영웅과 많은 수의 약한 영웅의 균형)
-function dCost(h){if(h._c)return h._c;const f=DSKM[h.sk],M=(DBF[h.f]||1)*(h.tier=='S'?DCS:1)*(f?f(+h.val||0):1);return h._c=Math.max(2,Math.round(DCA+(DCB-DCA)*M))}
+let DCA=1.5,DCS=1.85,DCBF=.8; // 비용 = 영웅당 기본료 + 능력치 비례(S급 DCS배, B급 DCBF배)
+function dCost(h){if(h._c)return h._c;const f=DSKM[h.sk],m=DHM[h.name]||[1,1],M=(DBF[h.f]||1)*(h.tier=='S'?DCS:h.tier=='B'?DCBF:1)*Math.sqrt(m[0]*m[1])*(f?f(+h.val||0):1);return h._c=Math.max(2,Math.round(DCA+(DCB-DCA)*M))}
 const dSkTxt=h=>{const v=+h.val||0,P_=Math.round;switch(h.sk){case'guard':return'아군 전원 받는 피해 -'+(v*DPS.guard*100).toFixed(1).replace('.0','')+'%';case'buff':return TYPES[h.f].n+' 아군 공격 +'+P_(v*DPS.buff*100)+'%';case'first':return'시작 기력 '+Math.min(70,P_(v*DPS.first));
  case'rage':return'체력 낮을수록 공격 최대 +'+P_(v*DPS.rage*100)+'%';case'aoe':return'공격 시 다른 적에게 '+P_(Math.min(.7,v*DPS.aoe)*100)+'% 추가';default:return'공격 시 뒤 열 적에게 '+P_(v*DPS.pierce*100)+'% 관통'}};
 const dPwH=h=>{const u=dMk(h,'p');return Math.round(Math.sqrt(u.hpB*u.atkB/(1-u.df)))};
@@ -303,10 +305,10 @@ function dAutoDeck(bud,ban,scope){const SC=DSCOPE[scope||'전체'],pool=dAllH().
   const sc=(bud-rem)*10+out.length+Math.random();if(sc>bs){bs=sc;best=out}}
  best.forEach(h=>ban.add(h.name));return best}
 function dOpen(){const d={t:0,dk:[],dkF:'전체',dkT:0,dkP:0,spd:1};d.phase='deck';d.bgk=DBGK[Math.floor(Math.random()*DBGK.length)];return d}
-function dDeckList(d){const SC=DSCOPE[d.dkF];return dAllH().filter(h=>(!SC||SC.includes(dprim(h)))&&(!d.dkT||h.f==d.dkT)).sort((a,b)=>(a.tier=='S'?0:1)-(b.tier=='S'?0:1)||dCost(b)-dCost(a)||a.name.localeCompare(b.name,'ko'))}
+function dDeckList(d){const SC=DSCOPE[d.dkF];return dAllH().filter(h=>(!SC||SC.includes(dprim(h)))&&(!d.dkT||h.f==d.dkT)).sort((a,b)=>(DTR[a.tier]||0)-(DTR[b.tier]||0)||dCost(b)-dCost(a)||a.name.localeCompare(b.name,'ko'))}
 function dThumb(h,x,y,hh){const S=dHS(h.f,h.name),fr=S.a.idle[0],z=hh/fr[3];ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,fr[2]*z*.4,fr[2]*z*.1,0,0,7);ctx.fill();
  ctx.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),Math.round(fr[2]*z),Math.round(fr[3]*z));ctx.restore()}
-function dCoin(x,y,c,sc,over){const r=sc==2?17:13;ctx.fillStyle=over?'#7a2a24':'#e0b030';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle=over?'#c85848':'#fff0a0';ctx.lineWidth=2;ctx.stroke();dText(String(c),x,y-(sc==2?7:3),over?'#ffd8d0':'#2a1808','center',sc)}
+function dCoin(x,y,c,sc,over){const r=sc==2?17:13;ctx.fillStyle=over?'#7a2a24':'#e0b030';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle=over?'#c85848':'#fff0a0';ctx.lineWidth=2;ctx.stroke();tx(String(c),x,y-(sc==2?7:6),over?'#ffd8d0':'#2a1808','center',2,0)}
 function drawDeck(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6;
  ctx.fillStyle='rgb(20,13,9)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
  ctx.fillStyle='#241810';ctx.fillRect(0,0,W,hd);dText('덱 편성',8,P?12:9,'#ffd040','left',sc);
@@ -329,8 +331,8 @@ function drawDeck(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=
  list.slice(d.dkP*per,d.dkP*per+per).forEach((h,i)=>{const cx=6+(i%cols)*(cw+gp),cy=y+Math.floor(i/cols)*(chh+gp),inD=d.dk.includes(h),c=dCost(h),ok=!inD&&d.dk.length<5&&c<=rem,S=h.tier=='S';
   bev(ctx,Math.round(cx),Math.round(cy),Math.round(cw),chh,inD?'#1c3a24':ok?'#2a1c14':'#1c1612',S?'#8a6a28':'#5a4030','#14100c','#0a0604');
   ctx.save();ctx.globalAlpha=ok||inD?1:.45;const tw=P?62:46,y1=P?17:9,y2=P?42:22,y3=P?44:35,st=P?25:13;dThumb(h,cx+tw/2+2,cy+chh-(P?10:7),chh-(P?18:12));
-  dText(h.name,Math.round(cx+tw+2),Math.round(cy+y1),S?'#ffd878':'#f0e8d0','left',sc);if(S){ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(cx+tw-3),Math.round(cy+y1-3),5,5)}
-  if(P)dText(TYPES[h.f].n,Math.round(cx+tw+2+PIX.width(h.name,2)+8),Math.round(cy+y1+4),'#9ac8ff','left',1);else dText(TYPES[h.f].n+(S?' · S급':'')+' · 전투력 '+dPwH(h),Math.round(cx+tw+2),Math.round(cy+y2),'#9ac8ff','left',1);
+  dText(h.name,Math.round(cx+tw+2),Math.round(cy+y1),S?'#ffd878':h.tier=='B'?'#a8b8a0':'#f0e8d0','left',sc);if(S){ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(cx+tw-3),Math.round(cy+y1-3),5,5)}
+  if(P)dText(TYPES[h.f].n,Math.round(cx+tw+2+PIX.width(h.name,2)+8),Math.round(cy+y1+4),'#9ac8ff','left',1);else dText(TYPES[h.f].n+(' · '+h.tier+'급')+' · 전투력 '+dPwH(h),Math.round(cx+tw+2),Math.round(cy+y2),'#9ac8ff','left',1);
   {let yy=cy+y3;for(const l of dWrap(dSkTxt(h),cw-tw-8,sc).slice(0,P?2:2)){dText(l,Math.round(cx+tw+2),Math.round(yy),'#d8c8a8','left',sc);yy+=st}}
   if(P)dText(inD?'편성됨':'전투력 '+dPwH(h),Math.round(cx+cw-8),Math.round(cy+chh-10),inD?'#8af0a0':'#9ac8ff','right',1);
   ctx.restore();dCoin(Math.round(cx+cw-(P?22:16)),Math.round(cy+(P?22:16)),c,sc,!inD&&c>rem);if(inD&&!P)dText('편성됨',Math.round(cx+cw-8),Math.round(cy+chh-10),'#8af0a0','right',1);
@@ -357,8 +359,8 @@ function drawDex(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6
  list.slice(d.dkP*per,d.dkP*per+per).forEach((h,i)=>{const cx=6+(i%cols)*(cw+gp),cy=y+Math.floor(i/cols)*(chh+gp),sel=d.dxSel==h.name,S=h.tier=='S';
   bev(ctx,Math.round(cx),Math.round(cy),Math.round(cw),chh,'#2a1c14',sel?'#ffd040':S?'#8a6a28':'#5a4030','#14100c','#0a0604');
   const tw=P?62:44,y1=P?17:9,st=P?25:13;dThumb(h,cx+tw/2+2,cy+chh-(P?10:7),chh-(P?18:12));
-  dText(h.name,Math.round(cx+tw+2),Math.round(cy+y1),S?'#ffd878':'#f0e8d0','left',sc);if(S){ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(cx+tw-3),Math.round(cy+y1-3),5,5)}
-  dText(TYPES[h.f].n+(S?' · S급':''),Math.round(cx+tw+2),Math.round(cy+y1+(P?st+4:16)),'#9ac8ff','left',1);dText('전투력 '+dPwH(h),Math.round(cx+tw+2),Math.round(cy+chh-(P?14:10)),'#cdb98f','left',1);
+  dText(h.name,Math.round(cx+tw+2),Math.round(cy+y1),S?'#ffd878':h.tier=='B'?'#a8b8a0':'#f0e8d0','left',sc);if(S){ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(cx+tw-3),Math.round(cy+y1-3),5,5)}
+  dText(TYPES[h.f].n+(' · '+h.tier+'급'),Math.round(cx+tw+2),Math.round(cy+y1+(P?st+4:16)),'#9ac8ff','left',1);dText('전투력 '+dPwH(h),Math.round(cx+tw+2),Math.round(cy+chh-(P?14:10)),'#cdb98f','left',1);
   dCoin(Math.round(cx+cw-(P?22:16)),Math.round(cy+(P?22:16)),dCost(h),sc);
   hit(Math.round(cx),Math.round(cy),Math.round(cw),chh,()=>{d.dxSel=d.dxSel==h.name?null:h.name;sfx('tick');return true},'duc'+i)});
  {const ny=Math.round(gb+gp),nw=P?130:96;btn(6,ny,nw,nav,'이전',d.dkP>0?'#3a4a50':'#2a2a2a','#5a7078','#1c2a30',d.dkP>0,()=>{d.dkP--;sfx('pop')},'dupg0',null,sc);dText((d.dkP+1)+' / '+pages+'  ('+list.length+'명)',Math.round(W/2),ny+Math.round(nav/2)-(P?10:5),'#cdb98f','center',sc);btn(W-6-nw,ny,nw,nav,'다음','#3a4a50','#5a7078','#1c2a30',d.dkP<pages-1,()=>{d.dkP++;sfx('pop')},'dupg1',null,sc)}
@@ -367,7 +369,7 @@ function drawDex(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6
  if(!h)dText('영웅을 눌러 대결 능력치를 확인하세요 · 비용은 덱 편성 예산(공훈 '+DBUD+') 기준',Math.round(W/2),Math.round(dy+detH/2-(P?10:5)),'#8a7a68','center',sc);
  else{const u=dMk(h,'p'),S=h.tier=='S',fn=[...h.tags].map(t=>FACN[t]).filter(Boolean).join('·'),zs=HSYN.filter(z=>z.who.includes(h.name)).map(z=>z.n);let yy=dy+(P?14:7);const x0=14,mw=W-28;
   const row=(t,c)=>{for(const l of dWrap(t,mw,sc)){if(yy>dy+detH-lh+4)return;dText(l,x0,yy,c||'#e8dcc0','left',sc);yy+=lh}};
-  row(h.name+'  ·  '+(S?'S급':'A급')+' '+TYPES[h.f].n+(TYPES[h.f].range?'(원거리)':'(근접)')+(fn?'  ·  '+fn:''),S?'#ffd878':'#f0e8d0');
+  row(h.name+'  ·  '+h.tier+'급'+' '+TYPES[h.f].n+(TYPES[h.f].range?'(원거리)':'(근접)')+(fn?'  ·  '+fn:''),S?'#ffd878':h.tier=='B'?'#a8b8a0':'#f0e8d0');
   row('체력 '+Math.round(u.hpB)+'  공격 '+Math.round(u.atkB)+'  방어 '+Math.round(u.df*100)+'%  속도 '+u.spdB.toFixed(2),'#cdb98f');
   row('전투력 '+dPwH(h)+'  ·  편성 비용 '+dCost(h),'#ffe890');
   row('대결 스킬  '+dSkTxt(h),'#a8e0b0');row('궁극기  '+DSK[h.f]+(S?' (S급 위력 +25%)':''),'#ffb890');

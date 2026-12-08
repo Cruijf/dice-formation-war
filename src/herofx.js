@@ -6,6 +6,7 @@ const PAL={
  water:['#0c2468','#2860d0','#60b0ff','#e0f4ff'],blood:['#500c06','#c82818','#ff7048','#ffd8c0'],steel:['#343c50','#8890a8','#d0d8e8','#ffffff']};
 // 테마: [팔레트, 광역(aoe) 형태, 관통/일격 형태]
 const TH={
+ '하후돈':['blood','claw','slash'],'곽가':['shadow','swirl','slash'],'태사자':['wind','rain','slash'],'감녕':['water','wave','slash'],'황개':['fire','flame','slash'],'노숙':['water','rays','slash'],'방통':['wind','swirl','slash'],'동탁':['blood','quake','claw'],'장각':['bolt','bolt','slash'],'문추':['steel','quake','slash'],'안량':['steel','claw','slash'],'맹획':['blood','quake','claw'],
  '여포':['fire','flame','slash'],'관우':['jade','dragon','slash'],'장비':['bolt','bolt','claw'],'조운':['wind','swirl','slash'],'마초':['wind','swirl','claw'],
  '제갈량':['wind','swirl','slash'],'주유':['fire','flame','slash'],'육손':['fire','flame','slash'],'조조':['shadow','rift','slash'],'유비':['jade','rays','slash'],
  '손책':['sun','rays','slash'],'손권':['water','wave','slash'],'손견':['blood','claw','claw'],'허저':['steel','quake','claw'],'위연':['blood','quake','slash'],
