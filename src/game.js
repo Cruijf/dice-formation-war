@@ -418,7 +418,7 @@ const PATS=[
 let lastPat=-1;
 function resetReels(){for(const r of reels){r.sp=null;r.val=0;r.glow=0;r.dx=null}}
 function roll(){
- if(phase!='prep'||mode!='roll'||seq||reels.some(r=>r.sp))return;
+ if(phase!='prep'||mode!='roll'||seq||reels.some(r=>r.sp)||(banner&&banner.hold))return;
  if(deferBanner){deferBanner=null;ui.tab=null}
  if(rd.stage=='hold'){doReroll();return}
  if(rd.stage!='throw'||rollsLeft<=0)return;ac();throwDie(rd.idx,false)}
