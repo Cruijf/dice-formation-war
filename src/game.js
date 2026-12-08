@@ -254,7 +254,7 @@ const fvRate=(tc,f)=>{const T=TAC[tc];if(!T)return 0;return f&&T.good.includes(f
 let FR=0;
 let FRM=0,CMDX=0,BOSSX=0;const FL=q=>q&&q.side=='p'&&q.form&&save.formLv?1+.3*(save.formLv[q.form]||0)+FRM:1;
 function fight(){
- if(phase!='prep'||seq||mode!='edit')return;ac();if(!save.tut){save.tut=1;try{persist()}catch(_){}}
+ if(phase!='prep'||seq||mode!='edit')return;ac();
  if(!army.length){lastLog='부대를 하나 이상 배치하세요.';renderUI();return}
  const mine=army.map(mkMine);
  const en=mkEnemy();

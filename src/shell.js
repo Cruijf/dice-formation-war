@@ -342,7 +342,6 @@ if(phase=='battle'&&endless)tx('웨이브 '+endless.w,W/2,32,'#ffe890','center',
  THM.on=true;fieldButtons();drawTut();THM.on=false}
 const formOf=fmOf;
 // ---------- 첫 플레이 안내(3단계: 굴리기·배치·전투) ----------
-let tutSub=0;
 function infoChips(prep){const out=[];
  if(prep&&st&&st.tc){const cnt={},hn=[];let tot=0;for(const q of enemyP){if(q.hero)hn.push(q.hero.name);else{cnt[q.f]=(cnt[q.f]||0)+1;tot++}}
   const comp=Object.keys(cnt).map(f=>TYPES[f].n+' '+cnt[f]).join(' · ');
@@ -350,21 +349,45 @@ function infoChips(prep){const out=[];
  const pf=prep?(pv.length?formOf(pv):''):forms&&forms.p;if(pf&&FORMS[pf])out.push({c:'진형 '+pf,col:'b',t:'진형: '+pf+' - '+FORMS[pf].fx});
  if(!prep&&forms&&forms.e&&FORMS[forms.e])out.push({c:'적 '+forms.e,col:'r',t:'적 진형: '+forms.e+' - '+FORMS[forms.e].fx});
  return out}
-function tutStep(){if(ui.lobby||save.tut||phase!='prep'||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||save.stage>1)return 0;
- if(mode=='roll')return 1;if(mode=='edit'&&army.length>0)return tutSub?3:2;return 0}
+// ----- 첫 플레이 단계별 안내 -----
+const TUT=[
+ {ph:0,t:'주사위 판',m:'굴린 주사위가 여기에 놓여요. 눈의 수가 병종이에요: 1 기병 · 2 극병 · 3 검병 · 4 연노병 · 5 창병 · 6 궁병. 눈이 N이면 병사 N명 부대가 생겨요.',hl:'tray'},
+ {ph:0,t:'굴리기',m:'버튼을 눌러 주사위를 굴려 보세요.',hl:'roll',act:1,hint:'굴리기 버튼을 누르세요'},
+ {ph:0,t:'굴림 결과',m:'나온 눈이 병종 부대가 돼요. 같은 눈이 2개 이상이면 영웅이 나타나요! 마음에 안 드는 주사위는 눌러서 고른 뒤 다시 굴리기로 바꿀 수 있어요(횟수 제한).',hl:'tray',when:()=>!spinning()&&(rd.stage=='hold'||army.length>0)},
+ {ph:0,t:'라운드',m:'굴림은 상단의 라운드 수만큼 반복해요. 병력이 충분하면 굴림 건너뛰기로 바로 배치 단계로 넘어갈 수 있어요.',hl:'skip',when:()=>idle()},
+ {ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병종은 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
+ {ph:1,t:'합치기',m:'같은 병종·같은 단계 부대 2개를 겹치거나 합치기를 누르면 한 단계 승급해요(천, 가죽, 구리, 철 순). 병사가 더 강해져요.',hl:'abs'},
+ {ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
+ {ph:1,t:'되돌리기',m:'배치가 마음에 안 들면 되돌리기로 직전 상태로 돌아갈 수 있어요.',hl:'undo'},
+ {ph:1,t:'전투 개시',m:'준비가 끝났어요! 전투 개시를 누르면 자동으로 싸워요.',hl:'fight',act:1,hint:'전투 개시를 누르세요'},
+ {ph:2,t:'전투',m:'전투는 자동으로 진행돼요. 병종 상성(화살표 = 이김)과 진형·배치가 승패를 가릅니다.',hl:'hud'},
+ {ph:2,t:'지휘',m:'전투 중 한 번 지휘를 쓰면 8초간 공격 +30%, 영웅은 필살기를 써요. 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',last:1}];
+let tutI=0;
+const tutOK=()=>!(ui.lobby||save.tut||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||save.stage>1||endless);
 function tutEnd(){save.tut=1;try{persist()}catch(_){}}
-function drawTut(){const k=tutStep();if(!k)return;
- const T_=performance.now()/1000,pu=.55+.45*Math.sin(T_*5);let tg=null;
- if(k==1)tg=hits.find(h=>h.id=='roll')||hits.find(h=>h.id=='skip');
- else if(k==3)tg=hits.find(h=>h.id=='fightC');
- else tg={x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};
+function tutCur(){if(!tutOK())return null;
+ const P=phase=='battle'?(result?-1:2):phase!='prep'?-1:mode=='roll'?0:1;
+ if(P<0){if(phase=='battle'&&result)tutEnd();return null}
+ while(tutI<TUT.length&&TUT[tutI].ph<P)tutI++;
+ while(tutI<TUT.length&&TUT[tutI].act&&TUT[tutI].ph==P&&tutDone(tutI))tutI++;
+ if(tutI>=TUT.length){tutEnd();return null}
+ const c=TUT[tutI];if(c.ph!=P||(c.when&&!c.when()))return null;return c}
+const tutDone=i=>i==1?(rd.stage!='throw'||spinning()||rollsLeft<st.r):false;
+function tutNext(){tutI++;sfx('tick',6)}
+const TUTID={roll:'roll',skip:'skip',abs:'absorb',form:'formcyc',undo:'undo',fight:'fightC',cmd:'cmd'},TUTP={roll:'aroll',skip:'askip',abs:'aabs',form:'aform',undo:'aundo',fight:'afight',cmd:'acmd'};
+let AR={};
+function tutRect(c){const h=c.hl;if(h=='tray')return{x:12,y:PORT?54:54,w:134,h:126};if(h=='zone')return{x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};if(h=='hud')return null;
+ if(PORT)return null;const q=hits.find(o=>o.id==TUTID[h]);return q?{x:q.x,y:q.y,w:q.w,h:q.h}:null}
+function drawTut(){const c=tutCur();if(!c)return;
+ const T_=performance.now()/1000,pu=.55+.45*Math.sin(T_*5),tg=tutRect(c);
  if(tg){ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg.x-3,tg.y-3,tg.w+6,tg.h+6);ctx.restore()}
- const msg=k==1?['① 굴리기','주사위를 굴려 병력을 모아요. 같은 눈이 2개면 영웅!']:k==2?['② 배치','부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 「진형」 버튼은 자동 배치예요.']:['③ 전투','준비가 끝나면 「전투 개시」! 전투 중에는 「지휘」를 한 번 쓸 수 있어요.'];
- const bw=Math.min(PORT?340:300,VX1-VX0-16),bx=FX+(VX0+VX1)/2-bw/2,rw=PORT?88:62,ln=wrapK(msg[1],bw-rw-16).slice(0,4),bh=Math.max(PORT?66:56,(PORT?30:22)+ln.length*13+6),by=k==3?FY+H-72-bh:FY+(PORT?44:32);
+ const n=TUT.length,msg=c.m,bw=Math.min(PORT?340:320,VX1-VX0-16),bx=FX+(VX0+VX1)/2-bw/2,rw=PORT?88:62,ln=wrapK(msg,bw-16-(PORT?0:0)).slice(0,5),hint=c.hint?1:0;
+ const bh=Math.max(PORT?66:56,(PORT?36:24)+ln.length*13+(hint||!c.act?(PORT?32:18):6)),by=c.ph==2?FY+H-(PORT?60:74)-bh:FY+(PORT?44:32);
  bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
- tx(msg[0],bx+8,by+5,'#8a4a10','left',PORT?2:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?26:19)+i*13,'#3b2414','left',1,0));
+ tx((TUT.indexOf(c)+1)+'/'+n+'  '+c.t,bx+8,by+5,'#8a4a10','left',PORT?2:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?32:19)+i*13,'#3b2414','left',1,0));
  btn(bx+bw-rw-4,by+4,rw,PORT?24:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutEnd()},'tutSkip',null,1);
- if(k==2)btn(bx+bw-rw-4,by+bh-(PORT?30:18),rw,PORT?26:15,'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{tutSub=1},'tutNext',null,1)}
+ if(!c.act)btn(bx+bw-rw-4,by+bh-(PORT?30:19),rw,PORT?26:16,c.last?'확인 ✓':'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{c.last?tutEnd():tutNext()},'tutNext',null,1);
+ else tx('▶ '+c.hint,bx+8,by+bh-(PORT?20:15),'#c05020','left',1,0)}
 function fieldButtons(){
  const P_=PORT;
  if(!P_&&phase=='battle'&&!result){if(cmdT>0)tx('지휘 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
@@ -712,20 +735,20 @@ function drawTabsP(){const L=AB,gp=3,w=Math.floor((596-12-gp*(TABL.length-1))/TA
   hitN(x,y,w,h,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)})}
 // 하단 고정 행동 바: 굴리기 / 배치(진형·합치기·자동·전투 개시) / 전투(지휘)
 function drawActionP(){const L=AB,y=L.ay,h=L.ah;
- const B=(x,w,label,fill,hi,lo,on,fn,id,sc)=>{bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');tx(label,x+w/2,y+h/2-(sc==3?10:7),on?'#fff4d8':'#a89088','center',sc||2);hitN(x,y,w,h,()=>{if(on)fn();return true},id);if(ui.tab&&!on){}};
- const ts=tutStep();let tg=null;
+ const B=(x,w,label,fill,hi,lo,on,fn,id,sc)=>{bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');tx(label,x+w/2,y+h/2-(sc==3?10:7),on?'#fff4d8':'#a89088','center',sc||2);hitN(x,y,w,h,()=>{if(on)fn();return true},id);AR[id]=[x,w]};
+ AR={};
  if(phase=='prep'&&!seq){
-  if(mode=='roll'){if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;B(6,330,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'aroll',3);B(342,248,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'askip',2);tg=[6,330]}
-   else{B(6,330,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'aroll',3);B(342,248,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',mode=='roll'&&idle(),skipRoll,'askip',2);tg=[6,330]}}
+  if(mode=='roll'){if(rd.stage=='hold'){const okc=freeDice()>0&&rd.rr>0;B(6,330,'다시 굴리기 ('+rd.rr+')','#b87a18','#e8b048','#684408',okc&&!spinning(),roll,'aroll',3);B(342,248,'확정 ✓','#2f9a44','#6ae07c','#0e4a1a',!spinning(),confirmRoll,'askip',2)}
+   else{B(6,330,spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll(),roll,'aroll',3);B(342,248,'굴림 건너뛰기','#5a5048','#80746a','#2a221c',mode=='roll'&&idle(),skipRoll,'askip',2)}}
   else if(mode=='edit'&&!ui.modal){
    if(army.length>0){const cur=formOf(pv),names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0,pu=Math.sin(Date.now()/260)*.5+.5;
     B(6,122,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
     B(132,78,'합치기','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'aabs',2);B(214,62,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'aauto',2);B(280,90,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'aundo',2);
-    B(376,214,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'afight',3);tg=[376,214]}
+    B(376,214,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'afight',3)}
    else tx('부대가 없습니다. 굴려서 병력을 모으세요',CVW/2,y+h/2-7,'#f4e6cc','center',2)}}
  else if(phase=='battle'&&!result){if(cmdT>0){tx('지휘 효과 '+Math.ceil(cmdT)+'초',CVW/2,y+h/2-11,'#ffd040','center',3)}else B(6,storyIchiAvail()?286:584,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'acmd',3)}
  if(phase=='battle'&&!result&&storyIchiAvail())B(298,292,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'aichi',3);
- if(ts&&tg&&((ts==1&&mode=='roll')||ts==3)&&!(ts==2)){const pu=.55+.45*Math.sin(performance.now()/1000*5);ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg[0]-3,y-3,tg[1]+6,h+6);ctx.restore()}}
+ {const c=tutCur();const r=c&&AR[TUTP[c.hl]];if(r){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/1000*5);ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(r[0]-3,y-3,r[1]+6,h+6);ctx.restore()}}}
 function render(t,dt){THM.on=true;
  if(!OFF){ctx.setTransform(SC,0,0,SC,0,0);renderLand(t,dt);renderOver(t,dt);return}
  if(PORT&&REGZ){PHd=PH0;REG=ui.tab?(ui.prep&&REGP?[REGP]:[REGS,REGZ]):(phase!='prep'?[REGZ]:[REGZ,...REGC])}ctx=offCtx;renderLand(t,dt);ctx=mainCtx;
