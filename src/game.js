@@ -19,26 +19,26 @@ const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
 const bandC=x=>x>(PX[0]+PX[1])/2?0:x>(PX[1]+PX[2])/2?1:2,bandL=y=>y<ZY0+61?0:y<ZY0+123?1:2,SEP=34;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // ===== 소리 =====
-let AC=null,muted=false,lastS={};
+let AC=null,muted=false,lastS={},bgmV=1,sfxV=1;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
 // ===== BGM: 장면별 루프 + 크로스페이드 =====
 const MUS={buf:{},loading:{},cur:null,src:null,gain:null,master:null,vol:.3};
 function musLoad(n){if(MUS.buf[n]||MUS.loading[n]||!window.OST||!OST[n])return;const a=ac();if(!a)return;MUS.loading[n]=1;const b=atob(OST[n]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
  const ok=buf=>{MUS.buf[n]=buf;delete MUS.loading[n]},ng=()=>{delete MUS.loading[n];MUS.buf[n]=null};try{const p=a.decodeAudioData(u.buffer,ok,ng);if(p&&p.catch)p.catch(()=>{})}catch(e){ng()}}
 function musTick(name,duck){if(!AC)return;const a=AC;if(!MUS.master){MUS.master=a.createGain();MUS.master.gain.value=0;MUS.master.connect(a.destination)}
- const tv=muted?0:MUS.vol*(duck==null?1:duck);MUS.master.gain.setTargetAtTime(tv,a.currentTime,.2);
+ const tv=bgmV*MUS.vol*(duck==null?1:duck);MUS.master.gain.setTargetAtTime(tv,a.currentTime,.2);
  if(name&&name!==MUS.cur){const b=MUS.buf[name];if(b===undefined){musLoad(name);return}if(b===null){return}
   const now=a.currentTime,g=a.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+1.4);const s=a.createBufferSource();s.buffer=b;s.loop=true;s.connect(g);g.connect(MUS.master);s.start(0);
   if(MUS.gain){const og=MUS.gain,os=MUS.src;og.gain.cancelScheduledValues(now);og.gain.setValueAtTime(og.gain.value,now);og.gain.linearRampToValueAtTime(0,now+1.2);setTimeout(()=>{try{os.stop()}catch(e){}},1500)}
   MUS.cur=name;MUS.gain=g;MUS.src=s}}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
-function tone(f,d,type,v,f2,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+function tone(f,d,type,v,f2,delay){if(!sfxV)return;v=(v||.06)*sfxV;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
 let NB=null;
-function noise(d,v,fq,type,delay){if(muted)return;const a=ac();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+function noise(d,v,fq,type,delay){if(!sfxV)return;v=(v||.08)*sfxV;const a=ac();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
  const t=a.currentTime+(delay||0),s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;fl.type=type||'bandpass';fl.frequency.value=fq||1500;g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t,Math.random()*.5);s.stop(t+d)}
 const GAP={hit:45,arrow:70,die:60,clash:90};
 function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]||0))return;lastS[n]=now;
- if(!muted&&typeof MOB!=='undefined'&&MOB&&navigator.vibrate){const V={thud:12,boom:25,reveal:35,win:[40,60,80],lose:[80,50,120],horn:30,rattle:5};if(V[n])try{navigator.vibrate(V[n])}catch(_){}}
+ if(sfxV&&typeof MOB!=='undefined'&&MOB&&navigator.vibrate){const V={thud:12,boom:25,reveal:35,win:[40,60,80],lose:[80,50,120],horn:30,rattle:5};if(V[n])try{navigator.vibrate(V[n])}catch(_){}}
  switch(n){
  case 'rattle':for(let i=0;i<5;i++)noise(.04,.07,rnd(1500,3500),'bandpass',i*.045);break;
  case 'thud':tone(110,.22,'sine',.25,40);noise(.12,.12,300,'lowpass');break;
@@ -154,7 +154,7 @@ function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a)
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
  parts.push({txt:'승급!',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
 function silentAbsorb(){let again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);again=true;break}}}}
-function absorbAll(){let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
+function absorbAll(){uPush();let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
  lastLog=n?`${n}번 합쳤습니다! 부대는 줄고 장비는 좋아집니다.`:'합칠 수 있는 같은 병종·같은 단계 부대가 없습니다.';renderUI();return n}
 // ===== 전투 =====
 // ===== 승급 스킬 (병종 고유, 단계 누적: 가죽·구리·철에서 해금) — 자체 설계 =====
@@ -499,7 +499,7 @@ function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)if(!it.direct)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){if(endless)endless.chosen=null;rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
-function goPlace(){if(mode=='edit')return;mode='edit';sel=-1;selE=null;banner={t:0,txt:'진형 배치!',sub:'부대를 끌어 위치를 바꾸세요'};sfx('horn');lastLog='마우스나 터치로 부대를\n배치 구역에 끌어 놓고\n전투 개시를 누르세요.'}
+function goPlace(){if(mode=='edit')return;mode='edit';uHist=[];sel=-1;selE=null;banner={t:0,txt:'진형 배치!',sub:'부대를 끌어 위치를 바꾸세요'};sfx('horn');lastLog='마우스나 터치로 부대를\n배치 구역에 끌어 놓고\n전투 개시를 누르세요.'}
 function csNext(s){s.wait=false;s.go=false;const c=s.queue.shift();if(c.direct){dropHero(c);sfx('pop');if(s.queue.length)csNext(s);else{seq=null;fireHeroFx();afterRound()}return}if(c.tr){s.phase='hero';s.cur=c;s.pt=0;s.fl={};s.sfxA=0}else if(csPool(c).length<=1){s.phase='sil';s.cur=c;s.pt=0;s.fl={};s.sfxA=0;sfx('charge')}else csStartPick(s,c)}
 function updSeq(dt){const s=seq;s.pt+=dt;
  if(s.phase=='hype'&&s.pt>.8){csNext(s);shk=10}
@@ -509,6 +509,7 @@ function updSeq(dt){const s=seq;s.pt+=dt;
 function dropHero(c){if(c&&c.ent&&!c.ent.dropped){c.ent.dropped=1;placeNew(c.ent);fireHeroFx()}}
 function fireHeroFx(){for(const e of pendingFx)if(army.includes(e))heroFx.push({x:e.x,y:e.y,t:0,name:e.hero.name});pendingFx=[]}
 function autoPlace(){
+ uPush();
  const list=[...army].sort((a,b)=>((b.hero?100:0)+TM[b.tier||0]*10)-((a.hero?100:0)+TM[a.tier||0]*10)),slots=[];
  for(let l=0;l<3;l++)slots.push([PX[0],LY[l]]);for(let l=0;l<3;l++)slots.push([PX[1],LY[l]]);for(let l=0;l<3;l++)slots.push([PX[2],LY[l]]);
  const take=pred=>{const k=list.findIndex(pred);return k<0?null:list.splice(k,1)[0]},put=(e,s)=>{if(e){e.x=s[0]+rnd(-5,5);e.y=s[1]+rnd(-5,5)}};
@@ -531,7 +532,7 @@ const FORMS={
 const CELLO={1:[[0,0]],2:[[0,-17],[0,17]],3:[[-18,-17],[18,-17],[0,17]],4:[[-18,-17],[18,-17],[-18,17],[18,17]]};
 const FMIN={'방진':3,'학익진':4,'어린진':6,'원진':4,'장사진':3,'안행진':3,'종대':3};
 function applyForm(name){
- const F=FORMS[name];if(!F||!army.length)return;if(army.length<(FMIN[name]||0)){lastLog=name+'은(는) 부대 '+FMIN[name]+'개 이상 필요합니다.';sfx('tick',2);renderUI();return}const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+TM[e.tier||0]*10+e.n;
+ const F=FORMS[name];if(!F||!army.length)return;uPush();if(army.length<(FMIN[name]||0)){lastLog=name+'은(는) 부대 '+FMIN[name]+'개 이상 필요합니다.';sfx('tick',2);renderUI();return}const M=e=>!!(TYPES[e.f].mel),pw=e=>(e.hero?100:0)+TM[e.tier||0]*10+e.n;
  const rest=[...army].sort((a,b)=>pw(b)-pw(a)),cellMem=F.cells.map(()=>[]);
  const take=k=>{const i=rest.findIndex(e=>k=='A'||(k=='M')==M(e));return i<0?null:rest.splice(i,1)[0]};
  F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});

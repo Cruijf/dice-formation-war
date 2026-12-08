@@ -76,6 +76,7 @@ const PIX=(()=>{
   const adv=ch=>HG.isHangul(ch)?10:(D7[ch]||GLYPHS[ch.toUpperCase()])?6:4;
   function width(str,sc=1){str=String(str);if(hasK(str)){let w=0;for(const ch of str)w+=adv(ch)*sc;return w-sc}if(isMixed(str)){const rs=runsOf(str);return rs.reduce((a,r)=>a+(r.k==='l'?width(r.s,sc)+sc:width(r.s,sc)),0)-sc}if(pureLatin(str)){let w=0;for(const ch of str)w+=(ch===' '?4:6)*sc;return w-sc}return Math.round(mctx.measureText(str).width)*sc}
   // outline: 0 없음 / 1 그림자 / 2 8방향 외곽선
+  const FR = (g, cx, cy, px, py, sc) => { if (sc === (sc | 0)) { g.fillRect(cx + px * sc, cy + py * sc, sc, sc); return } const R = Math.round, x0 = R(cx + px * sc), y0 = R(cy + py * sc); g.fillRect(x0, y0, R(cx + (px + 1) * sc) - x0, R(cy + (py + 1) * sc) - y0) };
   function drawTextRaw(ctx, text, x, y, color = '#ffffff', shadow = '#14100c', align = 'left', sc = 1, outline = 1) {
     const str = String(text), totalW = width(str, sc);
     if (hasK(str)) { // 도트 한글(HG) + 5x5 영문 혼합
@@ -84,8 +85,8 @@ const PIX=(()=>{
       const pass = (ox, oy, col) => {
         let cx = sx + ox; ctx.fillStyle = col;
         for (const ch of str) {
-          if (HG.isHangul(ch)) { for (const [px, py] of HG.bitmap(ch)) ctx.fillRect(cx + px * sc, sy + oy + py * sc, sc, sc); }
-          else { const d = D7[ch]; if (d) { for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (d[r][c] === '1') ctx.fillRect(cx + c * sc, sy + oy + (r + 2) * sc, sc, sc); } else { const g = GLYPHS[ch.toUpperCase()]; if (g) for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (g[r][c] === '1') ctx.fillRect(cx + c * sc, sy + oy + (r + 4) * sc, sc, sc); } }
+          if (HG.isHangul(ch)) { for (const [px, py] of HG.bitmap(ch)) FR(ctx, cx, sy + oy, px, py, sc); }
+          else { const d = D7[ch]; if (d) { for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (d[r][c] === '1') FR(ctx, cx, sy + oy, c, r + 2, sc); } else { const g = GLYPHS[ch.toUpperCase()]; if (g) for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (g[r][c] === '1') FR(ctx, cx, sy + oy, c, r + 4, sc); } }
           cx += adv(ch) * sc;
         }
       };
@@ -393,7 +394,7 @@ const PIX=(()=>{
     let e = TC.get(key);
     if (!e) {
       const tw = width(str, sc), pad = 6 * sc, w = tw + pad * 2 + 2 * sc, h = 22 * sc;
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h);
       drawTextRaw(c.getContext('2d'), str, pad, pad, color, shadow, 'left', sc, outline);
       if (TC.size > 500) TC.clear();
       e = { c, tw, pad }; TC.set(key, e);
