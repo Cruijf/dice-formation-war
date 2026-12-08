@@ -62,7 +62,7 @@ function sfx(n,x){const now=performance.now();if(lastS[n]&&now-lastS[n]<(GAP[n]|
 let hitStop=0,hsCD=0,curEff=0,cmdUsed=false,cmdT=0;let wv=null,bg,selE=null,tparts=[],tshk=0,heroFx=[],pendingFx=[];
 const HB={'여포':{S:3.8,A:1.6}},HBS={8:.55};
 const RBASE=4;
-let GKB=.14,GM=.55,DK=2,EMK=1,NKB=[2.4,2.2,2,1.5,1.5,1.4,1.3,1.3,1.2,1.2],NK=Array.from({length:26},(_,i)=>+((1+.035*i)*(NKB[i]||1)).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[3.318,2.402,1.341,0.62,1.969,2.395,2.56,3.103,1.755,2.496,3.799,3.918,3.607,5.48,3.593,3.471,6.328,4.698,4.06,5.794,6.07,4.855,4.772,4.1,4.997,4.857],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
+let GKB=.14,GM=.55,DK=2,EMK=.85,NKB=[2.4,2.2,2,1.5,1.5,1.4,1.3,1.3,1.2,1.2],NK=Array.from({length:26},(_,i)=>+((1+.035*i)*(NKB[i]||1)).toFixed(3)),TM=[1,2.3,5.3,12.2],EM=[3.318,2.402,1.341,0.62,1.969,2.395,2.56,3.103,1.755,2.496,3.799,3.918,3.607,5.48,3.593,3.471,6.328,4.698,4.06,5.794,6.07,4.855,4.772,4.1,4.997,4.857],curTag='',teamR=1,st,army=[],EID=0,pv=[],enemyP=[],squads=[],heroes=[],phase='prep',rollsLeft=0,sel=-1,speed=1,btime=0,SID=0,shk=0,seq=null,banner=null,result=null,forms={},lastLog='',parts=[],projs=[],HS={p:[],e:[]};
 for(const s of['p','e'])for(let i=0;i<HC*HR;i++)HS[s].push([]);
 // ===== 부대 =====
 function layout(nf,f){if(nf==1)return{cols:1,sx:0,sy:0};const cols=nf<=3?nf:Math.ceil(Math.sqrt(nf*1.5));return{cols,sx:f==1?18:13,sy:f==1?16:13}}
@@ -493,12 +493,13 @@ function doReroll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;
 function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound()}
 function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels.slice(0,st.d).map(r=>r.val);rd.stage='done';openModal(['주사위 결과',vals.map(v=>TYPES[v].n).join(' · '),'이 굴림을 어떻게 쓸까요?','강화: 해당 병종 공·방·체 +10% (이번 런)','합류: 해당 병종 부대가 합류'],'병종 강화',()=>{endless.chosen='up';endRound()},'pick','부대 합류',()=>{endless.chosen='join';endRound()});return}
  endRound0()}
-let PAIRSQ=1;
+let PAIRSQ=0;
 function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];const pc={};vals.forEach(v=>pc[v]=(pc[v]||0)+1);const pcN=Object.assign({},pc),seen={},skipSq=v=>{if(pcN[v]<2||PAIRSQ==1)return false;if(PAIRSQ==0)return true;seen[v]=(seen[v]||0)+1;return seen[v]>1};
  for(const v of vals){if(endless&&endless.chosen=='up'){endless.up[v]++;rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 영웅으로 소집`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
- const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
- for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 영웅 '+hb[0]);continue}}const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');continue}usedH.add(h[0]);if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
+ const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[],fb=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
+ for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 영웅 '+hb[0]);continue}}const tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');fb.push(+v);continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
   q.push({f:+v,tier,h,tr:cnt[v]>=3,ent});rdLog.push(`${tier=='S'?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
+ if(PAIRSQ==0&&!(endless&&endless.chosen=='up'))for(const v of fb)for(let i=0;i<cnt[v];i++){addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}
  if(autoMerged){rdLog.push('자리가 부족해 같은 병종 '+autoMerged+'개를 자동으로 합쳤습니다');autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)if(!it.direct)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
@@ -567,5 +568,5 @@ function endBattle(win){
    if(opts.length)openModal(lines,'보물 선택',()=>{ui.relic={opts,t:0,cb:ask}},'win');
    else if(loot)openModal(lines,'상자 열기',()=>openChest(loot,ask),'win');
    else openModal(lines,'다음 스테이지',startStage,'win','로비로',toLobby)}}
- else{const dm=0;save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();persist();
-  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배','','공훈·강화 유지 · 주사위·보물 초기화','먼저 공훈으로 정비합니다'],'다시 시작',newRun,'lose','로비로',()=>{newRun();ui.lobby={t:0}})}}
+ else{const dm=0;save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();const dtp=defeatTips();persist();
+  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배',...dtp,'공훈·강화는 유지됩니다'],'다시 시작',newRun,'lose','로비로',()=>{newRun();ui.lobby={t:0}})}}

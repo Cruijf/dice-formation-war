@@ -1,0 +1,43 @@
+// ===== UX: 탭 단계적 공개 · 상황 팁 · 패배 요약 =====
+const UXN={SHOP:'강화',RELIC:'보물',STAGE:'기록',FORM:'진형',CODEX:'도감'};
+const UXD={SHOP:'공훈으로 병종을 강화해요',RELIC:'보물을 장착해 능력을 높여요',STAGE:'원정 기록과 보스 지름길',FORM:'진형 효과와 적 전술을 봐요',CODEX:'만난 영웅·보물이 기록돼요'};
+function uxInit(){if(!save.ux){const old=save.best||save.runs||save.merit||save.unlock||(save.relics&&save.relics.length)||save.tut;save.ux=old?{all:1,nw:{}}:{nw:{}}}if(!save.ux.nw)save.ux.nw={}}
+const tabOn=id=>id=='UNIT'||endless||!save.ux||!!save.ux.all||!!save.ux[id];
+let uxToast=null;
+function uxCond(id){switch(id){
+ case'SHOP':return save.merit>0||save.runs>0;
+ case'RELIC':return save.relics.length>0||save.equip.length>0||save.runs>0;
+ case'FORM':return(mode=='edit'&&phase=='prep')||save.runs>0;
+ case'STAGE':return save.runs>0||save.unlock>0;
+ case'CODEX':return save.runs>0||army.some(e=>e.hero&&!e.hero.guest)}return false}
+function uxCheck(){if(!save.ux||save.ux.all||ui.lobby||endless)return;
+ const nu=[];for(const id in UXN)if(!save.ux[id]&&uxCond(id)){save.ux[id]=1;save.ux.nw[id]=1;nu.push(id)}
+ if(nu.length){try{persist()}catch(_){}sfx('chime');uxToast={t:0,txt:nu.length==1?'새 탭 · '+UXN[nu[0]]+' — '+UXD[nu[0]]:'새 탭 열림 · '+nu.map(i=>UXN[i]).join(' · ')}}
+ if(ui.tab&&save.ux.nw[ui.tab]){delete save.ux.nw[ui.tab];try{persist()}catch(_){}}}
+// 준비 화면 한 줄 팁 (첫 원정들에서만, 설정에서 끌 수 있음)
+function uxTip(){if(!save.tut||endless||save.runs>=3||(save.set&&save.set.t))return null;
+ const cnt={};let tot=0;for(const q of enemyP)if(!q.hero){cnt[q.f]=(cnt[q.f]||0)+q.n;tot+=q.n}
+ let E=0,m=0;for(const f in cnt)if(cnt[f]>m){m=cnt[f];E=+f}
+ if(mode=='edit'&&army.length>=3&&!formOf(pv))return'진형을 쓰면 배치가 쉬워지고 효과도 붙어요';
+ if(E&&m>=tot*.5)return'적은 '+TYPES[E].n+' 위주예요 · '+LOSERS(E).map(f=>TYPES[f].n).join('·')+'이 잘 맞아요';
+ return null}
+function drawUx(dt){bigOff=1;try{
+ const ty=PORT?58:49;let s=null,col='#ffe890';
+ if(uxToast){uxToast.t+=dt;if(uxToast.t>4.5)uxToast=null;else s=uxToast.txt}
+ if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
+ if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),x=CX-w/2;
+ ctx.fillStyle='rgba(10,6,4,.72)';ctx.fillRect(Math.round(x),ty,Math.round(w),hh);ctx.fillStyle=uxToast?'#d4a040':'#6a5a42';ctx.fillRect(Math.round(x),ty+hh-1,Math.round(w),1);
+ tx(s,CX,ty+(PORT?4:3),col,'center',sc,0)}finally{bigOff=0}}
+// 패배 요약: 원인 한 줄 + 완곡한 방향 제안
+function defeatTips(){const T=['이런 방향은 어떨까요?'];
+ const ec={};let et=0;for(const q of squads)if(q.side=='e'&&!q.hero){ec[q.f]=(ec[q.f]||0)+q.n;et+=q.n}
+ let E=0,m=0;for(const f in ec)if(ec[f]>m){m=ec[f];E=+f}
+ if(E&&m>=et*.4)T.push('· 적 '+TYPES[E].n+' 위주 → '+LOSERS(E).map(f=>TYPES[f].n).join('·')+' 비중 늘리기');
+ if(!(forms&&forms.p)&&army.length>=3)T.push('· 진형을 적용해 배치 정리하기');
+ const mc={};for(const a of army)if(!a.hero)mc[a.f]=(mc[a.f]||0)+a.n;let top=0,tm=0;for(const f in mc)if(mc[f]>tm){tm=mc[f];top=+f}
+ const mer=save.merit;
+ if(save.dice<3&&mer>=DICEC[Math.max(0,save.dice-1)])T.push('· 공훈 '+mer+': 주사위 늘리기');
+ else if((save.rnd||0)<RCOST.length&&mer>=RCOST[save.rnd||0])T.push('· 공훈 '+mer+': 굴리는 횟수 늘리기');
+ else if(top&&save.up.atk[top]<UPMAX&&mer>=1+(save.up.atk[top]>>2))T.push('· 공훈 '+mer+': '+tnm(top,evoOf(top))+' 강화');
+ else T.push(mer>0?'· 공훈이 더 모이면 병종 강화하기':'· 보스를 쓰러뜨려 공훈 모으기');
+ return T.slice(0,4)}

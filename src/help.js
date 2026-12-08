@@ -47,7 +47,7 @@ function drawHelp(dt){const H=ui.help;if(!H)return;H.t+=dt;const T=H.t,D=H.d;
      hpHero(D.v,D.h[0],cx,by,2,a);ctx.save();ctx.globalAlpha=a;tx(D.h[0],cx,by+8,'#fff8c0','center',2);tx(D.h[4]||'',cx,by+30,'#ffe8a0','center',1,0);ctx.restore()}
     else if(rolling)tx('굴리는 중...',HP_W/2,200,'#ffe0a0','center',1)}
    else tx('아래 버튼을 눌러 보세요',HP_W/2,128,'#4c8a60','center',1,0);
-   hpLines('같은 눈이 2개면 페어(A급), 3개면 트리플(S급) 영웅이 나와요. 페어는 후보 영웅들이 애원하는 룰렛으로 정해지고, 영웅은 병사보다 훨씬 강해요. 주사위가 많을수록 확률이 올라가요.',HP_W-28).forEach((l,i)=>tx(l,14,370+i*13,'#f0e8c8','left',1,0))}
+   hpLines('같은 눈이 2개면 페어(A급), 3개면 트리플(S급) 영웅이 나와요. 페어는 후보 영웅들이 애원하는 룰렛으로 정해지고, 영웅은 병사 부대 대신 합류하며 병사보다 훨씬 강해요. 영웅을 얻을 수 없으면 병사 부대로 합류해요. 주사위가 많을수록 확률이 올라가요.',HP_W-28).forEach((l,i)=>tx(l,14,370+i*13,'#f0e8c8','left',1,0))}
   else if(pg==2){ // 상성
    const sel=D.sel||0,win=sel?BEATS[sel]:0,lose=sel?LOSERS(sel):[];
    for(let f=1;f<=6;f++){const x=8+((f-1)%3)*110,y=40+(((f-1)/3)|0)*72,on=sel==f,col=on?'#ffd040':f==win?'#58c868':lose.includes(f)?'#e05848':'#5a4638';

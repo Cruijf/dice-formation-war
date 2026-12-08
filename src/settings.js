@@ -6,7 +6,7 @@ function setOpen(){ui.set={t:0};sfx('pop')}
 function setClose(){ui.set=null;try{persist()}catch(_){}sfx('pop')}
 function drawSet(dt){if(!ui.set)return;bigOff=1;try{drawSet0(dt)}finally{bigOff=0}}
 function drawSet0(dt){const L=ui.set;L.t+=dt;ctx.fillStyle='rgba(0,0,0,.66)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'stbg');
- const S=PORT?1.7:1.15,w=250,h=176,oy=VH/2,Y=Math.round(oy-h/2);ctx.save();ctx.translate(CX,oy);ctx.scale(S,S);ctx.translate(-CX,-oy);
+ const S=PORT?1.7:1.15,w=250,h=204,oy=VH/2,Y=Math.round(oy-h/2);ctx.save();ctx.translate(CX,oy);ctx.scale(S,S);ctx.translate(-CX,-oy);
  const x=CX-w/2;bev(ctx,x,Y,w,h,'#e8d5b0','#fbf0d8','#a88c62','#1c120a');
  txt('설정',CX,Y+16,20,'#5a3010');
  const hs=(a,b,c,d,fn,id)=>hit(CX+(a-CX)*S,oy+(b-oy)*S,c*S,d*S,fn,id);
@@ -15,7 +15,8 @@ function drawSet0(dt){const L=ui.set;L.t+=dt;ctx.fillStyle='rgba(0,0,0,.66)';ctx
  row(Y+38,'배경음',SETN,save.set.b,i=>{save.set.b=i;setApply();sfx('pop')},'stb');
  row(Y+68,'효과음',SETN,save.set.s,i=>{save.set.s=i;setApply();sfx('pop')},'sts');
  row(Y+98,'글씨 크기',['보통','크게'],save.set.f,i=>{save.set.f=i;sfx('pop')},'stf');
- tx('글씨 크기를 키우면 일부 화면에서 글이 넘칠 수 있습니다',CX,Y+126,'#7a6648','center',1,0);
+ row(Y+126,'팁 표시',['켬','끔'],save.set.t?1:0,i=>{save.set.t=i;sfx('pop')},'stt');
+ tx('글씨 크기를 키우면 일부 화면에서 글이 넘칠 수 있습니다',CX,Y+154,'#7a6648','center',1,0);
  const bw=110,bx=CX-bw/2,by=Y+h-34;bev(ctx,bx,by,bw,22,'#247834','#58c868','#14481e','#101810');tx('닫기',CX,by+7,'#f4ffe8','center',1,0);hs(bx,by,bw,22,()=>{setClose();return true},'stx');
  ctx.restore()}
 // ----- 전투 개시 확인 -----
