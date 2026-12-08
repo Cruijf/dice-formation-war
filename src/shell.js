@@ -97,7 +97,8 @@ function openPrep(){if(!endless&&save.merit>0&&runIdle()){deferBanner=banner;ban
 function newRun(){startStage();openPrep()}
 const DICEC=[3,8],RP={C:2,R:5,L:10};
 function buyDice(){if(save.dice>=3)return;if(!runIdle()){sfx('tick',2);lastLog='주사위 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=DICEC[save.dice-1];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다. 보스를 격파하면 공훈을 얻습니다.';renderUI();return}save.merit-=c;save.dice++;persist();sfx('reveal');reprep();lastLog='주사위가 '+save.dice+'개가 되었습니다!';renderUI()}
-const RCOST=[4,8,14,22];
+const RCOST=[4,8,14,22],RRCOST=[6,12];
+function buyReroll(){const n=save.rr||0;if(n>=RRCOST.length)return;if(!runIdle()){sfx('tick',2);lastLog='다시 굴리기는 원정을 시작하기 전에만 늘릴 수 있습니다.';renderUI();return}const c=RRCOST[n];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;save.rr=n+1;persist();sfx('pop');lastLog='다시 굴리기 +1회 (스테이지당 '+(1+save.rr)+'회, 주사위 2개 이상일 때)';reprep();renderUI()}
 function buyRounds(){const rn=save.rnd||0;if(rn>=RCOST.length)return;if(!runIdle()){sfx('tick',2);lastLog='굴리는 횟수는 원정을 시작하기 전에만 늘릴 수 있습니다.';renderUI();return}const c=RCOST[rn];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;save.rnd=rn+1;persist();sfx('reveal');reprep();lastLog='굴리는 횟수가 '+(RBASE+save.rnd)+'회가 되었습니다!';renderUI()}
 function buyRelic(r){if(save.relics.includes(r.id))return;if(!runIdle()){sfx('tick',2);lastLog='보물 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=RP[r.g];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;unlockRelic(r.id);persist();sfx('reveal');lastLog=r.n+' 구매!'+(save.equip.includes(r.id)?' 자동 장착':' 슬롯이 가득 차 장착은 직접 하세요.');renderUI()}
 function upgrade(k,f){const lv=save.up.atk[f],c=upCost(k,f);if(lv>=UPMAX){return}if(!runIdle()){sfx('tick',2);lastLog='강화는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}if(save.merit<c){sfx('tick',2);return}save.merit-=c;save.up.atk[f]++;save.up.hp[f]++;save.up.def[f]++;persist();sfx('pop')}
@@ -496,15 +497,17 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
    tx(`강화 ${save.up.atk[f]}단계 (공·방·체 +${save.up.atk[f]*10}%)`,x+w-12,ry+o2,'#5a4430','right',1,0)}}}
   if(!PORT)tx('상성 우세 +50%  열세 -30%  (1이 6을 이김)',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='SHOP'){PIX.drawText(ctx,'강화 · 주사위 · 굴림 · 공훈 '+save.merit,x+w/2,y+7,tc,ts,'center',1);
-  {const ry=y+22,hw=(w-16)/2,SH_=BIG?50:32;GD.dice=[x+6,ry,w-12,SH_];
-   const row=(bx0,ic,t1,t2,costTxt,mx,on,fn,id)=>{ctx.fillStyle='#e4cf9a';ctx.fillRect(bx0,ry,hw,SH_);if(ic)ctx.drawImage(ic,bx0+4,ry+Math.round(SH_/2-5));
-    tx(t1,bx0+(ic?24:8),ry+(BIG?9:6),c,'left',1,0);tx(t2,bx0+(ic?24:8),ry+(BIG?27:19),'#7a4a24','left',1,0);
-    const bw=BIG?70:62,bh_=BIG?SH_-10:26,by_=BIG?5:3,bx=bx0+hw-bw-4;bev(ctx,bx,ry+by_,bw,bh_,mx?'#6a7a4a':on?'#855836':'#9a8a70',mx?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
-    tx(mx?'최대':costTxt,bx+bw/2,ry+by_+Math.round(bh_/2)-3,on||mx?'#fff4d8':'#6a5a48','center',1,0);hit(bx,ry+by_,bw,bh_,()=>{fn();return true},id)};
-   const nx=save.dice<3?DICEC[save.dice-1]:0,rn=save.rnd||0,rx=rn<RCOST.length?RCOST[rn]:0;
-   row(x+6,PS.redDie,'주사위 '+save.dice+'/3개',save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅':'3개: 트리플 영웅','공훈 '+nx,save.dice>=3,save.dice<3&&save.merit>=nx&&runIdle(),buyDice,'dice');
-   row(x+10+hw,null,'굴리는 횟수 '+(RBASE+rn)+'회',rn>=RCOST.length?'최대':'+1회 (영구 유지)','공훈 '+rx,rn>=RCOST.length,rn<RCOST.length&&save.merit>=rx&&runIdle(),buyRounds,'rounds')}
-  const SY_=BIG?80:58,RP_=PORT?Math.min(BIG?100:36,Math.floor((h-SY_-2)/6)):44,GDR_=(GD.rows=[x+6,y+SY_,w-12,6*RP_]),RH_=PORT?RP_-2:40,Q_=PORT?Math.round((RH_-34)/2):0,BH_=Math.min(BIG?40:28,RH_-4),BY_=Math.round((RH_-BH_)/2);
+  {const ry=y+22,SH_=BIG?50:32,hw=PORT?(w-16)/2:(w-20)/3;GD.dice=[x+6,ry,w-12,SH_];
+   const row=(bx0,by0,wc,ic,t1,t2,costTxt,mx,on,fn,id)=>{ctx.fillStyle='#e4cf9a';ctx.fillRect(bx0,by0,wc,SH_);if(ic)ctx.drawImage(ic,bx0+4,by0+Math.round(SH_/2-5));
+    tx(t1,bx0+(ic?24:8),by0+(BIG?9:6),c,'left',1,0);tx(t2,bx0+(ic?24:8),by0+(BIG?27:19),'#7a4a24','left',1,0);
+    const bw=BIG?70:62,bh_=BIG?SH_-10:26,by_=BIG?5:3,bx=bx0+wc-bw-4;bev(ctx,bx,by0+by_,bw,bh_,mx?'#6a7a4a':on?'#855836':'#9a8a70',mx?'#8a9a6a':on?'#b07a4e':'#b0a088','#3b2414','#180c08');
+    tx(mx?'최대':costTxt,bx+bw/2,by0+by_+Math.round(bh_/2)-3,on||mx?'#fff4d8':'#6a5a48','center',1,0);hit(bx,by0+by_,bw,bh_,()=>{fn();return true},id)};
+   const nx=save.dice<3?DICEC[save.dice-1]:0,rn=save.rnd||0,rx=rn<RCOST.length?RCOST[rn]:0,rr=save.rr||0,rc=rr<RRCOST.length?RRCOST[rr]:0;
+   const X1=x+6,X2=PORT?x+10+hw:x+10+hw,X3=PORT?x+6:x+14+2*hw,Y3=PORT?ry+SH_+4:ry,W3=PORT?w-12:hw;
+   row(X1,ry,hw,PS.redDie,'주사위 '+save.dice+'/3개',save.dice>=3?'최대':save.dice==1?'2개: 페어 영웅':'3개: 트리플 영웅','공훈 '+nx,save.dice>=3,save.dice<3&&save.merit>=nx&&runIdle(),buyDice,'dice');
+   row(X2,ry,hw,null,'굴리는 횟수 '+(RBASE+rn)+'회',rn>=RCOST.length?'최대':'+1회 (영구 유지)','공훈 '+rx,rn>=RCOST.length,rn<RCOST.length&&save.merit>=rx&&runIdle(),buyRounds,'rounds');
+   row(X3,Y3,W3,null,'다시 굴리기 '+(1+rr)+'/3회',rr>=RRCOST.length?'최대':'+1회 (영구)','공훈 '+rc,rr>=RRCOST.length,rr<RRCOST.length&&save.merit>=rc&&runIdle(),buyReroll,'rerollbuy')}
+  const SY_=(BIG?80:58)+(PORT?(BIG?54:36):0),RP_=PORT?Math.min(BIG?100:36,Math.floor((h-SY_-2)/6)):44,GDR_=(GD.rows=[x+6,y+SY_,w-12,6*RP_]),RH_=PORT?RP_-2:40,Q_=PORT?Math.round((RH_-34)/2):0,BH_=Math.min(BIG?40:28,RH_-4),BY_=Math.round((RH_-BH_)/2);
   for(let f=1;f<=6;f++){const ry=y+SY_+(f-1)*RP_;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,RH_);ctx.fillStyle='#b8a47c';ctx.fillRect(x+6,ry+RH_-1,w-12,1);{const ev=evoOf(f),ic=iconT(ev,f),k=Math.min(BIG?2:1.2,(RH_-4)/ic.height,40/ic.width),w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+8+Math.round((38-w_)/2),ry+Math.round((RH_-h_)/2),w_,h_)}
    tx(tnm(f,evoOf(f)),x+48,ry+(BIG?Q_-1:9+Q_),c,'left',BIG?2:1,0);tx(`공·방·체 +${save.up.atk[f]*10}%`,x+48,ry+(BIG?Q_+27:23+Q_),'#7a4a24','left',1,0);
    {const lv=save.up.atk[f],cost=upCost('atk',f),on=lv<UPMAX&&save.merit>=cost&&runIdle(),bw=PORT?(BIG?100:92):104,bx=x+w-bw-(PORT?8:14),bs0=PORT?(BIG?x+156:x+128):x+168,bsw=PORT?9:13;
