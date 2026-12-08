@@ -101,11 +101,11 @@ function shield(r,o,x,y,rad){const K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=
 function weapon(r,o,fx,ty,hx,hy){const P=PROP[o.prop],K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=K.t,bl=K.blade,pole=RAMP.wood;
  if(o.type==3){line(r,hx,hy,hx+6,hy-14,bl[1],3);line(r,hx+1,hy-1,hx+7,hy-14,bl[3],1);line(r,hx-1,hy,hx+5,hy-14,bl[0],1);r(hx+6,hy-16,3,3,bl[3]);r(hx-2,hy-1,6,2,RAMP.gold[2]);r(hx,hy+1,2,3,RAMP.wood[0]);shield(r,o,fx+(P.tw>>1)-2,ty+P.th-2,t>=2?5:4)}
  if(o.type==2){line(r,hx,hy+12,hx+2,hy-20,pole[1],2);line(r,hx,hy+12,hx,hy-20,pole[2],1);r(hx+1,hy-27,3,8,bl[1]);r(hx+1,hy-27,1,8,bl[3]);r(hx+2,hy-29,1,3,bl[3]);r(hx-3,hy-25,3,6,bl[1]);r(hx-3,hy-25,1,5,bl[3]);r(hx+4,hy-24,3,4,bl[1]);r(hx+6,hy-25,1,3,bl[3]);r(hx,hy-19,5,2,RAMP.red[2]);r(hx+3,hy-17,2,5,RAMP.red[0])}
- if(o.type==5){line(r,hx-1,hy+10,hx+4,hy-24,pole[1],2);line(r,hx-1,hy+10,hx+3,hy-24,pole[2],1);line(r,hx+4,hy-24,hx+5,hy-30,bl[1],3);r(hx+4,hy-32,2,3,bl[3]);r(hx+2,hy-23,5,2,RAMP.red[2]);r(hx+4,hy-21,2,4,RAMP.red[0]);
+ if(o.type==5){const e=LD.ext(o)*2;line(r,hx-1,hy+10,hx+4,hy-24-e,pole[1],2);line(r,hx-1,hy+10,hx+3,hy-24-e,pole[2],1);line(r,hx+4,hy-24-e,hx+5,hy-30-e,bl[1],3);r(hx+4,hy-32-e,2,3,bl[3]);r(hx+2,hy-23-e,5,2,RAMP.red[2]);r(hx+4,hy-21-e,2,4,RAMP.red[0]);
   const sx=fx+(P.tw>>1)-2,sy=ty+1;blk(r,sx,sy,7,12,t==0?RAMP.wood:K.ramp);blk(r,sx+1,sy+1,5,10,T);r(sx+2,sy+4,3,3,t>=2?K.ramp[3]:RAMP.gold[2])}
  if(o.type==4){const cx=fx+2,cy=ty+3;cyl(r,cx,cy,11,3,RAMP.wood);r(cx-2,cy-1,3,5,RAMP.wood[0]);cyl(r,cx+8,cy-5,3,13,t>=2?K.ramp:RAMP.wood);line(r,cx+9,cy-5,cx+3,cy+1,'#fff4d8');line(r,cx+9,cy+7,cx+3,cy+1,'#fff4d8');r(cx+3,cy-1,8,1,bl[2]);r(cx+10,cy-1,3,1,bl[3]);r(cx+4,cy-2,3,1,RAMP.green[2])}
- if(o.type==6){const bx=fx+(P.tw>>1)+3,by=ty+2;for(let tt=-9;tt<=9;tt++){const x=bx+Math.round(3-tt*tt/27);r(x,by+tt,2,1,t==0?RAMP.wood[1]:t==1?RAMP.leather[2]:K.ramp[2])}
-  line(r,bx,by-9,bx-3,by,'#fff4d8');line(r,bx,by+9,bx-3,by,'#fff4d8');r(bx-3,by,11,1,'#e8e0c8');r(bx+8,by-1,3,3,bl[2]);r(bx-4,by-1,2,3,T[2]);
+ if(o.type==6){const bx=fx+(P.tw>>1)+3,by=ty+2,N=[9,10,11,12][LD.ext(o)];for(let tt=-N;tt<=N;tt++){const x=bx+Math.round(3-tt*tt/(3*N));r(x,by+tt,2,1,t==0?RAMP.wood[1]:t==1?RAMP.leather[2]:K.ramp[2])}
+  line(r,bx,by-N,bx-3,by,'#fff4d8');line(r,bx,by+N,bx-3,by,'#fff4d8');r(bx-3,by,11,1,'#e8e0c8');r(bx+8,by-1,3,3,bl[2]);r(bx-4,by-1,2,3,T[2]);
   cyl(r,fx-(P.tw>>1)-3,ty-3,3,10,RAMP.leather);r(fx-(P.tw>>1)-2,ty-5,1,3,'#e8e0c8');r(fx-(P.tw>>1),ty-4,1,2,'#e8e0c8')}}
 // ---------- 영웅 전용 무기 (인물 상징물) ----------
 function hpole(r,bx,by,tx,ty,c0,c1){line(r,bx,by,tx,ty,c0,2);line(r,bx,by,tx,ty,c1,1)}
@@ -135,10 +135,10 @@ const HWF={
 function heroWeapon(r,o,bx,by,tx,ty,K){(HWF[o.hw]||HWF.sword)(r,o,bx,by,tx,ty,K)}
 const K_=o=>o.K||MATS[o.mat];
 function foot(o){const P=PROP[o.prop],g=o.g,r=R(g),fx=o.fx,fy=o.fy,ty=fy-P.lh-P.th,hx=fx-(P.hw>>1)+1,hy=ty-P.hh+2,pz=o.pose;
- legs(r,o,fx,fy);g.save();g.translate(pz.lean||0,-(pz.bob||0));body(r,o,fx,ty);
+ legs(r,o,fx,fy);g.save();g.translate(pz.lean||0,-(pz.bob||0));body(r,o,fx,ty);LD.body(r,o,fx,ty);
  const hand=[fx+(P.tw>>1)+1+(pz.hx||0),ty+P.th-3+(pz.hy||0)];
  if(o.type==6||o.type==4){cyl(r,fx+1,ty+1,hand[0]-fx+3,3,(o.T||TEAM[o.team]))}
- head(r,o,hx,hy);if(o.hw){const hl=o.hw=='fan'?0:o.hw=='sword'||o.hw=='twin'||o.hw=='broad'?0:1;if(o.hw=='fan'||o.hw=='sword'||o.hw=='twin'||o.hw=='broad')heroWeapon(r,o,hand[0],hand[1],hand[0],hand[1]-14,K_(o));else heroWeapon(r,o,hand[0]-1,hand[1]+8,hand[0]+3,hand[1]-17,K_(o))}else weapon(r,o,fx,ty,hand[0],hand[1]);r(hand[0]-1,hand[1]-1,3,3,(o.K||MATS[o.mat]).t>=3?RAMP.iron[2]:RAMP.skin[2]);g.restore()}
+ head(r,o,hx,hy);LD.head(r,o,hx,hy,P.hw,P.hh);if(o.hw){const hl=o.hw=='fan'?0:o.hw=='sword'||o.hw=='twin'||o.hw=='broad'?0:1;if(o.hw=='fan'||o.hw=='sword'||o.hw=='twin'||o.hw=='broad')heroWeapon(r,o,hand[0],hand[1],hand[0],hand[1]-14,K_(o));else heroWeapon(r,o,hand[0]-1,hand[1]+8,hand[0]+3,hand[1]-17,K_(o))}else{weapon(r,o,fx,ty,hand[0],hand[1]);LD.weapon(r,o,fx,ty,hand[0],hand[1])}r(hand[0]-1,hand[1]-1,3,3,(o.K||MATS[o.mat]).t>=3?RAMP.iron[2]:RAMP.skin[2]);g.restore()}
 // ---------- 기병 ----------
 function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||TEAM[o.team]),t=K.t,fy=o.fy,H=o.horse||RAMP.horse,fx=o.fx,ly=fy-13;
  const pz=o.pose,ld=pz.ld||[0,0,0,0],ll=pz.ll||[0,0,0,0];[[-8,H[0]],[3,H[0]],[-12,H[1]],[8,H[1]]].forEach(([x,col],j)=>{cyl(r,fx+x+ld[j],ly+2,3,11-ll[j],[col,col,H[2],H[3]]);r(fx+x+ld[j],fy-2-ll[j],3,2,'#1c1018')});g.save();g.translate(0,-(pz.bob||0));
@@ -154,12 +154,46 @@ function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||
  r(fx+19,ly-11,5,5,H[3]);r(fx+22,ly-9,1,1,'#2a1a2e');r(fx+16,ly-14,2,3,'#2a1a2e');r(fx+16,ly-14,1,1,'#fff');r(fx+19,ly-9,2,1,'#f0907c');
  if(t>=2){r(fx+14,ly-18,4,9,K.ramp[2]);r(fx+14,ly-18,1,9,K.ramp[3]);r(fx+19,ly-12,4,2,K.ramp[1])}
  if(t>=3){r(fx+14,ly-20,3,2,RAMP.red[2]);r(fx+19,ly-11,5,3,K.ramp[2])}
+ LD.horse(r,o,fx,ly);
  // 기수
  const sit=ly-6,tw=P.tw,th=P.th,rx=fx-2,ty=sit-th+1,x=rx-(tw>>1);
  cyl(r,rx-4,sit-2,3,5,RAMP.leather);cyl(r,rx,sit-2,3,5,RAMP.leather);r(rx-4,sit+2,4,2,RAMP.leather[0]);
- const oo=Object.assign({},o);body(r,oo,rx,ty);const hx=rx-(P.hw>>1)+1,hy=ty-P.hh+2;head(r,oo,hx,hy);
- const hh=[rx+(tw>>1)+2+(pz.hx||0),ty+th-2+(pz.hy||0)];if(o.hw){heroWeapon(r,o,hh[0]-2,hh[1]+5,hh[0]+4,hh[1]-14,K);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore();return}line(r,hh[0]-3,hh[1]+7,hh[0]+8,hh[1]-24,RAMP.wood[1],2);line(r,hh[0]-3,hh[1]+7,hh[0]+7,hh[1]-24,RAMP.wood[2],1);line(r,hh[0]+8,hh[1]-24,hh[0]+10,hh[1]-30,K.blade[1],3);r(hh[0]+9,hh[1]-32,2,3,K.blade[3]);r(hh[0]+5,hh[1]-22,5,2,T[2]);r(hh[0]+6,hh[1]-20,3,4,T[0]);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore()}
+ const oo=Object.assign({},o);body(r,oo,rx,ty);LD.body(r,oo,rx,ty);const hx=rx-(P.hw>>1)+1,hy=ty-P.hh+2;head(r,oo,hx,hy);LD.head(r,oo,hx,hy,P.hw,P.hh);
+ const hh=[rx+(tw>>1)+2+(pz.hx||0),ty+th-2+(pz.hy||0)];if(o.hw){heroWeapon(r,o,hh[0]-2,hh[1]+5,hh[0]+4,hh[1]-14,K);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore();return}line(r,hh[0]-3,hh[1]+7,hh[0]+8,hh[1]-24,RAMP.wood[1],2);line(r,hh[0]-3,hh[1]+7,hh[0]+7,hh[1]-24,RAMP.wood[2],1);line(r,hh[0]+8,hh[1]-24,hh[0]+10,hh[1]-30,K.blade[1],3);r(hh[0]+9,hh[1]-32,2,3,K.blade[3]);r(hh[0]+5,hh[1]-22,5,2,T[2]);r(hh[0]+6,hh[1]-20,3,4,T[0]);LD.lance(r,o,hh);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore()}
 
+// ---------- 병종 계열: 승급 단계별 외형 변화(TLINE) ----------
+window.TLINE=window.TLINE===undefined?false:window.TLINE;
+const LD={
+ on:o=>window.TLINE&&!o.hw&&!o.skin,
+ ext:o=>LD.on(o)?K_(o).t:0,
+ body(r,o,fx,ty){if(!LD.on(o))return;const P=PROP[o.prop],K=K_(o),t=K.t,tw=P.tw,th=P.th,x=fx-(tw>>1),f=o.type;
+  if(f==1){if(t>=2){blk(r,x+1,ty+1,tw-2,th-2,K.ramp);r(x+tw/2-1,ty+1,2,th-3,RAMP.gold[2])}if(t>=3){r(x-1,ty+1,tw+2,2,RAMP.orange[2]);for(let i=0;i<tw+2;i+=3)r(x-1+i,ty+1,1,2,RAMP.black[1]);r(x-2,ty,3,2,RAMP.orange[1])}}
+  if(f==2){if(t>=1)blk(r,x-3,ty-1,4,4,K.ramp);if(t>=2){blk(r,x-1,ty+th-1,tw+2,4,K.ramp);r(x-1,ty+th+2,tw+2,1,RAMP.gold[2])}if(t>=3){r(x-3,ty-4,1,3,K.ramp[3]);r(x+tw+1,ty-4,1,3,K.ramp[3]);r(x+tw/2-1,ty+1,2,3,RAMP.red[2])}}
+  if(f==3){if(t>=1){r(x-2,ty+th-1,2,6,RAMP.leather[1]);r(x-2,ty+th-1,1,6,RAMP.leather[2])}if(t>=3){blk(r,x-2,ty-1,4,4,K.ramp);r(x-2,ty-1,4,1,K.ramp[3])}}
+  if(f==4){if(t>=1)r(x-2,ty+th-3,3,5,RAMP.leather[1]);if(t>=2)blk(r,x-3,ty-1,4,3,K.ramp);if(t>=3){r(x,ty,tw,2,RAMP.red[2]);r(x-2,ty+1,2,4,RAMP.red[1])}}
+  if(f==5){if(t>=2)blk(r,x-3,ty-1,4,3,K.ramp);if(t>=3){r(x-3,ty-2,6,1,RAMP.gold[3]);r(x+tw-3,ty-2,6,1,RAMP.gold[3]);r(x+tw/2-1,ty+1,2,4,RAMP.gold[2]);r(x,ty+th-2,tw,1,RAMP.gold[2])}}
+  if(f==6){const qx=fx-(tw>>1)-3;if(t>=1){r(qx-1,ty-7,1,4,'#fff4d8');r(qx+2,ty-8,1,5,'#fff4d8')}if(t>=2){r(qx+1,ty-9,1,6,'#fff4d8');r(qx-2,ty+3,5,2,RAMP.gold[2])}if(t>=3){r(x,ty,tw,2,RAMP.red[2]);cyl(r,qx-2,ty-1,2,9,RAMP.leather)}}},
+ head(r,o,x,y,w,h){if(!LD.on(o))return;const K=K_(o),t=K.t,T=o.T||TEAM[o.team],f=o.type;
+  if(f==1){if(t>=1)r(x+w/2-1,y-6,2,3,T[2]);if(t>=3){r(x+w/2-4,y-9,8,4,RAMP.orange[2]);for(let i=0;i<8;i+=2)r(x+w/2-4+i,y-9,1,4,RAMP.black[1]);r(x+w/2-4,y-9,8,1,RAMP.orange[3]);r(x+w/2-5,y-6,2,3,RAMP.orange[1]);r(x+w/2+3,y-6,2,3,RAMP.orange[1])}}
+  if(f==2){if(t>=2){r(x-1,y+4,3,6,K.ramp[1]);r(x+w-2,y+4,3,6,K.ramp[1])}if(t>=3){blk(r,x+w-5,y+h-4,5,4,K.ramp);r(x+w-4,y+h-3,3,1,'#14100c');r(x+w-4,y+h-2,3,1,RAMP.red[0])}}
+  if(f==3){if(t>=2){r(x-1,y+3,3,7,K.ramp[1]);r(x-1,y+3,1,7,K.ramp[3])}if(t>=3){r(x+w-3,y+1,2,6,K.ramp[2]);r(x+w/2-1,y-10,3,5,RAMP.red[2])}}
+  if(f==4){if(t>=1)r(x-1,y-1,w+2,2,T[1]);if(t>=3){r(x-2,y+h-3,w+4,2,RAMP.red[2]);r(x+w-1,y+h-1,3,3,RAMP.red[1])}}
+  if(f==5){if(t>=2)r(x+w/2-2,y-12,3,6,RAMP.green[2]);if(t>=3){r(x+w/2-3,y-14,5,2,RAMP.gold[3]);r(x+w/2-1,y-17,2,4,RAMP.gold[2])}}
+  if(f==6){if(t>=1)r(x-1,y-1,w+2,2,RAMP.red[1]);if(t>=3){r(x-4,y,3,2,RAMP.red[2]);r(x-6,y+2,3,2,RAMP.red[1]);r(x-8,y+4,3,2,RAMP.red[0])}}},
+ weapon(r,o,fx,ty,hx,hy){if(!LD.on(o))return;const P=PROP[o.prop],K=K_(o),t=K.t,T=o.T||TEAM[o.team],f=o.type;
+  if(f==3&&t>=1){const sx=fx+(P.tw>>1)-2,sy=ty+P.th-2;
+   if(t==1){disc(r,sx,sy,5,K.ramp);disc(r,sx,sy,3,T);r(sx-1,sy-1,3,3,RAMP.gold[2])}
+   if(t==2){blk(r,sx-5,sy-6,10,13,K.ramp);blk(r,sx-3,sy-4,6,9,T);r(sx-1,sy-1,3,3,RAMP.gold[3])}
+   if(t==3){blk(r,sx-6,sy-9,13,18,K.ramp);r(sx-4,sy-7,9,14,T[1]);r(sx-4,sy-7,9,1,T[2]);r(sx-4,sy-7,1,14,T[2]);r(sx-4,sy+6,9,1,T[0]);disc(r,sx,sy,2,RAMP.gold);r(sx-1,sy-1,3,3,RAMP.gold[3]);for(const[a,b]of[[-5,-8],[5,-8],[-5,7],[5,7]])r(sx+a,sy+b,1,1,RAMP.gold[3])}}
+  if(f==2){if(t>=2){r(hx+3,hy-24,6,4,T[2]);r(hx+3,hy-24,6,1,T[3])}if(t>=3){r(hx+1,hy-31,1,3,K.ramp[3]);r(hx+3,hy-21,8,3,RAMP.red[2]);r(hx+9,hy-20,3,2,RAMP.red[1])}}
+  if(f==5){const e=t*2;if(t>=2){r(hx+5,hy-23-e,6,4,T[2]);r(hx+5,hy-23-e,6,1,T[3])}if(t>=3){r(hx+5,hy-24-e,9,10,T[1]);r(hx+5,hy-24-e,9,1,RAMP.gold[3]);r(hx+5,hy-15-e,9,1,RAMP.gold[3]);r(hx+5,hy-24-e,1,10,RAMP.gold[3]);r(hx+8,hy-21-e,3,3,RAMP.gold[2])}}
+  if(f==4){const cx=fx+2,cy=ty+3;if(t>=1)r(cx+12,cy-1,2,3,RAMP.gold[2]);if(t>=2)blk(r,cx+2,cy-6,6,3,t>=3?K.ramp:RAMP.wood);if(t>=3){cyl(r,cx+4,cy-9,2,16,K.ramp);r(cx-2,cy+1,3,4,RAMP.red[2])}}
+  if(f==6&&t>=3){const bx=fx+(P.tw>>1)+3,by=ty+2;for(let tt=-8;tt<=8;tt+=4)r(bx+Math.round(3-tt*tt/36),by+tt,2,2,RAMP.gold[3])}},
+ horse(r,o,fx,ly){if(!LD.on(o))return;const K=K_(o),t=K.t;
+  if(t==2){blk(r,fx-8,ly-4,14,9,K.ramp);for(let i=0;i<14;i+=3)r(fx-7+i,ly-3,1,1,K.ramp[3]);r(fx-8,ly+5,14,1,RAMP.gold[2])}
+  if(t>=3){blk(r,fx-12,ly-5,22,13,RAMP.orange);for(let i=2;i<22;i+=5){r(fx-12+i,ly-4,1,11,RAMP.black[1])}r(fx-12,ly+8,22,1,RAMP.black[0]);r(fx-12,ly-5,22,1,RAMP.orange[3]);r(fx+9,ly-5,2,13,RAMP.red[2])}},
+ lance(r,o,hh){if(!LD.on(o))return;const K=K_(o),t=K.t,T=o.T||TEAM[o.team];
+  if(t>=1){r(hh[0]+6,hh[1]-27,5+t,3,T[2]);r(hh[0]+6,hh[1]-27,5+t,1,T[3])}if(t>=3){for(let i=0;i<8;i+=3)r(hh[0]+7+i,hh[1]-27,1,3,RAMP.black[1]);r(hh[0]+6,hh[1]-24,9,2,RAMP.orange[2])}}};
 // ---------- 애니메이션 프레임 ----------
 const DEF={3:{W:40,H:50,fx:15,fy:47},2:{W:40,H:50,fx:15,fy:47},5:{W:40,H:50,fx:15,fy:47},4:{W:40,H:50,fx:15,fy:47},6:{W:40,H:50,fx:15,fy:47},1:{W:52,H:62,fx:20,fy:59}};
 const SHR=.75;

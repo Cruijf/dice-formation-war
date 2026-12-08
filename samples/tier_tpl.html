@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>병종 단계별 디자인 시안</title>
+<style>body{margin:0;background:#1a120c;color:#f4e6cc;font-family:system-ui,'Malgun Gothic',sans-serif;padding:14px}h1{font-size:18px;margin:0 0 4px}p{margin:2px 0 10px;font-size:13px;color:#cdb98f}
+.row{background:#2a1c12;border:1px solid #4a3220;border-radius:8px;margin:0 0 12px;padding:8px}.row h2{font-size:14px;margin:0 0 6px;color:#ffd040}.row small{color:#cdb98f;font-weight:normal;font-size:12px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cell{background:#3a2a1c;border-radius:6px;padding:4px;text-align:center}.cell canvas{width:100%;image-rendering:pixelated;background:#52703a;border-radius:4px}
+.cell b{display:block;font-size:12px;margin-top:2px}.cell span{display:block;font-size:11px;color:#cdb98f;margin-top:1px;line-height:1.35}.lab{font-size:11px;color:#9ac8e8}</style></head><body>
+<h1>병종 단계별 디자인 시안</h1><p>각 칸 위=현재(재질만 바뀜) / 아래=시안(실루엣·장비가 바뀜). 단계: 천 → 가죽 → 구리 → 철</p><div id="o"></div>
+<script>/*SPR*/</script>
+<script>
+const MATS=['cloth','leather','bronze','iron'],NAMES={1:['기병','돌격기병','중갑기병','호표기'],2:['극병','중극병','정예극병','함진영'],3:['검병','도검병','방패검병','중방패검병'],4:['연노병','강노병','중노병','선등노병'],5:['창병','장창병','중장창병','근위창병'],6:['궁병','장궁병','명궁병','신궁병']};
+const NOTE={1:['','창 끝에 아군 깃발','말 흉갑·투구 호구, 큰 깃발','호랑이 줄무늬 말갑옷·호표 투구'],2:['','어깨 갑옷','투구 볼가리개·허리 갑판·깃발','안면 철가면·가시 견갑·붉은 술'],3:['','둥근 방패(중형)','네모 방패·볼가리개','탑 실드(몸 전체)·붉은 투구 술'],4:['','탄창 끈·고리','어깨 보호대·탄창 상자','쌍 노궁·붉은 스카프'],5:['','창이 길어짐','창+투구 깃·작은 깃발','가장 긴 창·큰 군기·금 장식'],6:['','더 큰 활·화살 보강','화살통 확장·완갑','가장 큰 활·금 띠·붉은 두건']};
+const O=document.getElementById('o');
+function frame(S,f,nm){const A=S[f].a[nm][0],c=document.createElement('canvas');c.width=A[2];c.height=A[3];c.getContext('2d').drawImage(S[f].v.p,A[0],A[1],A[2],A[3],0,0,A[2],A[3]);return c}
+const cur=MATS.map(m=>{window.TLINE=false;return buildSprites(m)}),nw=MATS.map(m=>{window.TLINE=true;return buildSprites(m)});
+for(let f=1;f<=6;f++){const d=document.createElement('div');d.className='row';d.innerHTML='<h2>'+NAMES[f][0]+' → '+NAMES[f][3]+'</h2><div class="cols"></div>';const cols=d.querySelector('.cols');
+ for(let t=0;t<4;t++){const c=document.createElement('div');c.className='cell';c.innerHTML='<div class="lab">현재</div>';c.appendChild(frame(cur[t],f,'idle'));const l2=document.createElement('div');l2.className='lab';l2.textContent='시안';c.appendChild(l2);c.appendChild(frame(nw[t],f,'idle'));c.insertAdjacentHTML('beforeend','<b>'+NAMES[f][t]+'</b><span>'+(NOTE[f][t]||'(기본)')+'</span>');cols.appendChild(c)}
+ O.appendChild(d)}
+</script></body></html>
