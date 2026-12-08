@@ -4,7 +4,9 @@ const HC=Math.ceil(W/12),HR=Math.ceil(H/12);
 const TYPES={
  1:{n:'기병',iv:1.1,sp:50,reach:9,mel:1,m:2.4},2:{n:'극병',iv:1.5,sp:22,reach:15,mel:1,m:2.4},3:{n:'검병',iv:.8,sp:28,reach:8,mel:1,m:2.4},
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
-const BEATS={1:6,2:1,3:2,4:3,5:4,6:5};
+const BEATS={1:6,2:3,3:5,4:2,5:1,6:3};// 기병>궁병 극병>검병 검병>창병 연노>극병 창병>기병 궁병>검병
+const LOSERS=f=>Object.keys(BEATS).filter(k=>BEATS[k]==f).map(Number);
+const TNAME={1:['기병','돌격기병','중갑기병','호표기'],2:['극병','중극병','정예극병','함진영'],3:['검병','도검병','방패검병','중방패검병'],4:['연노병','강노병','중노병','선등노병'],5:['창병','장창병','중장창병','근위창병'],6:['궁병','장궁병','명궁병','신궁병']},tnm=(f,t)=>TNAME[f][t||0];
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(endless&&endless.snap?Object.assign({},save,endless.snap):save))}catch(e){}};
@@ -158,12 +160,12 @@ function absorbAll(){uPush();let n=0,again=true;while(again){again=false;for(con
  lastLog=n?`${n}번 합쳤습니다! 부대는 줄고 장비는 좋아집니다.`:'합칠 수 있는 같은 병종·같은 단계 부대가 없습니다.';renderUI();return n}
 // ===== 전투 =====
 // ===== 승급 스킬 (병종 고유, 단계 누적: 가죽·구리·철에서 해금) — 자체 설계 =====
-const SKN={1:['질풍 돌격','짓밟기','철의 공포'],2:['갈고리 당기기','철벽','회전 베기'],3:['연속 베기','반격','검기 파동'],4:['속사','관통 쇠뇌','쇠뇌 일제'],5:['창벽','급소 찌르기','창의 위세'],6:['불화살','화살비','화룡 일제']};
-const SKD={1:['돌격 피해 +40%, 돌격이 빨라짐','돌격이 주변 적도 타격','돌격 시 적 사기 -20'],2:['적중 시 25% 확률로 둔화','받는 피해 -15%','5초마다 회전 베기'],3:['공격 속도 +15%','피격 시 20% 반격','4초마다 관통 검기'],4:['공격 속도 +25%','화살이 뒤의 적도 관통','5초마다 전 부대 일제 사격'],5:['받는 피해 -10%, 기병에게 -25%','치명타 20% (피해 x2)','주변 아군 받는 피해 -10%'],6:['불화살이 화염 피해','6초마다 적에게 화살비','불화살이 폭발']};
-function mkSk(f,tier){const k={iv:1,take:1,anti:1,chgMul:2.2,chgSp:1,stomp:0,fear:0,slow:0,crit:0,counter:0,pierce:0,fire:0,burst:0,aura:0,acts:[]};const A=[];
- if(tier>=1)switch(f){case 1:k.chgMul=3.1;k.chgSp=1.15;break;case 2:k.slow=.25;break;case 3:k.iv=.85;break;case 4:k.iv=.8;break;case 5:k.take=.9;k.anti=.75;break;case 6:k.fire=1}
- if(tier>=2)switch(f){case 1:k.stomp=1;break;case 2:k.take*=.85;break;case 3:k.counter=.2;break;case 4:k.pierce=1;break;case 5:k.crit=.2;break;case 6:A.push(['rain',6])}
- if(tier>=3)switch(f){case 1:k.fear=20;break;case 2:A.push(['spin',5]);break;case 3:A.push(['wave',4]);break;case 4:A.push(['volley',5]);break;case 5:k.aura=.1;break;case 6:k.burst=1}
+const SKN={1:['질풍 돌격','짓밟기','호표의 위압'],2:['갈고리 당기기','철벽','함진 돌파'],3:['방패 숙련','방패 밀치기','방패벽'],4:['속사','관통 쇠뇌','선등 일제'],5:['창벽','급소 찌르기','근위 창진'],6:['불화살','화살비','화룡 일제']};
+const SKD={1:['돌격 피해 +40%, 돌격이 빨라짐','돌격이 주변 적도 타격','돌격 +, 적 사기 -20 / 단점: 받는 피해 +10%'],2:['적중 시 25% 확률로 둔화','받는 피해 -15%','5초마다 회전 베기, 받는 피해 -10% / 단점: 공격 느림'],3:['받는 피해 -10%, 원거리 피해 추가 -15%','피격 시 20% 반격, 받는 피해 -5%','원거리 피해 크게 감소(-35%) / 단점: 공격 느림'],4:['공격 속도 +25%','화살이 뒤의 적도 관통','5초마다 전 부대 일제 사격 / 단점: 받는 피해 +10%'],5:['받는 피해 -10%, 기병에게 -25%','치명타 20% (피해 x2)','주변 아군 받는 피해 -10% / 단점: 공격 느림'],6:['불화살이 화염 피해','6초마다 적에게 화살비','불화살이 폭발 / 단점: 받는 피해 +10%']};
+function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp:0,fear:0,slow:0,crit:0,counter:0,pierce:0,fire:0,burst:0,aura:0,acts:[]};const A=[];
+ if(tier>=1)switch(f){case 1:k.chgMul=3.1;k.chgSp=1.15;break;case 2:k.slow=.25;break;case 3:k.take=.9;k.rng=.85;break;case 4:k.iv=.8;break;case 5:k.take=.9;k.anti=.75;break;case 6:k.fire=1}
+ if(tier>=2)switch(f){case 1:k.stomp=1;break;case 2:k.take*=.85;break;case 3:k.counter=.2;k.take*=.95;break;case 4:k.pierce=1;break;case 5:k.crit=.2;break;case 6:A.push(['rain',6])}
+ if(tier>=3)switch(f){case 1:k.fear=20;k.chgMul=3.8;k.take*=1.1;break;case 2:A.push(['spin',5]);k.take*=.9;k.iv*=1.1;break;case 3:k.rng=.65;k.iv*=1.15;break;case 4:A.push(['volley',5]);k.take*=1.1;break;case 5:k.aura=.1;k.iv*=1.1;break;case 6:k.burst=1;k.take*=1.1}
  k.acts=A.map(([id,cd])=>({id,cd,t:cd*(.5+Math.random()*.6)}));return k}
 const dly=[];
 // ---- 지휘(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 영웅은 즉시 필살기 ----
@@ -272,7 +274,7 @@ function near(s,x,y,R){let best=null,bd=R*R;const x0=Math.max(0,(x-R)/12|0),x1=M
 function dmgFrom(a,v,base){
  const A=a.q,V=v.q;let m=base;
  if(BEATS[A.f]==V.f)m*=1.5;if(BEATS[V.f]==A.f)m*=.7;curEff=BEATS[A.f]==V.f?1:BEATS[V.f]==A.f?-1:0;if(cmdT>0&&A.side=='p')m*=1.3+CMDX;if(A.side=='p'&&V.hero&&V.side=='e')m*=1+BOSSX;
- m*=V.sk.take*defMul(V);if(A.f==1)m*=V.sk.anti;if(A.sk.crit&&Math.random()<A.sk.crit){m*=2;if(!curTag)curTag='치명타!'}
+ m*=V.sk.take*defMul(V);if(A.f==1)m*=V.sk.anti;if(TYPES[A.f].range)m*=V.sk.rng;if(A.sk.crit&&Math.random()<A.sk.crit){m*=2;if(!curTag)curTag='치명타!'}
  for(const h of squads){if(h.sk&&h.sk.aura&&h.side==V.side&&h!==V&&!h.rout&&Math.hypot(h.mx-v.x,h.my-v.y)<70){m*=1-h.sk.aura;break}}
  // 영웅은 진형 효과(상성 배율·진형 보너스)를 받지 않는다
  if(A.side=='p'){if(!A.hero)m*=FR>0?1.35:FR<0?.75:1}else if(!V.hero)m*=FR>0?.78:FR<0?1.3:1;

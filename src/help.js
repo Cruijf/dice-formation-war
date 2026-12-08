@@ -49,11 +49,11 @@ function drawHelp(dt){const H=ui.help;if(!H)return;H.t+=dt;const T=H.t,D=H.d;
    else tx('아래 버튼을 눌러 보세요',HP_W/2,128,'#4c8a60','center',1,0);
    hpLines('같은 눈이 2개면 페어(A급), 3개면 트리플(S급) 영웅이 나와요. 페어는 후보 영웅들이 애원하는 룰렛으로 정해지고, 영웅은 병사보다 훨씬 강해요. 주사위가 많을수록 확률이 올라가요.',HP_W-28).forEach((l,i)=>tx(l,14,370+i*13,'#f0e8c8','left',1,0))}
   else if(pg==2){ // 상성
-   const sel=D.sel||0,win=sel?BEATS[sel]:0,lose=sel?+Object.keys(BEATS).find(k=>BEATS[k]==sel):0;
-   for(let f=1;f<=6;f++){const x=8+((f-1)%3)*110,y=40+(((f-1)/3)|0)*72,on=sel==f,col=on?'#ffd040':f==win?'#58c868':f==lose?'#e05848':'#5a4638';
-    bev(ctx,x,y,104,64,'#3a2c24','#5a4638',col,'#100804');ctx.strokeStyle=col;ctx.lineWidth=on||f==win||f==lose?3:1;ctx.strokeRect(x+1,y+1,102,62);
+   const sel=D.sel||0,win=sel?BEATS[sel]:0,lose=sel?LOSERS(sel):[];
+   for(let f=1;f<=6;f++){const x=8+((f-1)%3)*110,y=40+(((f-1)/3)|0)*72,on=sel==f,col=on?'#ffd040':f==win?'#58c868':lose.includes(f)?'#e05848':'#5a4638';
+    bev(ctx,x,y,104,64,'#3a2c24','#5a4638',col,'#100804');ctx.strokeStyle=col;ctx.lineWidth=on||f==win||lose.includes(f)?3:1;ctx.strokeRect(x+1,y+1,102,62);
     const ic=ICON[f],k=Math.min(3,Math.floor(34/ic.height)||1);ctx.drawImage(ic,x+8,y+6+Math.round((34-ic.height*k)/2),ic.width*k,ic.height*k);tx(f+'기',x+66,y+8,'#f8e688','center',1);tx(TYPES[f].n,x+52,y+44,'#fff','center',1);
-    if(sel&&f==win)tx('약점',x+88,y+8,'#9af0a0','center',1,0);if(sel&&f==lose)tx('천적',x+88,y+8,'#ff9a90','center',1,0);hp_(x,y,104,64,()=>{D.sel=f;sfx('pop');return true},'hps'+f)}
+    if(sel&&f==win)tx('약점',x+88,y+8,'#9af0a0','center',1,0);if(sel&&lose.includes(f))tx('천적',x+88,y+8,'#ff9a90','center',1,0);hp_(x,y,104,64,()=>{D.sel=f;sfx('pop');return true},'hps'+f)}
    if(sel){tx(sel+'기 '+TYPES[sel].n,HP_W/2,190,'#ffd040','center',2);tx(HP_NT[sel],HP_W/2,214,'#d8c8a8','center',1,0);
     tx('강함: '+TYPES[win].n+'  (피해 +50%)',HP_W/2,240,'#9af0a0','center',1);tx('약함: '+TYPES[lose].n+'  (피해 -30%)',HP_W/2,260,'#ff9a90','center',1)}
    else tx('병종을 눌러 보세요',HP_W/2,200,'#cdb98f','center',1);
