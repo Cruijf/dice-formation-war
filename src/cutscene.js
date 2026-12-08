@@ -211,7 +211,7 @@ window.drawChestSeq=function(u,dt){
   else{ctx.fillStyle='#2a2438';ctx.fillRect(-48,-48,96,96);ctx.fillStyle='#58c868';ctx.fillRect(-44,-44,88,88);ctx.fillStyle='#fff';ctx.fillRect(-8,-30,16,60);ctx.fillRect(-30,-8,60,16)}
   ctx.restore();
   const a=clamp01(k*3);ctx.save();ctx.globalAlpha=a;
-  if(res.kind=='relic'){const r=RELIC_BY[res.id],G=GRADE[r.g];txt((tr=='L'?'전설':tr=='R'?'희귀':'일반')+' 유물!',cx,iy+84,tr=='L'?36:28,tr=='L'?'#ffd040':tr=='R'?'#8ac0ff':'#e8e8d8');txt(r.n,cx,iy+128,40,'#fff');txt(r.d,cx,iy+176,r.d.length<=26?22:12,'#ffe890')}
+  if(res.kind=='relic'){const r=RELIC_BY[res.id],G=GRADE[r.g];txt((tr=='L'?'전설':tr=='R'?'희귀':'일반')+' 보물!',cx,iy+84,tr=='L'?36:28,tr=='L'?'#ffd040':tr=='R'?'#8ac0ff':'#e8e8d8');txt(r.n,cx,iy+128,40,'#fff');txt(r.d,cx,iy+176,r.d.length<=26?22:12,'#ffe890')}
   else if(res.kind=='gold'){txt('공훈 +'+res.amt,cx,iy+92,36,'#ffe890');if(res.dup)txt(res.dup+' 중복 → 공훈으로 변환',cx,iy+136,18,'#cfc8e0')}
   else{txt(TYPES[res.f].n+' 경험 +'+res.amt,cx,iy+92,32,'#aef0b8')}
   ctx.restore();

@@ -1,4 +1,4 @@
-// relics.js — 삼국지 보물(유물). 공훈으로 구매하거나 보스에서 얻으며(원정마다 초기화), 슬롯 수만큼 장착한다.
+// relics.js — 삼국지 보물. 보스·상자에서 얻으며, 슬롯 수만큼 장착한다.
 // 효과 e: atk/hp 전체 증가율, fatk/fhp 병종별, hero 영웅 공격·체력, heal 웨이브 사이 추가 회복, gold 공훈 증가율, rr 다시 굴리기 +n
 (()=>{
 const R=[
@@ -11,13 +11,21 @@ const R=[
  ['yitian','의천검','R','전체 공격 +8%',{atk:.08}],['qinggangjia','청강갑','R','전체 체력 +10%',{hp:.1}],['sunzi','손자병법','R','다시 굴리기 +1회',{rr:1}],
  ['baiyu','백우선','R','웨이브 사이 회복 +20%',{heal:.2}],['dunjia','둔갑천서','R','영웅 공격·체력 +15%',{hero:.15}],
  ['yuxi','옥새','L','공훈 +30%, 전체 공격 +5%',{gold:.3,atk:.05}],['heshi','화씨벽','L','영웅 공격·체력 +30%',{hero:.3}],
- ['wuhu','오호기','L','전체 공격 +12%, 체력 +8%',{atk:.12,hp:.08}],['taiping','태평요술','L','다시 굴리기 +1회, 영웅 +15%',{rr:1,hero:.15}]];
+ ['wuhu','오호기','L','전체 공격 +12%, 체력 +8%',{atk:.12,hp:.08}],['taiping','태평요술','L','다시 굴리기 +1회, 영웅 +15%',{rr:1,hero:.15}],
+ ['longdan','용담창','C','창병 체력 +15%, 공격 +8%',{fhp:{5:.15},fatk:{5:.08}}],['jueying','절영','C','전체 이동 속도 +10%',{spd:.1}],
+ ['mujia','목갑','C','받는 피해 -5%',{take:.05}],['tielli','철질려','C','치명타 확률 +6%',{crit:.06}],
+ ['bagua','팔괘진도','R','진형 효과 +50%',{form:.5}],['mengde','맹덕신서','R','지휘 효과 +20%',{cmd:.2}],
+ ['gudingdao','고정도','R','치명타 확률 +12%',{crit:.12}],['xuanwu','현무갑','R','받는 피해 -10%',{take:.1}],
+ ['zhanma','참마도','R','적 영웅에게 피해 +25%',{boss:.25}],['muniu','목우유마','R','이동 속도 +10%, 웨이브 회복 +10%',{spd:.1,heal:.1}],
+ ['sanlue','삼략','R','영웅 +10%, 병종 시너지 +25%',{hero:.1,syn:.25}],['shuanggu','쌍고검','R','검병·극병 공격 +12%',{fatk:{3:.12,2:.12}}],
+ ['bingfu','병부','L','전체 공격 +8%, 받는 피해 -8%',{atk:.08,take:.08}],['qixingtan','칠성단','L','지휘 효과 +40%, 웨이브 회복 +15%',{cmd:.4,heal:.15}],
+ ['yongquan','용천검','L','치명타 확률 +15%, 전체 공격 +6%',{crit:.15,atk:.06}]];
 window.RELICS=R.map(a=>({id:a[0],n:a[1],g:a[2],d:a[3],e:a[4]}));
 window.RELIC_BY=Object.fromEntries(RELICS.map(r=>[r.id,r]));
 window.GRADE={C:{n:'일반',col:'#8a7a62',hi:'#b4a484'},R:{n:'희귀',col:'#3a6aa8',hi:'#6a9ad8'},L:{n:'전설',col:'#b8782a',hi:'#f0b850'}};
 // 장착 효과 합산
-window.relicMods=function(){const m={atk:0,hp:0,fatk:{},fhp:{},hero:0,heal:0,gold:0,rr:0,syn:0};
- for(const id of(save.equip||[])){const r=RELIC_BY[id];if(!r)continue;const e=r.e;for(const k of['atk','hp','hero','heal','gold','rr','syn'])if(e[k])m[k]+=e[k];
+window.relicMods=function(){const m={atk:0,hp:0,fatk:{},fhp:{},hero:0,heal:0,gold:0,rr:0,syn:0,take:0,crit:0,spd:0,form:0,cmd:0,boss:0};
+ for(const id of(save.equip||[])){const r=RELIC_BY[id];if(!r)continue;const e=r.e;for(const k of['atk','hp','hero','heal','gold','rr','syn','take','crit','spd','form','cmd','boss'])if(e[k])m[k]+=e[k];
   for(const k of['fatk','fhp'])if(e[k])for(const f in e[k])m[k][f]=(m[k][f]||0)+e[k][f]}return m};
 // 등급 가중치로 하나 뽑기(boss=true면 희귀·전설 비중↑). exclude: 제외할 id 목록
 window.rollRelic=function(boss,exclude){const W=boss?{C:40,R:42,L:18}:{C:62,R:30,L:8};const pool=RELICS.filter(r=>!(exclude||[]).includes(r.id));if(!pool.length)return null;
@@ -25,7 +33,7 @@ window.rollRelic=function(boss,exclude){const W=boss?{C:40,R:42,L:18}:{C:62,R:30
  for(const r of pool){x-=W[r.g]/RELICS.filter(y=>y.g==r.g&&!(exclude||[]).includes(y.id)).length;if(x<0)return r}return pool[0]};
 })();
 
-// ===== 유물 도트 아이콘(10x10 그림 + 자동 외곽선 → 12x12) =====
+// ===== 보물 도트 아이콘(10x10 그림 + 자동 외곽선 → 12x12) =====
 (()=>{
 const PAL={k:'#1a1410',w:'#ffffff',g:'#c8d0d8',G:'#7a8694',y:'#f4d050',Y:'#b88a20',r:'#d84030',R:'#8a1c18',b:'#4a80e0',B:'#2a4a98',n:'#a06a34',N:'#5e3a1c',l:'#58c050',L:'#2a7a30',p:'#a060d0',P:'#603a90',o:'#f09030',c:'#e8dcc0',C:'#b8a888',t:'#58e0d0',T:'#208888'};
 function mk(fn){const g=Array.from({length:10},()=>Array(10).fill(null));
@@ -63,6 +71,21 @@ const D={
  dunjia:({P,L,Rc,Ci})=>{Rc(0,0,10,10,'B');Rc(1,0,9,10,'b');Rc(0,0,1,10,'P');P(5,2,'y');Rc(4,3,3,1,'y');P(5,4,'y');P(3,7,'w');P(7,6,'w');P(7,2,'w')},
  yuxi:({P,L,Rc,Ci})=>{Rc(1,5,8,4,'T');Rc(1,5,8,1,'t');Rc(3,2,4,3,'t');P(4,1,'t');P(5,1,'t');P(4,3,'w');Rc(2,8,6,1,'r');P(2,6,'w')},
  heshi:({P,L,Rc,Ci})=>{Ci(5,5,4,'t');Ci(5,5,1,'T');L(2,3,3,2,'w');L(3,8,7,8,'T');P(8,6,'T')},
+ longdan:({P,L,Rc,Ci})=>{L(1,9,7,3,'N');L(7,3,9,0,'g');P(8,2,'G');P(6,3,'g');P(5,4,'y');P(4,5,'y');P(3,6,'Y');P(2,7,'c')},
+ jueying:({P,L,Rc,Ci})=>{Rc(1,4,6,3,'G');Rc(6,2,3,3,'G');P(8,1,'g');P(7,1,'g');Rc(1,7,1,2,'G');Rc(3,7,1,2,'G');Rc(5,7,1,2,'G');L(1,4,0,6,'k');P(8,3,'w');Rc(5,3,2,1,'g')},
+ mujia:({P,L,Rc,Ci})=>{Rc(1,1,8,8,'N');Rc(2,2,6,6,'n');Rc(4,1,2,8,'N');Rc(1,4,8,2,'N');P(2,2,'y');P(7,2,'y');P(2,7,'y');P(7,7,'y')},
+ tielli:({P,L,Rc,Ci})=>{L(1,1,8,8,'G');L(8,1,1,8,'G');L(5,0,5,9,'g');L(0,5,9,5,'g');P(5,5,'w');P(1,1,'r');P(8,1,'r');P(1,8,'r');P(8,8,'r')},
+ bagua:({P,L,Rc,Ci})=>{Ci(5,5,4,'y');Ci(5,5,3,'Y');Ci(5,5,1,'k');P(5,5,'w');for(const [x,y] of [[5,0],[5,9],[0,5],[9,5],[1,1],[8,1],[1,8],[8,8]])P(x,y,'r')},
+ mengde:({P,L,Rc,Ci})=>{Rc(1,1,7,8,'c');Rc(1,1,1,8,'n');Rc(2,3,5,1,'k');Rc(2,5,5,1,'k');Rc(2,7,3,1,'k');Rc(6,0,2,3,'r');P(7,0,'R')},
+ gudingdao:({P,L,Rc,Ci})=>{L(1,8,8,1,'g');L(2,8,8,2,'G');L(8,1,9,3,'w');L(1,9,3,7,'N');P(0,9,'y');P(4,6,'y')},
+ xuanwu:armor('B','b','t'),
+ zhanma:({P,L,Rc,Ci})=>{L(0,9,7,2,'N');Rc(6,0,3,5,'g');Rc(5,3,2,2,'G');P(8,0,'w');P(9,1,'w');P(7,5,'r');L(5,5,8,2,'G')},
+ muniu:({P,L,Rc,Ci})=>{Rc(1,3,8,3,'n');Rc(0,2,2,2,'N');Ci(2,7,2,'N');Ci(7,7,2,'N');P(2,7,'n');P(7,7,'n');Rc(3,2,4,1,'C')},
+ sanlue:({P,L,Rc,Ci})=>{for(let i=0;i<5;i++){Rc(1+i*2,1,1,8,'n');Rc(2+i*2,1,1,8,'c')}Rc(0,4,10,1,'p');Rc(0,6,10,1,'p');P(4,2,'y')},
+ shuanggu:({P,L,Rc,Ci})=>{L(1,7,7,1,'g');L(2,7,7,2,'G');L(3,9,9,3,'g');L(3,8,9,4,'G');P(1,8,'y');P(3,6,'y');P(5,9,'y');P(9,5,'y')},
+ bingfu:({P,L,Rc,Ci})=>{Rc(1,2,4,6,'y');Rc(5,2,4,6,'Y');Rc(1,2,8,1,'o');P(3,4,'r');P(6,4,'r');Rc(2,5,2,1,'R');Rc(6,5,2,1,'R');P(4,8,'w')},
+ qixingtan:({P,L,Rc,Ci})=>{Rc(0,8,10,2,'N');Rc(1,6,8,2,'n');Rc(2,4,6,2,'N');for(const [x,y] of [[1,1],[3,0],[5,1],[7,0],[8,2],[4,3],[6,3]])P(x,y,'y');L(1,1,3,0,'o');L(5,1,7,0,'o')},
+ yongquan:({P,L,Rc,Ci})=>{L(1,8,8,1,'t');L(2,8,8,2,'T');L(1,5,4,8,'y');L(1,9,2,8,'n');P(0,9,'Y');P(7,3,'w');P(5,5,'w');P(9,0,'w')},
  wuhu:({P,L,Rc,Ci})=>{Rc(0,0,1,10,'n');Rc(1,1,8,6,'r');Rc(1,6,8,1,'R');Rc(4,2,3,3,'y');P(5,3,'R');P(8,1,'y');P(8,6,'y')},
  taiping:({P,L,Rc,Ci})=>{Rc(1,1,8,8,'c');Rc(0,0,10,1,'n');Rc(0,9,10,1,'n');Ci(5,5,2,'r');P(5,4,'w');P(5,6,'k');L(2,3,3,3,'k');L(7,3,8,3,'k');L(2,7,3,7,'k');L(7,7,8,7,'k')}};
 const cache={};

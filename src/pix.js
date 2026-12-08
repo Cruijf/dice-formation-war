@@ -302,7 +302,7 @@ const PIX=(()=>{
         p(6, 6, '#ffffff');
       });
 
-      // 4) 하단 유물 아이콘 (16x16)
+      // 4) 하단 보물 아이콘 (16x16)
       sprites.relic_spur = bake(16, 16, ({ p, rect }) => {
         const O = '#1c1410', M1 = '#ffffff', M0 = '#a8b8c8', M2 = '#687888';
         rect(4, 2, 8, 2, O);
