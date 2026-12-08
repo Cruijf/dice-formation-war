@@ -113,7 +113,7 @@ function tapEnt(b){if(!editing())return false;
 function tapGround(x,y){if(!editing()||!selE)return false;
  const[fx,fy]=IP(x-FX,y-FY),p=freeSpot(fx,fy,selE);selE.x=p[0];selE.y=p[1];selE=null;sfx('pop');renderUI();return true}
 function onPress(x,y){ac();
- if(ui.duel){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^du/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
+ if(ui.duel){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^(du|cx)/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.lobby){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^lb/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(ui.modal){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(/^modal2?$/.test(h.id||'')&&inR(h,x,y)){h.fn();return}}return}
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
@@ -535,12 +535,13 @@ function lobbyWipe(){if(performance.now()-lbConfT>3000)lbConf=0;if(lbConf!=2){lb
 function drawLobby(dt){const L=ui.lobby;if(!L)return;L.t+=dt;if(lbConf&&performance.now()-lbConfT>3000)lbConf=0;
  ctx.fillStyle='rgba(14,9,6,.95)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'lbbg');
  const S=PORT?1.75:1.05,oy=VH/2,T=L.t;ctx.save();ctx.translate(CX,oy);ctx.scale(S,S);ctx.translate(-CX,-oy);
- const top=oy-150;txt('주사위 진형전',CX,top+4,30,'#ffd040');tx('삼국지 도트 전술  ·  주사위로 병력을 모아 진형으로 싸운다',CX,top+40,'#cdb98f','center',1,0);
+ const top=oy-165;txt('주사위 진형전',CX,top+4,30,'#ffd040');tx('삼국지 도트 전술  ·  주사위로 병력을 모아 진형으로 싸운다',CX,top+40,'#cdb98f','center',1,0);
  const bw=230,bh=40,bx=CX-bw/2;let by=top+66;const regs=[];
  const B=(lab,sub,c1,c2,fn,id,hot)=>{bev(ctx,bx,by,bw,bh,c1,c2,'#2a180c','#100804');if(hot&&Math.floor(T*2)%2){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx+2,by+2,bw-4,bh-4)}
   tx(lab,CX,by+8,'#fff4d8','center',1,0);tx(sub,CX,by+23,'#ffe8b0','center',1,0);regs.push([bx,by,bw,bh,fn,id]);by+=bh+8};
  const prog=save.stage>0||save.best>0||save.runs>0;B(prog?'이어서 하기':'시작하기',prog?'스토리 모드 · 스테이지 '+(save.stage+1)+' / '+STAGES.length:'스토리 모드 · 새 원정 시작','#2c7a38','#58c868',lobbyStory,'lbstory',1);
  B('영웅 대결','공훈으로 덱 편성 · 영웅 진형전 + 일기토','#8a2a38','#c85868',()=>{ui.lobby=null;ui.duel=dOpen();sfx('horn')},'lbduel');
+ B('도감','영웅 능력치 · 보물 · 진형 · 시너지','#2a5a7a','#5a98c0',()=>{ui.lobby=null;ui.duel=dexOpen();sfx('pop')},'lbdex');
  B('무제한 모드','끝없는 웨이브 · 최고 웨이브 '+(save.endBest||0)+' · 보상 없음','#7a4a2a','#b07a4e',lobbyEndless,'lbend');
  B(lbConf==1?'정말 처음부터? 한 번 더 누르세요':'처음부터 하기',lbConf==1?'지금 원정을 버리고 스테이지 1부터':'스테이지 1부터 다시 · 공훈·강화·도감 유지','#6a4a8a','#9a78c0',lobbyRestart,'lbrestart');
  by+=2;const sw=190,sx=CX-sw/2;bev(ctx,sx,by,sw,18,lbConf==2?'#a83030':'#4a3c34',lbConf==2?'#d85850':'#6a5a50','#201410','#100804');tx(lbConf==2?'모든 기록이 삭제됩니다! 한 번 더':'전체 초기화 (모든 기록 삭제)',CX,by+5,'#e8d8c8','center',1,0);regs.push([sx,by,sw,18,lobbyWipe,'lbwipe']);

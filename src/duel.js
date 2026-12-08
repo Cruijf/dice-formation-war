@@ -197,6 +197,7 @@ function drawDuel(dt){const d=ui.duel;if(!d)return;const L=d.L=dLay(),t=d.t+=dt,
  if(d.story){const L2=Object.assign({},L,{fy:P?50:10});L2.fh=P?VH-50-(L.bh*2+22):VH-10-(L.bh+16);d.L=L2;if(!d.ich){dStoryEnd(d);return}
   ctx.fillStyle='rgba(6,3,2,.88)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');{const I=d.ich;I.shk=(I.shk||0)*.85;const sx_=I.shk>.4?(Math.random()-.5)*I.shk:0;ctx.save();ctx.translate(sx_,0);dIchi(d,L2,dt,sc);dFx(d,L2,dt);ctx.restore()}return}
  if(d.phase=='deck'){drawDeck(d,dt);return}
+ if(d.phase=='dex'){drawDex(d,dt);return}
  ctx.fillStyle='rgb(14,9,6)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
  if(d.freeze>0)d.freeze-=dt;else if(d.phase=='battle'&&!d.ich){let n=Math.min(40,Math.round(dt*60*d.spd));for(let i=0;i<n&&!d.ich&&d.phase=='battle';i++)dUpdate(1/60)}
  // 머리글
@@ -305,7 +306,7 @@ function dOpen(){const d={t:0,dk:[],dkF:'전체',dkT:0,dkP:0,spd:1};d.phase='dec
 function dDeckList(d){const SC=DSCOPE[d.dkF];return dAllH().filter(h=>(!SC||SC.includes(dprim(h)))&&(!d.dkT||h.f==d.dkT)).sort((a,b)=>(a.tier=='S'?0:1)-(b.tier=='S'?0:1)||dCost(b)-dCost(a)||a.name.localeCompare(b.name,'ko'))}
 function dThumb(h,x,y,hh){const S=dHS(h.f,h.name),fr=S.a.idle[0],z=hh/fr[3];ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,fr[2]*z*.4,fr[2]*z*.1,0,0,7);ctx.fill();
  ctx.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),Math.round(fr[2]*z),Math.round(fr[3]*z));ctx.restore()}
-function dCoin(x,y,c,sc,over){const r=sc==2?17:13;ctx.fillStyle=over?'#7a2a24':'#e0b030';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle=over?'#c85848':'#fff0a0';ctx.lineWidth=2;ctx.stroke();txt(String(c),x,y-(sc==2?2:1),sc==2?18:14,over?'#ffd8d0':'#2a1808','center')}
+function dCoin(x,y,c,sc,over){const r=sc==2?17:13;ctx.fillStyle=over?'#7a2a24':'#e0b030';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle=over?'#c85848':'#fff0a0';ctx.lineWidth=2;ctx.stroke();dText(String(c),x,y-(sc==2?7:3),over?'#ffd8d0':'#2a1808','center',sc)}
 function drawDeck(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6;
  ctx.fillStyle='rgb(20,13,9)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
  ctx.fillStyle='#241810';ctx.fillRect(0,0,W,hd);dText('덱 편성',8,P?12:9,'#ffd040','left',sc);
@@ -339,6 +340,40 @@ function drawDeck(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=
  dBtn(L,1,nb,'비우기','#6a4a2a','#a07a4a','#34200e',d.dk.length>0,()=>{d.dk=[];sfx('pop')},'dudc');
  dBtn(L,2,nb,'편성 완료!','#b83828','#e86854','#681c14',d.dk.length>0,()=>{d.hP=d.dk.slice();d.hE=null;d.fP=d.fP||DFN[Math.floor(Math.random()*6)];dNew(d);sfx('horn')},'dudok');
  dBtn(L,3,nb,'나가기','#5a4a40','#8a7a70','#2a1e18',true,()=>{ui.duel=null;ui.lobby={t:0}},'dudx')}
+
+// ===== 도감(로비): 영웅 대결 능력치 + 스토리 도감 =====
+function dexOpen(){const d=dOpen();d.phase='dex';d.dxT=0;d.dxSel=null;cxTab=1;cxSel=null;cxPage=0;return d}
+function drawDex(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6;
+ ctx.fillStyle='rgb(20,13,9)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
+ ctx.fillStyle='#241810';ctx.fillRect(0,0,W,hd);dText('도감',8,P?12:9,'#ffd040','left',sc);
+ {const bw=P?150:100,bh=hd-8,tabs=['영웅 능력치','스토리 도감'];tabs.forEach((n,i)=>{const on=d.dxT==i;btn(Math.round(W-6-(2-i)*(bw+4)+4),4,bw,bh,n,on?'#b88818':'#3a3028',on?'#f8d048':'#6a5a48',on?'#684c08':'#1c1610',true,()=>{d.dxT=i;sfx('pop')},'dudxt'+i,null,P?1:1)})}
+ const ex=()=>{ui.duel=null;ui.lobby={t:0}};
+ if(d.dxT==1){const px=6,py=hd+6,pw=W-12,ph=H-hd-12-(L.bh+8);bev(ctx,px,py,pw,ph,'#d8c49a','#eadcb8','#a88c62','#1c120a');drawCodex(px,py,pw,ph,'#3b2414','#f8eed8');dBtn(L,0,1,'나가기','#5a4a40','#8a7a70','#2a1e18',true,ex,'duexit3');return}
+ let y=hd+6;const chip=(x,w,h,lb,on,fn,id)=>btn(Math.round(x),Math.round(y),Math.round(w),h,lb,on?'#b88818':'#3a3028',on?'#f8d048':'#6a5a48',on?'#684c08':'#1c1610',true,fn,id,null,sc);
+ const ch_=P?34:20,FT=['전체',...[1,2,3,4,5,6].map(f=>TYPES[f].n)];
+ if(P){let n=DSCN.length,w=(W-12-(n-1)*gp)/n;DSCN.forEach((k,i)=>chip(6+i*(w+gp),w,ch_,k,d.dkF==k,()=>{d.dkF=k;d.dkP=0;sfx('pop')},'dufl'+i));y+=ch_+gp;n=7;w=(W-12-(n-1)*gp)/n;FT.forEach((k,i)=>chip(6+i*(w+gp),w,ch_,k,d.dkT==i,()=>{d.dkT=i;d.dkP=0;sfx('pop')},'dutp'+i));y+=ch_+gp}
+ else{const n=DSCN.length+7,w=(W-12-(n-1)*gp)/n;DSCN.forEach((k,i)=>chip(6+i*(w+gp),w,ch_,k,d.dkF==k,()=>{d.dkF=k;d.dkP=0;sfx('pop')},'dufl'+i));FT.forEach((k,i)=>chip(6+(DSCN.length+i)*(w+gp),w,ch_,k,d.dkT==i,()=>{d.dkT=i;d.dkP=0;sfx('pop')},'dutp'+i));y+=ch_+gp}
+ const list=dDeckList(d),cols=P?2:W>=1000?5:4,cw=(W-12-(cols-1)*gp)/cols,top=dBtnTop(L,1),nav=P?36:24,detH=P?228:100,dy=top-detH-gp,gb=dy-nav-gp-2,cmin=P?100:50,rows=Math.max(1,Math.floor((gb-y+gp)/(cmin+gp))),chh=Math.min(P?130:80,Math.floor((gb-y+gp)/rows)-gp),per=cols*rows,pages=Math.max(1,Math.ceil(list.length/per));d.dkP=Math.min(d.dkP||0,pages-1);
+ list.slice(d.dkP*per,d.dkP*per+per).forEach((h,i)=>{const cx=6+(i%cols)*(cw+gp),cy=y+Math.floor(i/cols)*(chh+gp),sel=d.dxSel==h.name,S=h.tier=='S';
+  bev(ctx,Math.round(cx),Math.round(cy),Math.round(cw),chh,'#2a1c14',sel?'#ffd040':S?'#8a6a28':'#5a4030','#14100c','#0a0604');
+  const tw=P?62:44,y1=P?17:9,st=P?25:13;dThumb(h,cx+tw/2+2,cy+chh-(P?10:7),chh-(P?18:12));
+  dText(h.name,Math.round(cx+tw+2),Math.round(cy+y1),S?'#ffd878':'#f0e8d0','left',sc);if(S){ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(cx+tw-3),Math.round(cy+y1-3),5,5)}
+  dText(TYPES[h.f].n+(S?' · S급':''),Math.round(cx+tw+2),Math.round(cy+y1+(P?st+4:16)),'#9ac8ff','left',1);dText('전투력 '+dPwH(h),Math.round(cx+tw+2),Math.round(cy+chh-(P?14:10)),'#cdb98f','left',1);
+  dCoin(Math.round(cx+cw-(P?22:16)),Math.round(cy+(P?22:16)),dCost(h),sc);
+  hit(Math.round(cx),Math.round(cy),Math.round(cw),chh,()=>{d.dxSel=d.dxSel==h.name?null:h.name;sfx('tick');return true},'duc'+i)});
+ {const ny=Math.round(gb+gp),nw=P?130:96;btn(6,ny,nw,nav,'이전',d.dkP>0?'#3a4a50':'#2a2a2a','#5a7078','#1c2a30',d.dkP>0,()=>{d.dkP--;sfx('pop')},'dupg0',null,sc);dText((d.dkP+1)+' / '+pages+'  ('+list.length+'명)',Math.round(W/2),ny+Math.round(nav/2)-(P?10:5),'#cdb98f','center',sc);btn(W-6-nw,ny,nw,nav,'다음','#3a4a50','#5a7078','#1c2a30',d.dkP<pages-1,()=>{d.dkP++;sfx('pop')},'dupg1',null,sc)}
+ // 상세
+ bev(ctx,6,dy,W-12,detH,'#241810','#5a4030','#14100c','#0a0604');const h=dDeckList(d).find(x=>x.name==d.dxSel)||dAllH().find(x=>x.name==d.dxSel);
+ if(!h)dText('영웅을 눌러 대결 능력치를 확인하세요 · 비용은 덱 편성 예산(공훈 '+DBUD+') 기준',Math.round(W/2),Math.round(dy+detH/2-(P?10:5)),'#8a7a68','center',sc);
+ else{const u=dMk(h,'p'),S=h.tier=='S',fn=[...h.tags].map(t=>FACN[t]).filter(Boolean).join('·'),zs=HSYN.filter(z=>z.who.includes(h.name)).map(z=>z.n);let yy=dy+(P?14:7);const x0=14,mw=W-28;
+  const row=(t,c)=>{for(const l of dWrap(t,mw,sc)){if(yy>dy+detH-lh+4)return;dText(l,x0,yy,c||'#e8dcc0','left',sc);yy+=lh}};
+  row(h.name+'  ·  '+(S?'S급':'A급')+' '+TYPES[h.f].n+(TYPES[h.f].range?'(원거리)':'(근접)')+(fn?'  ·  '+fn:''),S?'#ffd878':'#f0e8d0');
+  row('체력 '+Math.round(u.hpB)+'  공격 '+Math.round(u.atkB)+'  방어 '+Math.round(u.df*100)+'%  속도 '+u.spdB.toFixed(2),'#cdb98f');
+  row('전투력 '+dPwH(h)+'  ·  편성 비용 '+dCost(h),'#ffe890');
+  row('대결 스킬  '+dSkTxt(h),'#a8e0b0');row('궁극기  '+DSK[h.f]+(S?' (S급 위력 +25%)':''),'#ffb890');
+  if(zs.length)row('역사 시너지  '+zs.join(' · '),'#ffe890');
+  if(h.desc)row('스토리 모드  '+h.desc,'#9a8a78')}
+ dBtn(L,0,1,'나가기','#5a4a40','#8a7a70','#2a1e18',true,ex,'duexit3')}
 
 // ===== 스토리 보스전 일기토 =====
 const dSqH=side=>squads.filter(q=>q.side==side&&q.hero&&q.figs.some(f=>!f.dead&&!f.gone));
