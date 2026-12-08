@@ -365,7 +365,7 @@ function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||
  const hh=[rx+(tw>>1)+2+(pz.hx||0),ty+th-2+(pz.hy||0)];if(o.hw){heroWeapon(r,o,hh[0]-2,hh[1]+5,hh[0]+4,hh[1]-14,K);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore();return}line(r,hh[0]-3,hh[1]+7,hh[0]+8,hh[1]-24,RAMP.wood[1],2);line(r,hh[0]-3,hh[1]+7,hh[0]+7,hh[1]-24,RAMP.wood[2],1);line(r,hh[0]+8,hh[1]-24,hh[0]+10,hh[1]-30,K.blade[1],3);r(hh[0]+9,hh[1]-32,2,3,K.blade[3]);r(hh[0]+5,hh[1]-22,5,2,T[2]);r(hh[0]+6,hh[1]-20,3,4,T[0]);LD.lance(r,o,hh);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore()}
 
 // ---------- 병종 계열: 승급 단계별 외형 변화(TLINE) ----------
-window.TLINE=window.TLINE===undefined?false:window.TLINE;
+window.TLINE=window.TLINE===undefined?!/[?&]tline=0/.test(location.search):window.TLINE;
 const LD={
  on:o=>window.TLINE&&!o.hw&&!o.skin,
  ext:o=>LD.on(o)?K_(o).t:0,
