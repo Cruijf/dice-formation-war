@@ -43,4 +43,4 @@ function defeatTips(){const T=['이런 방향은 어떨까요?'];
  return T.slice(0,4)}
 
 // 아군 칸에 장착한 보물 효과 칩
-function relicChips(){return(save.equip||[]).map(id=>RELIC_BY[id]).filter(Boolean).map(r=>({c:r.n,col:'y',t:r.n+' ('+GRADE[r.g].n+') - '+r.d}))}
+function relicChips(){return(save.equip||[]).map(id=>RELIC_BY[id]).filter(Boolean).map(r=>({c:r.n,col:'y',rb:r.g=='L'?1:0,t:r.n+' ('+GRADE[r.g].n+') - '+r.d}))}
