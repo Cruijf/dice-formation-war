@@ -68,6 +68,7 @@ const DBL = { 'ㄲ': ['ㄱ', 'ㄱ'], 'ㄸ': ['ㄷ', 'ㄷ'], 'ㅃ': ['ㅂ', 'ㅂ'
 // ---- 자음: set(x,y) 로 점을 찍는다. (x0,y0,w,h) 상자 안에 그림 ----
 function cons(set, ch, x0, y0, w, h) {
   if (DBL[ch]) { // 쌍자음/겹받침: 상자를 둘로 나눈다
+    if (ch == 'ㅉ' && w < 8) { const hw = Math.max(3, Math.ceil((w + 1) / 2)); for (let i = 0; i < w; i++) set(x0 + i, y0); cons(set, 'ㅅ', x0, y0 + 1, hw, h - 1); cons(set, 'ㅅ', x0 + w - hw, y0 + 1, hw, h - 1); return; }
     const w1 = Math.floor((w - 1) / 2), w2 = w - 1 - w1;
     cons(set, DBL[ch][0], x0, y0, Math.max(2, w1), h);
     cons(set, DBL[ch][1], x0 + w - Math.max(2, w2), y0, Math.max(2, w2), h);
