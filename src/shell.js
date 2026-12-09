@@ -290,6 +290,14 @@ function drawSynMark(f,q,X,Y,k,t){const A=SYA;if(!A||!A.sy)return;if(A.sy=='u'&&
  ctx.strokeStyle='rgba('+col+',.95)';ctx.lineWidth=1.4;ctx.setLineDash([2,2]);ctx.lineDashOffset=-t*6;ctx.beginPath();ctx.ellipse(cx,cy,9*k,3.8*k,0,0,7);ctx.stroke();
  ctx.setLineDash([]);ctx.fillStyle='rgba('+col+',.85)';for(let i=0;i<2;i++){const u=((t*.8+f.x*.05+i*.5)%1);ctx.fillRect(Math.round(cx+Math.sin(t*3+i*3)*4*k),Math.round(cy-u*18*k),1,2)}
  ctx.restore()}
+// 숙련(★) 병사의 약한 오라: ★1 은빛 · ★2 금빛 · ★3 주황빛(+떠오르는 불씨)
+const AURC=[null,'90,170,255','255,200,40','255,90,40'];
+function drawAura(f,q,X,Y,k,t){const n=Math.min(3,q.tier|0),c=AURC[n];if(!c)return;const ph=t*3+f.x*.11+f.y*.07,pu=Math.sin(ph),rx=(6.5+n*1.2)*k,ry=(2.6+n*.5)*k,cx=Math.round(X),cy=Math.round(Y)+1;
+ ctx.save();ctx.fillStyle='rgba('+c+','+(.3+.08*pu).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba('+c+','+(.38+.1*pu).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cx,cy,rx*.62,ry*.62,0,0,7);ctx.fill();
+ if(n>=1){ctx.strokeStyle='rgba('+c+','+(.55+.1*pu).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.stroke()}
+ if(n>=3&&!window.__lowq){ctx.fillStyle='rgba(255,200,150,.7)';for(let i=0;i<2;i++){const u=((t*.9+f.x*.05+i*.5)%1);ctx.fillRect(Math.round(cx+Math.sin(ph+i*3)*4*k),Math.round(cy-u*16*k),1,1)}}
+ ctx.restore()}
 // 숙련(★)에 따라 병사 테두리·빛 번짐 색: ★1 청 · ★2 금 · ★3 홍 (프레임별 캐시)
 const TTC=[null,'#4aa0ff','#ffc828','#ff4a30'],TTM=new WeakMap();
 function tierGlow(c,fr,n){n=Math.min(3,n|0);if(!n)return null;let m=TTM.get(c);if(!m){m=new Map();TTM.set(c,m)}const key=fr[0]+','+fr[1]+','+n;let e=m.get(key);if(e)return e;
@@ -319,6 +327,13 @@ function drawFlag(q){const al=q.figs.filter(f=>!f.dead&&!f.gone);if(!al.length||
  const hp=al.reduce((a,f)=>a+f.hp,0)/q.hpMax;
   ctx.fillStyle='#000';ctx.fillRect(mx-7,y+9,14,3);ctx.fillStyle=hp>.5?'#60d060':hp>.25?'#e0c040':'#e04040';ctx.fillRect(mx-6,y+10,Math.round(12*clamp(hp,0,1)),1);
  if(!q.hero&&q.tier>0)pips(mx-Math.floor(q.tier*5/2),y+13,q.tier)}
+// 필살 컷인 띠(장수 대결과 동일 연출): 장수 스프라이트가 왼쪽에서 들어오고 장수명+필살명 표시
+function drawCutins(dt){if(!cutins.length)return;const b=cutins[0];if(b.d>0){b.d-=dt;return}b.t-=dt;if(b.t<=0){cutins.shift();return}
+ const k=1-b.t/b.T,inn=Math.min(1,k*6),out=b.t<.25?b.t*4:1,bh=PORT?66:46,y=Math.round(H*.3);ctx.save();ctx.globalAlpha=out;
+ ctx.fillStyle='rgba(10,6,4,.78)';ctx.fillRect(0,y,W,bh);ctx.fillStyle='#4a8ad8';ctx.fillRect(0,y,W,3);ctx.fillRect(0,y+bh-3,W,3);
+ for(let i=0;i<12;i++){ctx.fillStyle='rgba(255,255,255,.06)';const sx=((i*97+k*600)%(W+60))-30;ctx.fillRect(Math.round(sx),y+4,22,bh-8)}
+ {const S=heroSprite(b.f,b.name),fr=S.a.idle[0],z=PORT?2.4:1.9;if(window.lookSprite)for(const kk in S.v)lookSprite(S.v[kk]);ctx.save();ctx.translate(Math.round(W*.12+(1-inn)*-160),Math.round(y+bh+8));ctx.imageSmoothingEnabled=false;ctx.drawImage(S.v.h,fr[0],fr[1],fr[2],fr[3],-fr[4]*z,-fr[5]*z,fr[2]*z,fr[3]*z);ctx.restore()}
+ txt(b.txt,W*.6,y+(PORT?16:11),PORT?24:18,b.c,'center');ctx.restore()}
 function drawParts(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
   if(!p.scr){const e=P(p.x,p.y);p.x=e[0];p.y=e[1]+(p.oy||0);p.scr=1}
@@ -351,7 +366,7 @@ function renderField(t,dt){
  for(const q of list)if(q.hero&&!q.rout&&!q.figs[0].dead){const f=q.figs[0],e=P(f.x,f.y),X=Math.round(e[0]),Y=Math.round(e[1]),a=.3+.2*Math.sin(t*5);ctx.fillStyle='rgba(255,220,80,'+a.toFixed(2)+')';ctx.fillRect(X-12,Y-1,24,2);ctx.fillRect(X-9,Y-2,18,1);ctx.fillRect(X-9,Y+1,18,1)}
  for(const f of figs)drawFig(f,t);
  for(const q of list)if(q.hero&&!q.rout&&!q.figs[0].dead){const f=q.figs[0],e=P(f.x,f.y);txt(q.hero.name,Math.round(e[0]),Math.round(e[1]-46),8,'#f0c040')}
- drawProj();for(const q of list)drawFlag(q);drawParts(dt);if(window.drawSkFx)drawSkFx(dt,ctx,P);drawHeroFx(dt);
+ drawProj();for(const q of list)drawFlag(q);drawParts(dt);if(window.drawSkFx)drawSkFx(dt,ctx,P);drawHeroFx(dt);drawCutins(dt);
  if(ed){const by=Math.round(Math.sin(t*6)*1.5);if(selE){const q=pv.find(s=>s.ent===selE),b=q&&squadBox(q);if(b){const cx=Math.round((b[0]+b[1])/2),ay=Math.round(b[2])-(q.hero?54:q.f==1?40:34)+by;ctx.fillStyle='#000';ctx.fillRect(cx-4,ay,9,3);ctx.fillRect(cx-3,ay+3,7,2);ctx.fillRect(cx-2,ay+5,5,2);ctx.fillRect(cx-1,ay+7,3,1);ctx.fillStyle='#ffe060';ctx.fillRect(cx-3,ay+1,7,1);ctx.fillRect(cx-2,ay+2,5,2);ctx.fillRect(cx-1,ay+4,3,2)}}}
  if(!prep){let a=0,b=0,am=1,bm=1;for(const q of squads){const s=q.figs.reduce((x,f)=>x+(f.dead||f.gone?0:f.hp),0);if(q.side=='p'){a+=s;am+=q.hpMax}else{b+=s;bm+=q.hpMax}}
   teamR=clamp(a/am,0,1);const bx=Math.round(W/2-70);ctx.fillStyle='#000';ctx.fillRect(bx-1,3,142,9);ctx.fillStyle='#4a7ee0';const wa=Math.round(69*clamp(a/am,0,1));ctx.fillRect(bx+70-wa,5,wa,5);ctx.fillStyle='#d84a4a';const wb=Math.round(69*clamp(b/bm,0,1));ctx.fillRect(bx+71,5,wb,5);ctx.fillStyle='#fff';ctx.fillRect(bx+70,3,1,9)}

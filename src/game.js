@@ -171,12 +171,12 @@ function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp
  k.acts=A.map(([id,cd])=>({id,cd,t:cd*(.5+Math.random()*.6)}));return k}
 const dly=[];
 // ---- 필살(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
-function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;let ult=0;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
+function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;let ult=0;cutins=[];cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
  for(const q of squads){if(q.side!='p'||q.rout)continue;q.morale=100;const hf=q.figs[0];
   for(const f of q.figs)if(!f.dead&&!f.gone)parts.push({txt:'+',x:f.x,y:f.y,oy:-14,vy:-18,life:.7,max:.7,col:'#ffd040',size:7});
   if(q.hero&&hf&&!hf.dead){popSk(q,'필살기!','#ff7040');q.aoeT=0;let n=0;
    const ul=(typeof DUN!='undefined'&&DUN[q.hero.name])||(typeof DSK!='undefined'&&DSK[q.f])||'필살기',uc=q.hero.tier=='S'?'#ffd040':'#ffe8b0',ci=ult++;
-   parts.push({txt:q.hero.name+'  '+ul,x:W/2,y:H*.3+ci*20,oy:0,vy:-6,life:1.6,max:1.6,col:uc,size:15});
+   cutins.push({f:q.f,name:q.hero.name,txt:q.hero.name+'  '+ul,c:uc,d:ci*.95,t:1.4,T:1.4});
    parts.push({ring:1,x:hf.x,y:hf.y,r:4,dr:170,life:.6,max:.6,col:'#ffd040'});parts.push({ring:1,x:hf.x,y:hf.y,r:2,dr:110,life:.8,max:.8,col:'#ff7040'});
    for(let i=0;i<26;i++){const a=i/26*6.283,sp=60+Math.random()*90;parts.push({x:hf.x,y:hf.y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,g:0,life:.6,max:.6,col:i%2?'#ffe890':'#ff8a40',sz:2})}
    for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o.dead||o.gone||n>=8)continue;if((o.x-hf.x)**2+(o.y-hf.y)**2<90*90){curTag='필살!';hurt(o,q.dmg*3.2,hf);o.kx+=hf.face*60;n++}}}
@@ -500,7 +500,7 @@ function doReroll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;
 function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound()}
 function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels.slice(0,st.d).map(r=>r.val);rd.stage='done';openModal(['주사위 결과',vals.map(v=>TYPES[v].n).join(' · '),'이 던지기를 어떻게 쓸까요?','강화: 해당 병사 공·방·체 +10% (이번 런)','합류: 해당 병사 부대가 합류'],'병사 강화',()=>{endless.chosen='up';endRound()},'pick','부대 합류',()=>{endless.chosen='join';endRound()});return}
  endRound0()}
-let PAIRSQ=0,tutDemo=null;
+let PAIRSQ=0,tutDemo=null,cutins=[];
 function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];const pc={};vals.forEach(v=>pc[v]=(pc[v]||0)+1);const pcN=Object.assign({},pc),seen={},skipSq=v=>{if(PAIRSQ==1)return false;if(PAIRSQ==0)return Object.values(pcN).some(c=>c>=2);if(pcN[v]<2)return false;seen[v]=(seen[v]||0)+1;return seen[v]>1};
  for(const v of vals){if(endless&&endless.chosen=='up'){const e0=evoOf(v);endless.up[v]++;promoPush(v,e0,evoOf(v));rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[],fb=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
