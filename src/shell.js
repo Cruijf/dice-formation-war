@@ -88,6 +88,8 @@ const spinning=()=>reels.some(r=>r.sp);
 const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
 const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(rd.hold[i])n++;return n};
 const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
+// 지휘: 3스테이지부터, 아군에 장수가 있을 때만 사용 가능(무제한 모드는 장수가 있으면 가능)
+function cmdOK(){return (endless||save.stage>=2)&&squads.some(q=>q.side=='p'&&q.hero)}
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 // 모두 던지기: 남은 라운드를 주사위 전부 동시에 던져 자동 확정(다시 던지기 없음). 장수 컷신은 그대로 재생.
 let autoRoll=false,autoT=0;
@@ -385,7 +387,7 @@ const TUT=[
  {pg:1,ph:0,t:'던지기',m:'버튼을 눌러 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요'},
  {pg:1,ph:0,t:'던지기 결과',m:'나온 눈의 병사 부대가 합류해요. 던지기는 상단의 라운드 수만큼 반복해요.',hl:'tray',when:()=>!spinning()&&(rd.stage=='hold'||army.length>0)},
  {pg:2,ph:0,t:'모두 던지기',m:'던지기가 번거로우면 모두 던지기로 남은 횟수를 한 번에 던져요(다시 던지기는 쓰지 않아요). 병력이 충분하면 던지기 건너뛰기로 바로 배치할 수도 있어요.',hl:'auto',when:()=>idle()},
- {pg:3,ph:0,t:'페어와 장수',m:'같은 눈이 2개 나오면 페어! 병사 대신 장수가 합류해요. 주사위가 3개일 때 같은 눈이 3개면 트리플로 더 강한 S급 장수가 나와요.',hl:'tray',when:()=>idle()},
+ {pg:3,ph:0,t:'장수 등장!',m:'3스테이지부터는 주사위를 3개 던져요. 같은 눈이 3개 나오면 트리플! 병사 대신 강한 장수가 합류해요. 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
  {pg:3,ph:0,t:'다시 던지기',m:'마음에 안 드는 주사위를 눌러 고른 뒤 다시 던지기로 바꿀 수 있어요(횟수 제한). 마음에 들면 확정을 누르세요.',hl:'tray',when:()=>rd.stage=='hold'&&!spinning()},
  {pg:1,ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병사는 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
  {pg:2,ph:1,t:'숙련도',m:'같은 병사·같은 단계 부대는 던질 때 자동으로 합쳐져 숙련도 ★이 올라요(최대 ★3). 칸은 아끼고 병사는 더 강해져요. 진화는 공훈 강화 레벨로 해요.',hl:'hud'},
@@ -396,7 +398,7 @@ const TUT=[
  {pg:3,ph:1,t:'되돌리기',m:'배치가 마음에 안 들면 되돌리기로 직전 상태로 돌아갈 수 있어요.',hl:'undo'},
  {pg:1,ph:1,t:'전투 개시',m:'준비가 끝났어요! 전투 개시를 누르면 자동으로 싸워요.',hl:'fight',act:1,hint:'전투 개시를 누르세요'},
  {pg:1,ph:2,t:'전투',m:'전투는 자동으로 진행돼요. 이기면 다음 스테이지로 가요. 다음 스테이지에서는 상성과 진형을 알려 드릴게요.',hl:'hud',last:1},
- {pg:3,ph:2,t:'지휘',m:'전투 중 한 번 지휘를 쓰면 8초간 공격 +30%, 장수는 필살기를 써요. 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',last:1}];
+ {pg:3,ph:2,t:'지휘',m:'전투 중 한 번 지휘를 쓰면 8초간 공격 +30%, 장수는 필살기를 써요. 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',when:()=>cmdOK(),last:1}];
 let tutI=0,tutForce=0;
 const tutPg=()=>{if(endless)return 9;if(tutForce)return 0;const p=save.tutP|0;return p>=3?9:save.stage>=p?p+1:9};
 function tutReplay(){save.tut=0;save.tutP=0;tutI=0;tutForce=1;try{persist()}catch(_){}}
@@ -430,7 +432,7 @@ function tutBox(c,low){
  else tx('▶ '+c.hint,bx+8,by+bh-(PORT?24:15),'#c05020','left',bsc,0)}
 function fieldButtons(){
  const P_=PORT;
- if(!P_&&phase=='battle'&&!result){if(cmdT>0)tx('지휘 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
+ if(!P_&&phase=='battle'&&!result&&cmdOK()){if(cmdT>0)tx('지휘 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
  if(!P_&&storyIchiAvail())btn(FX+W/2+50,FY+H-24,72,20,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'ichi');
  if(!P_){const bw=28,bh=13,px=FX+VX1-30,py=FY+4;
  btn(px-bw-4,py,bw,bh,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed',null,1);
@@ -794,7 +796,7 @@ function drawActionP(){const L=AB,y=L.ay,h=L.ah;
     B(162,90,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'aauto',2);B(258,112,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'aundo',2);
     B(376,214,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'afight',3)}
    else tx('부대가 없습니다. 던져서 병력을 모으세요',CVW/2,y+h/2-7,'#f4e6cc','center',2)}}
- else if(phase=='battle'&&!result){if(cmdT>0){tx('지휘 효과 '+Math.ceil(cmdT)+'초',CVW/2,y+h/2-11,'#ffd040','center',3)}else B(6,storyIchiAvail()?286:584,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'acmd',3)}
+ else if(phase=='battle'&&!result&&cmdOK()){if(cmdT>0){tx('지휘 효과 '+Math.ceil(cmdT)+'초',CVW/2,y+h/2-11,'#ffd040','center',3)}else B(6,storyIchiAvail()?286:584,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'acmd',3)}
  if(phase=='battle'&&!result&&storyIchiAvail())B(298,292,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'aichi',3);
  {const c=tutCur();const r=c&&AR[TUTP[c.hl]];if(r){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/1000*5);ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(r[0]-3,y-3,r[1]+6,h+6);ctx.restore()}}}
 function render(t,dt){THM.on=true;

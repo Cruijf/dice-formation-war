@@ -114,7 +114,8 @@ function eBuyRolls(){if(!endless||endless.rolls>=6)return;if(!eFresh()){sfx('tic
 function eBuyHero(nm){if(!endless||phase!='prep'||seq)return;const h=heroByName(nm);if(!h)return;const c=h.tier=='S'?6:3;if(usedH.has(nm)||army.some(a=>a.hero&&a.hero.name==nm)){sfx('tick',2);return}if(endless.hb>=3){sfx('tick',2);lastLog='장수는 최대 3명까지 구매할 수 있습니다.';renderUI();return}if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.hb++;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier}});sfx('reveal');lastLog=nm+' 장수를 구매했습니다.';renderUI()}
 // ===== 스테이지 =====
 function startStage(){if(typeof autoRoll!='undefined')autoRoll=false;
- const S0_=endless?ESTAGE:STAGES[Math.min(save.stage,STAGES.length-1)];{const S0=S0_,D=endless?endless.dice:save.dice;st=Object.assign({},S0,{d:D,r:endless?endless.rolls:RBASE+(save.rnd||0)})}{const o_=THM.on;THM.on=false;bg=(window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc)));THM.on=o_}st.tc=endless?'rush':(TCT[save.stage]||tacticOf(st));usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr+(endless?0:save.rr||0):0;rd=newRd();rdLog=[];
+ const S0_=endless?ESTAGE:STAGES[Math.min(save.stage,STAGES.length-1)];{const S0=S0_,D=endless?endless.dice:save.dice;st=Object.assign({},S0,{d:D,r:endless?endless.rolls:RBASE+(save.rnd||0)})}{const o_=THM.on;THM.on=false;bg=(window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc)));THM.on=o_}st.tc=endless?'rush':(TCT[save.stage]||tacticOf(st));tutDemo=null;if(!endless&&typeof tutForce!='undefined'&&!tutForce&&(save.tutP|0)==2&&save.stage==2&&heroByName('관우')){tutDemo={realD:st.d};st.d=3;st.gu=(st.gu||[]).filter(n=>n!='관우')} // 3스테이지 안내: 첫 라운드는 트리플로 관우 등장
+ usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr+(endless?0:save.rr||0):0;rd=newRd();rdLog=[];
  cmdUsed=false;cmdT=0;army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
  enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:endless?'무제한 런 · 보상 없음':'서기 '+st.yr+'년',sub2:st.ds,sub5:st.ds2,sub3:endless?'사용 가능 공훈 '+endless.left+' / '+endless.bud:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
@@ -170,7 +171,7 @@ function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp
  k.acts=A.map(([id,cd])=>({id,cd,t:cd*(.5+Math.random()*.6)}));return k}
 const dly=[];
 // ---- 지휘(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
-function doCommand(){if(phase!='battle'||cmdUsed||result)return;cmdUsed=true;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
+function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
  for(const q of squads){if(q.side!='p'||q.rout)continue;q.morale=100;const hf=q.figs[0];
   for(const f of q.figs)if(!f.dead&&!f.gone)parts.push({txt:'+',x:f.x,y:f.y,oy:-14,vy:-18,life:.7,max:.7,col:'#ffd040',size:7});
   if(q.hero&&hf&&!hf.dead){popSk(q,'필살기!','#ff7040');q.aoeT=0;let n=0;
@@ -428,6 +429,7 @@ function roll(){
  if(rd.stage!='throw'||rollsLeft<=0)return;ac();throwDie(rd.idx,false)}
 function throwDie(i,isRR){
  let v=1+Math.floor(Math.random()*6);const r=reels[i],d=st.d;
+ if(tutDemo&&!isRR)v=2;
  if(typeof tutForce!='undefined'&&!tutForce&&d==1&&(save.tutP|0)==1&&save.stage==1&&!endless){const sq=army.filter(x=>!x.hero);if(sq.length==1&&rollsLeft==st.r-1)v=sq[0].f} // 2스테이지 숙련도 안내: 두 번째 던지기는 같은 눈
  if(i==0&&!isRR){rdLog=[];for(const x of reels){x.val=0;x.dx=null}}
  let reach=false,mv=0,tT=0;
@@ -495,11 +497,11 @@ function doReroll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;
 function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound()}
 function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels.slice(0,st.d).map(r=>r.val);rd.stage='done';openModal(['주사위 결과',vals.map(v=>TYPES[v].n).join(' · '),'이 던지기를 어떻게 쓸까요?','강화: 해당 병사 공·방·체 +10% (이번 런)','합류: 해당 병사 부대가 합류'],'병사 강화',()=>{endless.chosen='up';endRound()},'pick','부대 합류',()=>{endless.chosen='join';endRound()});return}
  endRound0()}
-let PAIRSQ=0;
+let PAIRSQ=0,tutDemo=null;
 function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];const pc={};vals.forEach(v=>pc[v]=(pc[v]||0)+1);const pcN=Object.assign({},pc),seen={},skipSq=v=>{if(PAIRSQ==1)return false;if(PAIRSQ==0)return Object.values(pcN).some(c=>c>=2);if(pcN[v]<2)return false;seen[v]=(seen[v]||0)+1;return seen[v]>1};
  for(const v of vals){if(endless&&endless.chosen=='up'){endless.up[v]++;rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[],fb=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
- for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 장수 '+hb[0]);continue}}let tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 장수는 스테이지당 3명까지');fb.push(+v);continue}const h=pickHero(+v,tier);if(!h){rdLog.push('장수 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);const act=(HLIST.find(x=>x.name==h[0])||{}).st||tier;
+ for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 장수 '+hb[0]);continue}}let tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 장수는 스테이지당 3명까지');fb.push(+v);continue}let h=pickHero(+v,tier);if(tutDemo&&cnt[v]>=3){const hb=heroByName('관우');if(hb&&!usedH.has('관우'))h=[hb.name,hb.w,hb.sk,hb.val,hb.desc]}if(!h){rdLog.push('장수 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);const act=(HLIST.find(x=>x.name==h[0])||{}).st||tier;
   if(act=='B'){nB++;q.push({f:+v,tier:'B',h,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier:'B'}}});rdLog.push((cnt[v]>=3?'트리플':'페어')+'! B급 장수 '+h[0]);continue}
   const trp=act=='S'&&cnt[v]>=3;tier=act;if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
   q.push({f:+v,tier,h,tr:trp,ent});rdLog.push(`${cnt[v]>=3?'트리플':'페어'}! ${tier}급 장수 ${h[0]}`)}
@@ -507,7 +509,7 @@ function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val
  if(autoMerged){rdLog.push('같은 병사가 합쳐져 숙련도 ★이 올랐어요'+(autoMerged>1?' ('+autoMerged+'회)':''));autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)if(!it.direct)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
-function afterRound(){if(endless)endless.chosen=null;rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
+function afterRound(){if(endless)endless.chosen=null;if(tutDemo){st.d=tutDemo.realD;rrLeft=st.d>=2?1+relicMods().rr+(save.rr||0):0;tutDemo=null;resetReels()}rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
 function goPlace(){if(mode=='edit')return;mode='edit';uHist=[];sel=-1;selE=null;banner={t:0,txt:'진형 배치!',sub:'부대를 끌어 위치를 바꾸세요'};sfx('horn');lastLog='마우스나 터치로 부대를\n배치 구역에 끌어 놓고\n전투 개시를 누르세요.'}
 function csNext(s){s.wait=false;s.go=false;const c=s.queue.shift();if(c.direct){dropHero(c);sfx('pop');if(s.queue.length)csNext(s);else{seq=null;if(!s.hp){fireHeroFx();afterRound()}}return}if(c.tr){s.phase='hero';s.cur=c;s.pt=0;s.fl={};s.sfxA=0}else if(csPool(c).length<=1){s.phase='sil';s.cur=c;s.pt=0;s.fl={};s.sfxA=0;sfx('charge')}else csStartPick(s,c)}
 function updSeq(dt){const s=seq;s.pt+=dt;
