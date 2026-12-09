@@ -16,7 +16,7 @@ function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!
 function cxSync(){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});for(const id of save.relics||[])c.r[id]=1;
  for(const k in CXM){const n=Object.keys(c[k]).length;CXM[k].forEach((m,i)=>{const key=k+i;if(n>=m&&!c.c[key]){c.c[key]=1;save.merit+=1;lastLog='도감 보상! 공훈 +1';try{sfx&&sfx('reveal')}catch(_){}}})}}
 
-const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]+(endless?.1*endless.up[V.f]:0):1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
+const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},BX=f=>(save.bx&&save.bx[f])||0,defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]+.1*BX(V.f)+(endless?.1*endless.up[V.f]:0):1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
 const bandC=x=>x>(PX[0]+PX[1])/2?0:x>(PX[1]+PX[2])/2?1:2,bandL=y=>y<ZY0+61?0:y<ZY0+123?1:2,SEP=34;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -71,7 +71,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,ev,sk:mkSk(f,ev),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1)*(hero.name=='여포'&&side=='p'?1.3:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
+ const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+.1*BX(f)+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+.1*BX(f)+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
  q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:hero.tier=='B'?2:2.5)*rar*(side=='e'?EHK*hbf:1)*gmf:DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
@@ -552,7 +552,7 @@ function applyForm(name){
  selE=null;lastLog=(fmOf(army.map(mkMine))==name?'진형 '+name+' 완료. 끌어서 미세 조정하세요.':name+' 배치함 — 근접(M)/원거리(R) 병사가 모자라 진형 효과는 없습니다.');renderUI()}
 const BOSS=[3,10,15,22,25],MR=[1,1,1,1,1];
 const FCOST=[3,6,10];
-function resetRun(){chestDry=0;save.dice=1;save.relics=[];save.equip=[]}
+function resetRun(){chestDry=0;save.bx=[0,0,0,0,0,0,0];save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
 let chestDry=0;
 // 상자 등장: 기본 18%, 적 장수 출현 스테이지 +12%, 4연속 미등장 시 다음 승리에 보장
@@ -560,7 +560,7 @@ function chestRoll(){const p=.18+((st&&st.h&&st.h.length)?.12:0);const hit=chest
 function chestLoot(s){const r=Math.random();let o;
  if(r<.5){const rl=rollRelic(false,[]);if(rl&&!save.relics.includes(rl.id)){unlockRelic(rl.id);o={kind:'relic',id:rl.id,tier:rl.g}}else{const c=1;save.merit+=c;o={kind:'gold',amt:c,dup:rl?rl.n:null,tier:'g'}}}
  else if(r<.82){const c=1;save.merit+=c;o={kind:'gold',amt:c,tier:'g'}}
- else{const f=1+Math.floor(Math.random()*6);save.xp[f]+=2;o={kind:'xp',f,amt:2,tier:'g'}}
+ else{const f=1+Math.floor(Math.random()*6);save.bx=save.bx||[0,0,0,0,0,0,0];save.bx[f]++;o={kind:'xp',f,amt:1,tier:'g'}}
  return o}
 function endBattle(win){
  if(endless){endEndless();return}
@@ -573,7 +573,8 @@ function endBattle(win){
    const ask0=ask,gdRel=()=>openModal(['보물 안내','새 보물은 빈 슬롯에 자동으로 장착돼요.','','보물 탭에서 장착·해제를 바꿀 수 있고,\n효과는 위쪽 "아군" 칩에서 확인해요.\n보물은 이번 원정 동안 유지돼요.'],'확인',ask0,'win');
    const ask2=()=>{if(!save.gdR){save.gdR=1;persist();gdRel()}else ask0()};
    const lines=['승리!',st.k+' 클리어',(reward?'공훈 +'+reward+' (보스 격파)':''),boss?'보스 격파! 이번 원정용 보물을 하나 고르세요':'',loot?'전리품 상자를 획득했습니다!':'',''];
-   if(opts.length)openModal(lines,'보물 선택',()=>{ui.relic={opts,t:0,cb:ask2}},'win');
+   const gdPre=()=>openModal(['보물 안내','보스를 쓰러뜨리면 보물 3개 중 1개를 고를 수 있어요.','','등급이 높을수록 강해요. 고른 보물은 자동 장착돼요.\n이번 원정 동안 유지되고, 효과는 위쪽 "아군" 칩에서 확인해요.\n보물 탭에서 장착을 바꿀 수도 있어요.'],'보물 고르기',()=>{save.gdR=1;persist();ui.relic={opts,t:0,cb:ask0}},'win');
+   if(opts.length)openModal(lines,'보물 선택',()=>{if(!save.gdR&&!save.gdSkip)gdPre();else ui.relic={opts,t:0,cb:ask2}},'win');
    else if(loot)openModal(lines,'상자 열기',()=>openChest(loot,loot.kind=='relic'?ask2:ask),'win');
    else openModal(lines,'다음 스테이지',startStage,'win','로비로',toLobby)}}
  else{const dm=0;save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();const dtp=defeatTips();persist();

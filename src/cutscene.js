@@ -276,7 +276,7 @@ window.drawChestSeq=function(u,dt){
   const a=clamp01(k*3);ctx.save();ctx.globalAlpha=a;
   if(res.kind=='relic'){const r=RELIC_BY[res.id],G=GRADE[r.g];txt((tr=='L'?'전설':tr=='R'?'희귀':'일반')+' 보물!',cx,iy+84,tr=='L'?36:28,tr=='L'?'#ffd040':tr=='R'?'#8ac0ff':'#e8e8d8');txt(r.n,cx,iy+128,40,'#fff');txt(r.d,cx,iy+176,r.d.length<=26?22:12,'#ffe890')}
   else if(res.kind=='gold'){txt('공훈 +'+res.amt,cx,iy+92,36,'#ffe890');if(res.dup)txt(res.dup+' 중복 → 공훈으로 변환',cx,iy+136,18,'#cfc8e0')}
-  else{txt(TYPES[res.f].n+' 경험 +'+res.amt,cx,iy+92,32,'#aef0b8')}
+  else{txt(TYPES[res.f].n+' 강화 +'+res.amt,cx,iy+92,32,'#aef0b8');txt('이번 원정 동안 공·방·체 +10%',cx,iy+136,18,'#cfe8d0')}
   ctx.restore();
   if(k>.9){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(t*5);txt('화면을 눌러 계속',cx,VH-34,18,'#fff6c8');ctx.restore()}
   if(k<.5&&tr!='g')csFlash((.5-k)*(tr=='L'?1.6:.9))}

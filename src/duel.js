@@ -123,7 +123,7 @@ function dUpdate(dt){const d=ui.duel;d.bt+=dt;if(!d.started)dStartFx(d);
 const dPow=u=>u.atk*u.am*u.hp;
 function dIchiStart(by,a,b){const d=ui.duel;d.ich={st:'intro',by,a,b,t:0,A:{hp:a.hp,max:a.hpMax,rg:a.rage,w:0,h:null},B:{hp:b.hp,max:b.hpMax,rg:b.rage,w:0,h:null},rd:1,msg:'',pk:null,res:null,hist:[],shk:0};sfx('horn')}
 function dPropose(a){const d=ui.duel;d.usedP=true;const es=dAl(d.E),b=[...es].sort((x,y)=>dPow(y)*(BEATS[y.f]==a.f?1.2:BEATS[a.f]==y.f?.85:1)-dPow(x)*(BEATS[x.f]==a.f?1.2:BEATS[a.f]==x.f?.85:1))[0],r=dPow(b)/Math.max(1,dPow(a)),p=clamp(.3+.4*r,.15,.9);
- if(Math.random()<p)dIchiStart('p',a,b);else{d.ich=null;for(const u of dAl(d.E))u.rage=Math.max(0,u.rage-35);for(const u of dAl(d.P))u.rage=Math.min(100,u.rage+10);d.log.push(b.name+'이(가) 일기토를 거절! 적 기력 -35');d.fl.push({x:d.L.W/2,y:d.L.fy+d.L.fh*.4,t:0,s:'거절!',c:'#ffe070',big:1});sfx('tick',3)}}
+ if(d.gd||Math.random()<p)dIchiStart('p',a,b);else{d.ich=null;for(const u of dAl(d.E))u.rage=Math.max(0,u.rage-35);for(const u of dAl(d.P))u.rage=Math.min(100,u.rage+10);d.log.push(b.name+'이(가) 일기토를 거절! 적 기력 -35');d.fl.push({x:d.L.W/2,y:d.L.fy+d.L.fh*.4,t:0,s:'거절!',c:'#ffe070',big:1});sfx('tick',3)}}
 function dAI(me,op,h,A){const ks=['g','t','d'];if(A.rg>=100)ks.push('u');return ks[Math.floor(Math.random()*ks.length)]}
 function dRound(I,ca,cb){ // 한 합 결과: [A가 입히는 피해, B가 입히는 피해, 설명]
  const bs=(x,y)=>x.atk*x.am*(.92+Math.random()*.16)*3.2*(BEATS[x.f]==y.f?1.15:BEATS[y.f]==x.f?.92:1);let da=0,db=0,tx_='';const sa=bs(I.a,I.b),sb=bs(I.b,I.a);
@@ -141,7 +141,7 @@ function dIchiChoose(c){const d=ui.duel,I=d.ich;if(!I||I.st!='choose')return;if(
 function dIchiEnd(){const d=ui.duel,I=d.ich,a=I.a,b=I.b;a.hp=Math.max(0,I.A.hp);b.hp=Math.max(0,I.B.hp);
  const fa=I.A.hp/I.A.max,fb=I.B.hp/I.B.max;let aw=fa>fb||(fa==fb&&I.A.w>=I.B.w);if(I.A.hp<=0&&I.B.hp>0)aw=false;if(I.B.hp<=0&&I.A.hp>0)aw=true;
  const W=aw?a:b,Lo=aw?b:a,WS=dMy(W),LS=dMy(Lo);
- if(Lo.hp<=0){Lo.dead=true;Lo.hp=0}if(W.hp<=0){W.hp=1;W.dead=false}
+ if(d.gd&&Lo.side=='p'&&Lo.hp<=0)Lo.hp=Math.max(1,Math.round(Lo.hpMax*.15));if(Lo.hp<=0){Lo.dead=true;Lo.hp=0}if(W.hp<=0){W.hp=1;W.dead=false}
  W.rage=100;for(const u of dAl(LS))u.rage=Math.max(0,u.rage-30);for(const u of dAl(WS))u.rage=Math.min(100,u.rage+20);
  WS.mor={atk:Lo.dead?.2:.12,t:20};LS.mor={tk:.12,t:20};
  const wp=W.side=='p';d.log.push('일기토! '+W.name+' 승리'+(Lo.dead?' · '+Lo.name+' 전사':''));d.fl.push({x:d.L.W/2,y:d.L.fy+d.L.fh*.42,t:0,s:(wp?'일기토 승리!':'일기토 패배...'),c:wp?'#ffd040':'#ff8a70',big:1});
@@ -211,9 +211,24 @@ function dChips(S,x,y,w,sc,L){const out=[];const F=DFORM[S.form],lh=(sc==2?25:13
  for(const l of dWrap(F.d,w,sc)){dText(l,x,yy,'#d8c8a8','left',sc);yy+=lh}
  if(S.syn.list.length){for(const l of dWrap(S.syn.list.map(z=>z.n+' '+z.t).join(' · '),w,sc).slice(0,L.P?3:2)){dText(l,x,yy,'#ffe890','left',sc);yy+=lh}}else{dText('발동 시너지 없음',x,yy,'#8a7a68','left',sc);yy+=lh}
  return yy}
+// ---- 첫 일기토 체험 안내(차단형 말풍선) ----
+function dGuide(d,L,dt){if(!d.gd||!d.ich)return;const I=d.ich;
+ if(!d.gdBox){let b=null;
+  if(!d.gdA){d.gdA=1;b=['일기토란?','보스전에서는 장수끼리 1:1로 겨루는 일기토를 신청할 수 있어요.\n이기면 아군 전체의 사기가 오르고, 지면 사기가 떨어져요.\n이번 첫 체험은 져도 장수가 전사하지 않으니 편하게 해 보세요!\n\n나갈 장수를 눌러 고르세요.']}
+  else if(I.st=='choose'&&!d.gdC&&I.t>.15){d.gdC=1;b=['행동 고르기 (가위바위보)','강공은 기습을, 기습은 방어를, 방어는 강공을 이겨요.\n상대가 무엇을 낼지 예상해서 아래 버튼을 고르세요.\n최대 5합을 겨루고, 먼저 체력을 깎거나 남은 체력이 많은 쪽이 이겨요.\n(오른쪽 위 \'상성 도움말\'로 다시 볼 수 있어요)']}
+  else if(I.st=='choose'&&!d.gdU&&I.A.rg>=100&&I.t>.15){d.gdU=1;b=['기력 가득! 필살기','파란 기력 게이지가 가득 차면 필살을 쓸 수 있어요.\n필살은 강공·기습을 이기지만, 방어에는 막혀 밀려요.']}
+  else if(I.st=='result'&&!d.gdR){d.gdR=1;d.gdDone=1;b=['일기토 종료','일기토가 끝났어요! 이긴 쪽은 사기가 오르고 진 쪽은 받는 피해가 늘어요.\n보스전마다 한 번 신청할 수 있으니 장수가 있을 땐 꼭 활용해 보세요.\n\n전투 재개를 눌러 돌아가세요.']}
+  if(b)d.gdBox={t:b[0],m:b[1]}}
+ const B=d.gdBox;if(!B)return;const P=L.P,S=P?1.7:1.2,w=Math.min(VW-24,(P?400:330)*S),lines=[];for(const seg of B.m.split('\n'))if(seg==='')lines.push('');else for(const l of wrapK(seg,(w/S)-20))lines.push(l);
+ const h=Math.round((46+lines.length*13)*S+34),x=Math.round(VW/2-w/2),y=Math.round(Math.max(8,VH/2-h/2));
+ ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dugdbg');
+ bev(ctx,x,y,w,h,'#ffe9b0','#fff6d8','#a8741c','#3b2414');ctx.save();ctx.translate(x,y);ctx.scale(S,S);
+ tx(B.t,10,8,'#8a4a10','left',1,0);lines.forEach((l,i)=>tx(l,10,26+i*13,'#3b2414','left',1,0));ctx.restore();
+ const bw=Math.round(80*S),bh=Math.round(18*S),bx=Math.round(x+w/2-bw/2),by=y+h-bh-8;
+ btn(bx,by,bw,bh,'확인','#2f9040','#58c868','#14481e',true,()=>{d.gdBox=null;sfx('pop');return true},'dugd',null,P?2:1.5)}
 function drawDuel(dt){const d=ui.duel;if(!d)return;const L=d.L=dLay(),t=d.t+=dt,P=L.P,sc=L.ts;
  if(d.story){const L2=Object.assign({},L,{fy:P?50:10});L2.fh=P?VH-50-(L.bh*2+22):VH-10-(L.bh+16);d.L=L2;if(!d.ich){dStoryEnd(d);return}
-  ctx.fillStyle='rgba(6,3,2,.88)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');{const I=d.ich;I.shk=(I.shk||0)*.85;const sx_=I.shk>.4?(Math.random()-.5)*I.shk:0;ctx.save();ctx.translate(sx_,0);dIchi(d,L2,dt,sc);dFx(d,L2,dt);ctx.restore()}return}
+  ctx.fillStyle='rgba(6,3,2,.88)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');{const I=d.ich;I.shk=(I.shk||0)*.85;const sx_=I.shk>.4?(Math.random()-.5)*I.shk:0;ctx.save();ctx.translate(sx_,0);dIchi(d,L2,dt,sc);dFx(d,L2,dt);ctx.restore()}dGuide(d,L2,dt);return}
  if(d.phase=='deck'){drawDeck(d,dt);return}
  if(d.phase=='dex'){drawDex(d,dt);return}
  ctx.fillStyle='rgb(14,9,6)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
@@ -441,9 +456,9 @@ function dFromSq(q,side){const he=heroByName(q.hero.name)||{name:q.hero.name,f:q
  const mx=q.figs.reduce((a,f)=>a+f.max,0)||1,cur=q.figs.reduce((a,f)=>a+(f.dead||f.gone?0:f.hp),0);
  u.hpMax=u.hpB*m;u.atk=u.atkB*m;u.am=1;u.tk=1;u.spd=u.spdB;u.hp=Math.max(1,u.hpMax*cur/mx);u.rage=60;u.dead=false;u.sq=q;u.pw=dPw(u);return u}
 function openStoryIchi(){if(!storyIchiAvail())return;const ps=dSqH('p').map(q=>dFromSq(q,'p')),es=dSqH('e').map(q=>dFromSq(q,'e'));
- ui.duel={story:1,t:0,phase:'battle',P:{side:'p',us:ps,mor:null},E:{side:'e',us:es,mor:null},fl:[],fx:[],pj:[],pt:[],freeze:0,log:[],ich:{st:'pick',by:'p',a:null,b:null,t:0},usedP:false,usedE:true,spd:1,mu:0,bt:0,shake:0,ban:null};sfx('horn')}
+ ui.duel={story:1,gd:(!save.gdI&&!save.gdSkip)?1:0,t:0,phase:'battle',P:{side:'p',us:ps,mor:null},E:{side:'e',us:es,mor:null},fl:[],fx:[],pj:[],pt:[],freeze:0,log:[],ich:{st:'pick',by:'p',a:null,b:null,t:0},usedP:false,usedE:true,spd:1,mu:0,bt:0,shake:0,ban:null};sfx('horn')}
 function dSqHp(q,fr){for(const f of q.figs)if(!f.dead&&!f.gone)f.hp=Math.max(1,Math.round(f.max*fr))}
-function dStoryEnd(d){ui.duel=null;if(d.usedP)st.ichUsed=true;const R=d.res;
+function dStoryEnd(d){ui.duel=null;if(d.gd&&(d.res||d.gdDone)){save.gdI=1;try{persist()}catch(_){}}if(d.usedP)st.ichUsed=true;const R=d.res;
  if(!R){if(d.usedP){for(const q of squads)if(q.side=='e')q.dmg*=.92;banner={t:0,txt:'일기토 거절!',sub:'적군 사기 저하'}}return}
  const{W,Lo}=R,ws=W.side,lq=Lo.sq,wq=W.sq;
  if(Lo.dead){for(const f of lq.figs)if(!f.dead&&!f.gone){f.hp=0;f.dead=true;if(window.deathFx)deathFx(f)}}else dSqHp(lq,Lo.hp/Lo.hpMax);
