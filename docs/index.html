@@ -3198,7 +3198,7 @@ function drawUx(dt){bigOff=1;try{
  SPC=spotCur();if(SPC&&SPC.k=='merit'){spT+=dt;if(spT>7){spT=0;save.sp=save.sp||{};save.sp.merit=1;try{persist()}catch(_){}SPC=null}}else spT=0;
  if(!s&&SPC){s=SPC.txt;col='#ffe890';if(!PORT&&SPC.k=='ichi')ty=FY+H-72}
  if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
- if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),mx=PORT?CX:FX+W/2,x=mx-w/2;
+ if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),G_=(!PORT&&OFF&&REG&&REG[0])||null,mx=PORT?CX:G_?G_.dx+(FX+W/2-G_.sx)*G_.k:FX+W/2,x=mx-w/2;if(G_)ty=Math.round(G_.dy+(ty-G_.sy)*G_.k);
  ctx.fillStyle='rgba(10,6,4,.72)';ctx.fillRect(Math.round(x),ty,Math.round(w),hh);ctx.fillStyle=uxToast?'#d4a040':'#6a5a42';ctx.fillRect(Math.round(x),ty+hh-1,Math.round(w),1);
  tx(s,mx,ty+(PORT?4:3),col,'center',sc,0)}finally{bigOff=0}}
 // 패배 요약: 원인 한 줄 + 완곡한 방향 제안
