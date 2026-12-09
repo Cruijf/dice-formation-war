@@ -466,6 +466,7 @@ function tutBox(c,low){if(c.setP&&!save.gdP&&!tutForce){save.gdP=1;try{persist()
  btn(bx+bw-rw-4,by+4,rw,PORT?34:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutSkipAsk()},'tutSkip',null,bsc);
  if(!c.act){if(PORT)btn(bx+bw-2*rw-8,by+4,rw,34,tutLast(c)?'확인 ✓':'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{tutLast(c)?tutEnd():tutNext()},'tutNext',null,bsc);else btn(bx+bw-rw-4,by+bh-19,rw,16,tutLast(c)?'확인 ✓':'다음 ▶','#2f9040','#58c868','#14481e',true,()=>{tutLast(c)?tutEnd():tutNext()},'tutNext',null,1)}
  else tx('▶ '+c.hint,bx+8,by+bh-(PORT?24:15),'#c05020','left',bsc,0)}
+const formOK=()=>!!(endless||save.stage>=1||save.runs>0);
 function fieldButtons(){
  const P_=PORT;
  if(!P_&&phase=='battle'&&!result&&cmdOK()){const hs=ultHeroes(),n=hs.length,bw=Math.min(76,Math.floor((W-16)/Math.max(1,n))-4),x0=FX+W/2-(n*(bw+4)-4)/2;hs.forEach((q,i)=>{const used=q.ultUsed,act=q.ultT>0,lab=(n<=2?q.hero.name+' 필살':q.hero.name)+(used?(act?'…':' 완료'):'!');btn(Math.round(x0+i*(bw+4)),FY+H-46,bw,20,lab,used?'#4d3a34':'#c05020',used?'#665048':'#f08040',used?'#2e221e':'#702808',!used,()=>doUlt(q),i==0?'cmd':'ult'+i)})}
@@ -477,7 +478,7 @@ function fieldButtons(){
  if(P_)return;
  if(editing()&&army.length>0){const pu=Math.sin(Date.now()/260)*.5+.5;btn(FX+W/2-30,FY+4,112,20,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'fightC')}
  if(editing())btn(FX+W-54,FY+H-22,50,17,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')
- if(editing()){const cur=formOf(pv);btn(FX+4,FY+H-22,56,17,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'undo');{const names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0;btn(FX+VX0+4,FY+4,150,15,'진형: '+(cur?cur+(lv?' Lv'+lv:''):'없음')+' (눌러서 변경)',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'formcyc')}}}
+ if(editing()){const cur=formOf(pv);btn(FX+4,FY+H-22,56,17,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'undo');{const names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0;btn(FX+VX0+4,FY+4,150,15,'진형: '+(cur?cur+(lv?' Lv'+lv:''):'없음')+(formOK()?' (눌러서 변경)':''),cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',formOK(),()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'formcyc')}}}
 // ---------- 하단 대기 부대 ----------
 const ABBR=['','기병','극병','검병','연노','창병','궁병'];
 function drawBench(){
@@ -838,7 +839,7 @@ function drawActionP(){const L=AB,y=L.ay,h=L.ah;
    else{B(6,214,autoRoll?'자동 던지기':spinning()||rd.stage=='rr'?'던지는 중':'주사위 던지기','#b83828','#e86854','#681c14',canRoll()&&!autoRoll,roll,'aroll',3);B(226,196,autoRoll?'중지':'모두 던지기','#7a4a2a','#b07a4e','#3b2414',autoRoll||canAuto(),autoStart,'aauto',2);B(428,160,'건너뛰기','#5a5048','#80746a','#2a221c',idle()&&!autoRoll,skipRoll,'askip',2)}}
   else if(mode=='edit'&&!ui.modal){
    if(army.length>0){const cur=formOf(pv),names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0,pu=Math.sin(Date.now()/260)*.5+.5;
-    B(6,150,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
+    B(6,150,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',formOK(),()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
     B(162,90,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'aauto',2);B(258,112,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'aundo',2);
     B(376,214,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'afight',3)}
    else tx('부대가 없습니다. 던져서 병력을 모으세요',CVW/2,y+h/2-7,'#f4e6cc','center',2)}}
