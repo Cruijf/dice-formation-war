@@ -251,6 +251,7 @@ function drawTParts(dt){for(let i=tparts.length-1;i>=0;i--){const p=tparts[i];p.
 function nextBossTxt(){const nb=BOSS.find(b=>b>=save.stage);if(nb===undefined)return'마지막';const d=nb-save.stage;return d==0?'보스전':'보스까지 '+d}
 function drawTop(){
  if(SPC&&SPC.k=='merit')spotBox(8,4,108,24);
+ hit(8,4,108,24,()=>{meritSeen();return true},'meritHud');
  ctx.drawImage(PS.coin,14,10);tx('공훈',30,12,'#ffd040');tx(String(endless?endless.left:save.merit),58,9,'#ffd040','left',2);
  ctx.drawImage(PS.helmet,168,9);tx('부대',182,12);tx(String(army.length),216,9,'#f8e6b8','left',2);
  ctx.drawImage(PS.redDie,432,9);tx('주사위',446,12);tx(st.d+'',482,9,'#f8e6b8','left',2);tx('라운드',512,12);tx((mode=='roll'?Math.min(st.r,st.r-rollsLeft+1):st.r)+'/'+st.r,548,9,'#f8e6b8','left',2);
@@ -775,6 +776,7 @@ function bakeLayout(){
  bgP=c;THM.on=on0}
 function drawTopP(){
  const sc=2;let x=6;const ic=(im,x,y)=>ctx.drawImage(im,x,y,im.width*2,im.height*2);
+ if(SPC&&SPC.k=='merit')spotBox(3,2,150,32);hit(3,2,150,32,()=>{meritSeen();return true},'meritHud');
  const seg=(im,lab,v,col)=>{ic(im,x,5);x+=im.width*2+4;tx(lab,x,9,col||'#f8e6b8','left',sc);x+=PIX.width(lab,sc)+6;tx(String(v),x,7,col||'#f8e6b8','left',3);x+=PIX.width(String(v),3)+16};
  seg(PS.coin,'공훈',endless?endless.left:save.merit,'#ffd040');seg(PS.helmet,'부대',army.length);seg(PS.redDie,'주사위',st.d);
  tx('라운드',x,9,'#f8e6b8','left',sc);x+=PIX.width('라운드',sc)+6;tx((mode=='roll'?Math.min(st.r,st.r-rollsLeft+1):st.r)+'/'+st.r,x,7,'#f8e6b8','left',3);

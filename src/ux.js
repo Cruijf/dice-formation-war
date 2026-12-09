@@ -26,12 +26,13 @@ function uxCheck(){if(!save.ux||save.ux.all||ui.lobby||endless)return;
 // 준비 화면 한 줄 팁 (첫 원정들에서만, 설정에서 끌 수 있음)
 // 첫 공훈·새 탭 강조: 해당 위치를 깜빡이는 테두리로 알려줌 (건너뛰기 선택 시 전부 생략)
 let SPC=null,spT=0;
+function meritSeen(){if(SPC&&SPC.k=='merit'){save.sp=save.sp||{};save.sp.merit=1;try{persist()}catch(_){}sfx('pop');return true}return false}
 function spotBox(x,y,w,h){const a=.55+.45*Math.sin(performance.now()/130);ctx.save();ctx.strokeStyle='rgba(255,220,80,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.strokeStyle='rgba(20,10,0,.8)';ctx.lineWidth=1;ctx.strokeRect(x-2,y-2,w+4,h+4);ctx.restore()}
 function spotTabPending(){return!!(!save.gdSkip&&!endless&&save.ux&&!save.ux.all&&Object.keys(save.ux.nw).some(id=>save.ux.nw[id]&&tabOn(id)&&ui.tab!=id))}
 function spotCur(){if(save.gdSkip||endless||ui.lobby||!save.ux||seq||ui.modal||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||ui.duel)return null;
  if(phase=='battle'&&!save.gdI&&storyIchiAvail())return{k:'ichi',txt:'전투를 멈췄어요. 반짝이는 일기토 버튼을 눌러 보세요'};
  if(phase!='prep'||banner)return null;
- if(save.merit>0&&!(save.sp&&save.sp.merit))return{k:'merit',txt:'공훈은 왼쪽 위에 표시돼요'};
+ if(save.merit>0&&!(save.sp&&save.sp.merit))return{k:'merit',txt:'공훈은 왼쪽 위에 표시돼요. 공훈을 눌러 보세요'};
  for(const id in UXN)if(save.ux.nw[id]&&tabOn(id)&&ui.tab!=id)return{k:'tab',id,txt:'새 탭 \''+UXN[id]+'\'을(를) 눌러 보세요'};return null}
 function uxTip(){if(save.gdSkip||!save.tut||endless||save.runs>=3||(save.set&&save.set.t))return null;
  const cnt={};let tot=0;for(const q of enemyP)if(!q.hero){cnt[q.f]=(cnt[q.f]||0)+q.n;tot+=q.n}
@@ -42,7 +43,7 @@ function uxTip(){if(save.gdSkip||!save.tut||endless||save.runs>=3||(save.set&&sa
 function drawUx(dt){bigOff=1;try{
  let ty=PORT?AB.ay-26:FY+H-38;let s=null,col='#ffe890';
  if(uxToast){uxToast.t+=dt;if(uxToast.t>4.5)uxToast=null;else s=uxToast.txt}
- SPC=spotCur();if(SPC&&SPC.k=='merit'){spT+=dt;if(spT>7){spT=0;save.sp=save.sp||{};save.sp.merit=1;try{persist()}catch(_){}SPC=null}}else spT=0;
+ SPC=spotCur();
  if(!s&&SPC){s=SPC.txt;col='#ffe890';if(!PORT&&SPC.k=='ichi')ty=FY+H-72}
  if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
  if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),G_=(!PORT&&OFF&&REG&&REG[0])||null,mx=PORT?CX:G_?G_.dx+(FX+W/2-G_.sx)*G_.k:FX+W/2,x=mx-w/2;if(G_)ty=Math.round(G_.dy+(ty-G_.sy)*G_.k);
