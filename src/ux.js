@@ -29,7 +29,7 @@ let SPC=null,spT=0;
 function spotBox(x,y,w,h){const a=.55+.45*Math.sin(performance.now()/130);ctx.save();ctx.strokeStyle='rgba(255,220,80,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.strokeStyle='rgba(20,10,0,.8)';ctx.lineWidth=1;ctx.strokeRect(x-2,y-2,w+4,h+4);ctx.restore()}
 function spotTabPending(){return!!(!save.gdSkip&&!endless&&save.ux&&!save.ux.all&&Object.keys(save.ux.nw).some(id=>save.ux.nw[id]&&tabOn(id)&&ui.tab!=id))}
 function spotCur(){if(save.gdSkip||endless||ui.lobby||!save.ux||seq||ui.modal||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||ui.duel)return null;
- if(phase=='battle'&&!save.gdI&&storyIchiAvail())return{k:'ichi',txt:'반짝이는 일기토 버튼을 눌러 보세요'};
+ if(phase=='battle'&&!save.gdI&&storyIchiAvail())return{k:'ichi',txt:'전투를 멈췄어요. 반짝이는 일기토 버튼을 눌러 보세요'};
  if(phase!='prep'||banner)return null;
  if(save.merit>0&&!(save.sp&&save.sp.merit))return{k:'merit',txt:'공훈은 왼쪽 위에 표시돼요'};
  for(const id in UXN)if(save.ux.nw[id]&&tabOn(id)&&ui.tab!=id)return{k:'tab',id,txt:'새 탭 \''+UXN[id]+'\'을(를) 눌러 보세요'};return null}
@@ -40,10 +40,10 @@ function uxTip(){if(save.gdSkip||!save.tut||endless||save.runs>=3||(save.set&&sa
  if(E&&m>=tot*.5)return'적은 '+TYPES[E].n+' 위주예요 · '+LOSERS(E).map(f=>TYPES[f].n).join('·')+'이 잘 맞아요';
  return null}
 function drawUx(dt){bigOff=1;try{
- const ty=PORT?AB.ay-26:FY+H-38;let s=null,col='#ffe890';
+ let ty=PORT?AB.ay-26:FY+H-38;let s=null,col='#ffe890';
  if(uxToast){uxToast.t+=dt;if(uxToast.t>4.5)uxToast=null;else s=uxToast.txt}
  SPC=spotCur();if(SPC&&SPC.k=='merit'){spT+=dt;if(spT>7){spT=0;save.sp=save.sp||{};save.sp.merit=1;try{persist()}catch(_){}SPC=null}}else spT=0;
- if(!s&&SPC){s=SPC.txt;col='#ffe890'}
+ if(!s&&SPC){s=SPC.txt;col='#ffe890';if(!PORT&&SPC.k=='ichi')ty=FY+H-72}
  if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
  if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),mx=PORT?CX:FX+W/2,x=mx-w/2;
  ctx.fillStyle='rgba(10,6,4,.72)';ctx.fillRect(Math.round(x),ty,Math.round(w),hh);ctx.fillStyle=uxToast?'#d4a040':'#6a5a42';ctx.fillRect(Math.round(x),ty+hh-1,Math.round(w),1);

@@ -175,6 +175,7 @@ function iconT(t,f){const k=t*10+f;if(ICT[k])return ICT[k];const S=spTier(t)[f],
  const d=g.getImageData(0,0,c.width,c.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return ICT[k]=o}
 const TPIP=['#000','#c89050','#e08a40','#d8e4f4'];
+let popXT={id:null,t:0};
 function pips(x,y,t){for(let i=0;i<t;i++){ctx.fillStyle='#000';ctx.fillRect(x+i*5,y,5,5);ctx.fillStyle=TPIP[t];ctx.fillRect(x+i*5+1,y+1,3,3);ctx.fillStyle='#fff8';ctx.fillRect(x+i*5+1,y+1,3,1)}}
 const TCOL={1:'#c8643c',2:'#8a62c8',3:'#c84a4a',4:'#3c9460',5:'#3c80c8',6:'#c89a34'};
 const TLT={1:'#f6dcc8',2:'#e4d8f4',3:'#f6d2d2',4:'#d4ecdf',5:'#d4e4f6',6:'#f6eac6'};
@@ -327,7 +328,7 @@ function drawFlag(q){const al=q.figs.filter(f=>!f.dead&&!f.gone);if(!al.length||
  let mx=0,my=1e9;for(const f of al){const e=P(f.x,f.y);mx+=e[0];if(e[1]<my)my=e[1]}mx=Math.round(mx/al.length);const y=Math.round(my-(q.hero?(q.f==1?78:66):q.f==1?30:24));
  const hp=al.reduce((a,f)=>a+f.hp,0)/q.hpMax;
   ctx.fillStyle='#000';ctx.fillRect(mx-7,y+9,14,3);ctx.fillStyle=hp>.5?'#60d060':hp>.25?'#e0c040':'#e04040';ctx.fillRect(mx-6,y+10,Math.round(12*clamp(hp,0,1)),1);
- if(!q.hero&&q.tier>0)pips(mx-Math.floor(q.tier*5/2),y+13,q.tier)}
+ }
 // 필살 컷인 띠(장수 대결과 동일 연출): 장수 스프라이트가 왼쪽에서 들어오고 장수명+필살명 표시
 function drawCutins(dt){if(!cutins.length)return;const b=cutins[0];if(b.d>0){b.d-=dt;return}b.t-=dt;if(b.t<=0){cutins.shift();return}
  const k=1-b.t/b.T,inn=Math.min(1,k*6),out=b.t<.25?b.t*4:1,bh=PORT?66:46,y=Math.round(H*.3);ctx.save();ctx.globalAlpha=out;
@@ -364,6 +365,7 @@ function renderField(t,dt){
  if(ed){hit(FX,FY+ZY0-24,ZX1+60,ZY1-ZY0+60,tapGround,'ground');const zp=[[ZX0-16,ZY0-16],[ZX1+16,ZY0-16],[ZX1+16,ZY1+16],[ZX0-16,ZY1+16]].map(([a,b])=>P(a,b));ctx.beginPath();zp.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(255,246,190,.10)';ctx.fill();ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,246,190,.7)';ctx.lineWidth=1;ctx.stroke();ctx.restore();tx('배치 구역',Math.round(zp[0][0])+4,Math.round(zp[0][1])+3,'#fff4c0','left',1,2)}
  const figs=[];for(const q of list)for(const f of q.figs)if(!f.dead&&!f.gone)figs.push(f);figs.sort((a,b)=>a.y-b.y);
  if(ed&&selE){const q=pv.find(s=>s.ent===selE);if(q){const b=squadBox(q);if(b){const cx=Math.round((b[0]+b[1])/2),cy=Math.round(b[3]);const w=Math.round((b[1]-b[0])/2)+14,pul=Math.floor(t*4)%2;ctx.fillStyle=pul?'#fff4a0':'#f0c040';ctx.fillRect(cx-w+2,cy-2,2*w-4,1);ctx.fillRect(cx-w,cy-1,2*w,2);ctx.fillRect(cx-w+2,cy+1,2*w-4,1)}}}
+  {const tc_=tutCur();if(prep&&tc_&&tc_.hl=='tier')for(const q of pv){if(!(q.tier>0))continue;const b=squadBox(q);if(!b)continue;const al=.6+.4*Math.sin(t*8),bx=Math.round(b[0])-12,by=Math.round(b[2])-26,bw=Math.round(b[1]-b[0])+24,bh=Math.round(b[3]-b[2])+34;ctx.save();ctx.fillStyle='rgba(255,220,80,'+(al*.18).toFixed(2)+')';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle='rgba(255,220,80,'+al.toFixed(2)+')';ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);ctx.strokeStyle='rgba(20,10,0,.8)';ctx.lineWidth=1;ctx.strokeRect(bx-2,by-2,bw+4,bh+4);ctx.restore()}}
  for(const q of list)if(q.hero&&!q.rout&&!q.figs[0].dead){const f=q.figs[0],e=P(f.x,f.y),X=Math.round(e[0]),Y=Math.round(e[1]),a=.3+.2*Math.sin(t*5);ctx.fillStyle='rgba(255,220,80,'+a.toFixed(2)+')';ctx.fillRect(X-12,Y-1,24,2);ctx.fillRect(X-9,Y-2,18,1);ctx.fillRect(X-9,Y+1,18,1)}
  for(const f of figs)drawFig(f,t);
  for(const q of list)if(q.hero&&!q.rout&&!q.figs[0].dead){const f=q.figs[0],e=P(f.x,f.y);txt(q.hero.name,Math.round(e[0]),Math.round(e[1]-46),8,'#f0c040')}
@@ -380,13 +382,13 @@ function renderField(t,dt){
    for(const [lab,grp,TC,BG] of [['적',chips.filter(c=>c.col=='r'),['#7a2a18','#ffd8c8'],'rgba(54,14,8,.55)'],['아군',chips.filter(c=>c.col!='r'),['#244a96','#dbe6ff'],'rgba(8,18,46,.55)']]){if(!grp.length)continue;
     const lw=PIX.width(lab,1)+10,x0=VX0+6;let rows=1,px=x0+lw+3;for(const c of grp){const w_=PIX.width(c.c,1)+8;if(px+w_>x0+mw){rows++;px=x0+lw+3}px+=w_+3}
     ctx.fillStyle=TC[0];ctx.fillRect(x0,cy,lw,12);tx(lab,x0+5,cy+2,TC[1],'left',1,0);
-    let cx=x0+lw+3,ry=cy;
+    let cx=x0+lw+3,ry=cy,mx_=cx;
     for(const c of grp){const i=c.i,w_=PIX.width(c.c,1)+8;if(cx+w_>x0+mw){cx=x0+lw+3;ry+=14}
      const id='sy'+i,on=hov==id||synTip==i||(relPress&&relPress.h.id==id&&performance.now()-relPress.t>=420);if(on)tipI=i;
      const CC=c.col=='r'?['#3a1408','#7a3a1c','#5a2412','#f0a070','#ffe0d0']:c.col=='y'?['#2a1c04','#8a6a20','#5a4210','#ffd870','#fff0c0']:c.col=='b'?['#08122a','#2c4a8a','#1a2e5a','#90b0ff','#dbe6ff']:['#08180c','#2c6a3c','#1a4426','#9af0a0','#d8ffd8'];ctx.fillStyle=CC[0];ctx.fillRect(cx-1,ry-1,w_+2,14);ctx.fillStyle=on?CC[1]:CC[2];ctx.fillRect(cx,ry,w_,12);ctx.fillStyle=CC[3];ctx.fillRect(cx,ry,w_,1);ctx.fillRect(cx,ry+11,w_,1);
      if(c.rb){const tt=performance.now()/22,hu=o=>'hsl('+((tt+o)%360|0)+',90%,'+(o<0?60:62)+'%)';ctx.fillStyle='#14102a';ctx.fillRect(cx,ry,w_,12);for(let u=0;u<w_;u+=2){ctx.fillStyle=hu(u*5);ctx.fillRect(cx+u,ry,2,1);ctx.fillRect(cx+u,ry+11,2,1)}ctx.fillStyle=hu(0);ctx.fillRect(cx,ry,1,12);ctx.fillStyle=hu(w_*5);ctx.fillRect(cx+w_-1,ry,1,12);let ox=cx+4;for(const ch of c.c){tx(ch,ox,ry+2,'hsl('+(Math.floor((tt*1.5+(ox-cx)*14)/30)%12*30)+',95%,72%)','left',1,0);ox+=PIX.width(ch,1)+1}}else
-     tx(c.c,cx+4,ry+2,CC[4],'left',1,0);hit(FX+cx,FY+ry,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3}
-    if(lab=='적'){const tc_=tutCur();if(tc_&&tc_.hl=='enemy'){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/200);ctx.strokeStyle='#ffd040';ctx.lineWidth=2;ctx.strokeRect(x0-3,cy-3,mw+6,rows*14+4);ctx.restore()}}
+     tx(c.c,cx+4,ry+2,CC[4],'left',1,0);hit(FX+cx,FY+ry,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3;if(cx>mx_)mx_=cx}
+    if(lab=='적'){const tc_=tutCur();if(tc_&&tc_.hl=='enemy'){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/200);ctx.strokeStyle='#ffd040';ctx.lineWidth=2;ctx.strokeRect(x0-2,cy-2,(rows>1?mw:mx_-x0)+3,rows*14);ctx.restore()}}
     cy+=rows*14+4}
    SYA=tipI>=0?chips[tipI]:null;
    if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+2;const TB=chips[tipI].col=='r'?['#3a1408','#4a2010']:chips[tipI].col=='y'?['#2a1c04','#4a3410']:chips[tipI].col=='b'?['#08122a','#14224a']:['#08180c','#143a20'];ctx.fillStyle=TB[0];ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle=TB[1];ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
@@ -421,7 +423,7 @@ const TUT=[
  {pg:3,ph:0,t:'장수 등장!',m:'주사위를 2개 이상 가지고 있을 때 같은 숫자가 나오면 장수가 등장해요! 세 개가 모두 같으면 트리플로 더 강한 S급 장수가 나와요. 체험용으로 주사위 3개를 드릴게요. 던져 보세요!',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
  {pg:3,ph:0,t:'다시 던지기',m:'마음에 안 드는 주사위를 눌러 고른 뒤 다시 던지기로 바꿀 수 있어요(횟수 제한). 마음에 들면 확정을 누르세요.',hl:'tray',when:()=>rd.stage=='hold'&&!spinning()},
  {pg:1,ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병사는 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
- {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요. 합쳐 둔 부대는 칸도 덜 차지하고 훨씬 강해요. 같은 병사가 나오면 꼭 합쳐 보세요.',hl:'hud'},
+ {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도가 올라요. 반짝이는 테두리가 승급한 병사예요. 합쳐 둔 부대는 칸도 덜 차지하고 훨씬 강해요.',hl:'tier'},
  {pg:2,ph:1,t:'적 정보',m:'강조된 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'enemy'},
  {pg:2,ph:1,t:'병사 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병사에 강한 병사를 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
  {pg:2,ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
@@ -429,7 +431,7 @@ const TUT=[
  {pg:3,ph:1,t:'되돌리기',m:'배치가 마음에 안 들면 되돌리기로 직전 상태로 돌아갈 수 있어요.',hl:'undo'},
  {pg:1,ph:1,t:'전투 개시',m:'준비가 끝났어요! 전투 개시를 누르면 자동으로 싸워요.',hl:'fight',act:1,hint:'전투 개시를 누르세요'},
  {pg:1,ph:2,t:'전투',m:'전투는 자동으로 진행돼요. 이기면 다음 스테이지로 가요. 다음 스테이지에서는 상성과 진형을 알려 드릴게요.',hl:'hud',last:1},
- {pg:3,ph:2,t:'필살',m:'전투 중 장수 이름 버튼을 누르면 그 장수가 필살기를 써요. 8초간 그 부대 공격이 +30%! 장수마다 한 번씩 쓸 수 있으니 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',when:()=>cmdOK(),last:1}];
+ {pg:3,ph:2,t:'필살',m:'전투를 잠시 멈췄어요. 아래 장수 이름(관우) 버튼을 눌러 필살기를 써 보세요! 8초간 그 부대 공격이 +30%예요. 장수마다 한 번씩 쓸 수 있으니 평소엔 위험할 때 아껴 두세요.',hl:'cmd',act:1,hint:'장수 필살 버튼을 누르세요',when:()=>cmdOK(),last:1}];
 let tutI=0,tutForce=0;
 const tutPg=()=>{if(endless)return 9;if(tutForce)return 0;const p=save.tutP|0;return p>=3?9:save.stage>=p?p+1:9};
 function tutReplay(){save.tut=0;save.tutP=0;tutI=0;tutForce=1;try{persist()}catch(_){}}
@@ -443,11 +445,12 @@ function tutCur(){if(!tutOK())return null;
  while(tutI<TUT.length&&TUT[tutI].act&&TUT[tutI].ph==P&&tutDone(tutI)){tutI++;while(tutI<TUT.length&&cp&&TUT[tutI].pg!=cp)tutI++}
  if(tutI>=TUT.length){tutEnd();return null}
  const c=TUT[tutI];if(c.ph!=P||(c.when&&!c.when()))return null;return c}
-const tutDone=i=>TUT[i].hl=='roll'?(rd.stage!='throw'||spinning()||rollsLeft<st.r):false;
+const tutDone=i=>TUT[i].hl=='roll'?(rd.stage!='throw'||spinning()||rollsLeft<st.r):TUT[i].hl=='cmd'?ultHeroes().some(q=>q.ultUsed):false;
 function tutNext(){tutI++;sfx('tick',6)}
 const TUTID={auto:'autoall',roll:'roll',skip:'skip',abs:'absorb',form:'formcyc',undo:'undo',fight:'fightC',cmd:'cmd'},TUTP={auto:'aauto',roll:'aroll',skip:'askip',abs:'aabs',form:'aform',undo:'aundo',fight:'afight',cmd:'acmd'};
 let AR={};
-function tutRect(c){const h=c.hl;if(h=='tray')return{x:12,y:PORT?54:54,w:134,h:126};if(h=='zone')return{x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};if(h=='hud')return null;
+function tutRect(c){const h=c.hl;if(h=='tray')return{x:12,y:PORT?54:54,w:134,h:126};if(h=='zone')return{x:FX+ZX0-8,y:FY+ZY0-22,w:ZX1-ZX0+16,h:ZY1-ZY0+34};if(h=='hud'||h=='tier'||h=='enemy')return null;
+ if(h=='cmd'){if(PORT)return null;const L=hits.filter(o=>/^(a?cmd|a?ult\d+)$/.test(o.id||''));if(!L.length)return null;const x0=Math.min(...L.map(o=>o.x)),y0=Math.min(...L.map(o=>o.y)),x1=Math.max(...L.map(o=>o.x+o.w)),y1=Math.max(...L.map(o=>o.y+o.h));return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
  if(PORT)return null;const q=hits.find(o=>o.id==TUTID[h]);return q?{x:q.x,y:q.y,w:q.w,h:q.h}:null}
 function drawTut(){const c=tutCur();if(!c)return;
  const T_=performance.now()/1000,pu=.55+.45*Math.sin(T_*5),tg=tutRect(c);
@@ -465,7 +468,7 @@ function tutBox(c,low){if(c.setP&&!save.gdP&&!tutForce){save.gdP=1;try{persist()
 function fieldButtons(){
  const P_=PORT;
  if(!P_&&phase=='battle'&&!result&&cmdOK()){const hs=ultHeroes(),n=hs.length,bw=Math.min(76,Math.floor((W-16)/Math.max(1,n))-4),x0=FX+W/2-(n*(bw+4)-4)/2;hs.forEach((q,i)=>{const used=q.ultUsed,act=q.ultT>0,lab=(n<=2?q.hero.name+' 필살':q.hero.name)+(used?(act?'…':' 완료'):'!');btn(Math.round(x0+i*(bw+4)),FY+H-46,bw,20,lab,used?'#4d3a34':'#c05020',used?'#665048':'#f08040',used?'#2e221e':'#702808',!used,()=>doUlt(q),i==0?'cmd':'ult'+i)})}
- if(!P_&&storyIchiAvail()){if(SPC&&SPC.k=='ichi')spotBox(FX+W/2+47,FY+H-27,78,26);btn(FX+W/2+50,FY+H-24,72,20,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'ichi')}
+ if(!P_&&storyIchiAvail()){if(SPC&&SPC.k=='ichi')spotBox(FX+W/2-39,FY+H-27,78,26);btn(FX+W/2-36,FY+H-24,72,20,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'ichi')}
  if(!P_){const bw=28,bh=13,px=FX+VX1-30,py=FY+4;
  btn(px-bw-4,py,bw,bh,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?3:1},'speed',null,1);
  if(phase=='prep'&&!seq)btn(px-2*bw-8-6,py,30,bh,'로비','#5a6a8a','#8a9ac0','#2a2a3a',true,()=>{ui.lobby={t:0}},'tolobby',null,1);
@@ -484,7 +487,7 @@ function drawBench(){
   bev(ctx,x,y,cw,20,on?'#6a5420':'#244878',on?'#f0c040':'#5898e8',on?'#3a2c10':'#142848',b.hero?'#f0c040':'#10141c');
   let ix=x+15;
   if(b.hero){ctx.drawImage(PS['w'+b.f],x+3,y+3);tx('H',x+3,y+12,'#ffd040','left',1)}
-  else{const ic=iconT(evoOf(b.f),b.f),k=Math.min(1,16/ic.height,12/ic.width);const w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+2+Math.round((12-w_)/2),y+2+(16-h_),w_,h_);if(b.tier>0)pips(x+cw-3-b.tier*5,y+13,b.tier)}
+  else{const ic=iconT(evoOf(b.f),b.f),k=Math.min(1,16/ic.height,12/ic.width);const w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+2+Math.round((12-w_)/2),y+2+(16-h_),w_,h_);}
   if(cw>=36)tx(b.hero?b.hero.name.split(' ')[0].slice(0,5):TYPES[b.f].n.slice(0,2),ix,y+4,b.hero?'#ffd040':'#fff','left',1,0);
   hit(x,y,cw,20,()=>tapEnt(b),'b'+i)}}
 function drawBenchP(){const ents=army,n=ents.length,cols=6,rows=Math.max(2,Math.ceil(n/cols)),gw=4,w=Math.floor((596-12-gw*(cols-1))/cols),h=Math.floor((BNH-gw)/2);
@@ -492,7 +495,7 @@ function drawBenchP(){const ents=army,n=ents.length,cols=6,rows=Math.max(2,Math.
   if(!b){bev(ctx,x,y,w,h,'#3b2414','#26160c','#855836','#140e0a');continue}
   const on=b===selE;bev(ctx,x,y,w,h,on?'#6a5420':'#244878',on?'#f0c040':'#5898e8',on?'#3a2c10':'#142848',b.hero?'#f0c040':'#10141c');
   if(b.hero){ctx.drawImage(PS['w'+b.f],x+4,y+Math.round((h-PS['w'+b.f].height*1.5)/2),PS['w'+b.f].width*1.5,PS['w'+b.f].height*1.5)}
-  else{const ic=iconT(evoOf(b.f),b.f),k=Math.min(2,(h-6)/ic.height,30/ic.width),w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+4,y+Math.round((h-h_)/2),w_,h_);if(b.tier>0)pips(x+w-6-b.tier*5,y+h-12,b.tier)}
+  else{const ic=iconT(evoOf(b.f),b.f),k=Math.min(2,(h-6)/ic.height,30/ic.width),w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+4,y+Math.round((h-h_)/2),w_,h_)}
   tx(b.hero?b.hero.name.split(' ')[0].slice(0,4):TYPES[b.f].n.slice(0,2),x+w-6,y+Math.round(h/2)-7,b.hero?'#ffd040':'#fff','right',2,0);
   hitN(x,y,w,h,()=>tapEnt(b),'b'+i)}}
 // ---------- 탭·팝업 ----------
@@ -566,7 +569,8 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
  ctx.fillStyle='#4a3020';ctx.fillRect(x+2,y+2,w-4,18);ctx.fillStyle='#c49464';ctx.fillRect(x+2,y+20,w-4,1);ctx.fillStyle='#2a1a0e';ctx.fillRect(x+2,y+21,w-4,1);
  const c='#3b2414',sh='#f8eed8',tc='#fff0cc',ts='#1c120a';
  if(!ui.prep){const bw=PORT?26:22,bx=x+w-bw-3,by=y+3;bev(ctx,bx,by,bw,16,'#a8402c','#d86a50','#5a1c10','#1c0a06');ctx.fillStyle='#fff4e8';const cx=bx+Math.round(bw/2)-3,cy=by+4;for(let i=0;i<7;i++){ctx.fillRect(cx+i,cy+i,2,2);ctx.fillRect(cx+6-i,cy+i,2,2)}
-  hit(bx,by,bw,16,()=>{ui.tab=null;sfx('pop');return true},'popX')}
+  {const u=save.ux;if(u&&!save.gdSkip&&!endless&&!(u.xd&&u.xd[ui.tab])){if(popXT.id!=ui.tab)popXT={id:ui.tab,t:performance.now()};if(performance.now()-popXT.t>2200){spotBox(bx-2,by-2,bw+4,20);const m='다 봤으면 X를 눌러 닫으세요',mw_=PIX.width(m,1)+10;ctx.fillStyle='rgba(10,6,4,.85)';ctx.fillRect(bx+bw-mw_,by+22,mw_,13);tx(m,bx+bw-mw_+5,by+25,'#ffe890','left',1,0)}}}
+  hit(bx,by,bw,16,()=>{const u=save.ux;if(u){u.xd=u.xd||{};u.xd[ui.tab]=1;try{persist()}catch(_){}}ui.tab=null;sfx('pop');return true},'popX')}
  if(ui.tab=='UNIT'){PIX.drawText(ctx,PORT?'부대 · 상성 우세 +50% 열세 -30%':'부대',x+w/2,y+7,tc,ts,'center',1);
   {const pit=PORT?Math.min(BIG?100:46,Math.floor((h-24)/6)):46,cp=pit<44,o1=PORT?Math.max(4,Math.round(pit/2-14)):6,o2=cp?15:19,o3=cp?26:32;
   for(let f=1;f<=6;f++){const ry=y+20+(f-1)*pit;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,pit-2);ctx.drawImage(PS['w'+f],x+10,ry+Math.round((pit-2-10)/2)+2);
@@ -846,7 +850,7 @@ function render(t,dt){THM.on=true;
 let last=performance.now(),acc=0,T=0;
 let fEma=1/60;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;fEma+=(dt-fEma)*.05;window.__lowq=fEma>1/42;
- hsCD-=dt;if(hitStop>0)hitStop-=dt;else if((phase=='battle'||phase=='end')&&!ui.duel){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
+ hsCD-=dt;if(hitStop>0)hitStop-=dt;else if((phase=='battle'||phase=='end')&&!ui.duel&&!(phase=='battle'&&(tutCur()||(SPC&&SPC.k=='ichi')))){acc+=dt*speed;let n=0;while(acc>=1/60&&n<40){step(1/60);acc-=1/60;n++}if(n>=40)acc=0}
  autoTick(dt);updReels(autoRoll?dt*2:dt);if(seq)updSeq(dt);
  if(deferBanner&&!ui.tab&&!ui.lobby&&!ui.modal&&!ui.relic&&!ui.chest){banner=deferBanner;deferBanner=null}
  render(T,dt);requestAnimationFrame(loop)}
