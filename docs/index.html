@@ -3634,9 +3634,16 @@ function drawAura(f,q,X,Y,k,t){const n=Math.min(3,q.tier|0),c=AURC[n];if(!c)retu
  if(n>=1){ctx.strokeStyle='rgba('+c+','+(.55+.1*pu).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.stroke()}
  if(n>=3&&!window.__lowq){ctx.fillStyle='rgba(255,200,150,.7)';for(let i=0;i<2;i++){const u=((t*.9+f.x*.05+i*.5)%1);ctx.fillRect(Math.round(cx+Math.sin(ph+i*3)*4*k),Math.round(cy-u*16*k),1,1)}}
  ctx.restore()}
-// 숙련(★)에 따라 병사 몸 색을 물들임: ★1 청강 · ★2 금 · ★3 홍
-const TTC=[null,'rgba(70,150,255,.42)','rgba(255,196,30,.46)','rgba(255,60,40,.46)'],TTM=new WeakMap();
-function tierTint(c,n){if(!n||!TTC[Math.min(3,n)])return c;n=Math.min(3,n);let a=TTM.get(c);if(!a){a=[];TTM.set(c,a)}if(!a[n]){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=TTC[n];g.fillRect(0,0,o.width,o.height);a[n]=o}return a[n]}
+// 숙련(★)에 따라 병사 테두리·빛 번짐 색: ★1 청 · ★2 금 · ★3 홍 (프레임별 캐시)
+const TTC=[null,'#4aa0ff','#ffc828','#ff4a30'],TTM=new WeakMap();
+function tierGlow(c,fr,n){n=Math.min(3,n|0);if(!n)return null;let m=TTM.get(c);if(!m){m=new Map();TTM.set(c,m)}const key=fr[0]+','+fr[1]+','+n;let e=m.get(key);if(e)return e;
+ const R=n+1,w=fr[2]+R*2,h=fr[3]+R*2,o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');
+ const sl=document.createElement('canvas');sl.width=fr[2];sl.height=fr[3];const sg=sl.getContext('2d');sg.drawImage(c,fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);sg.globalCompositeOperation='source-in';sg.fillStyle=TTC[n];sg.fillRect(0,0,fr[2],fr[3]);
+ const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+ for(let r=R;r>=2;r--){g.globalAlpha=.16+.04*n;for(const d of D)g.drawImage(sl,R+d[0]*r,R+d[1]*r)}
+ g.globalAlpha=1;for(const d of D.slice(0,4))g.drawImage(sl,R+d[0],R+d[1]);
+ g.drawImage(c,fr[0],fr[1],fr[2],fr[3],R,R,fr[2],fr[3]);
+ return m.set(key,e={c:o,R}).get(key)}
 function drawFig(f,t){
  if(f.dead||f.gone)return;const q=f.q,k=PORT?1.3:1,S=q.hero?heroSprite(q.f,q.hero.name):spTier(q.ev||0)[q.f];
  const lunge=f.atkT>0?f.face*2:0,e=P(f.x,f.y),X=e[0],Y=e[1];
@@ -3648,7 +3655,8 @@ function drawFig(f,t){
  if(window.lookSprite)for(const kk in S.v)if(kk!='w')lookSprite(S.v[kk]);
  const fr=fl[(i+n)%n],v=f.flash>0?'w':q.hero?'h':q.side,bob=f.mv&&name!='gal'?(Math.floor(t*10+f.ph)%2):0;
  ctx.save();ctx.translate(Math.round(X+lunge),Math.round(Y-bob));if(f.face<0)ctx.scale(-1,1);if(q.rout)ctx.globalAlpha=.75;
- ctx.drawImage(tierTint(S.v[v],v=='p'&&!q.hero?q.tier|0:0),fr[0],fr[1],fr[2],fr[3],-fr[4]*k,-fr[5]*k,fr[2]*k,fr[3]*k);ctx.restore()}
+ const gl=(v=='p'&&!q.hero&&q.tier>0)?tierGlow(S.v[v],fr,q.tier):null;
+ if(gl)ctx.drawImage(gl.c,-(fr[4]+gl.R)*k,-(fr[5]+gl.R)*k,gl.c.width*k,gl.c.height*k);else ctx.drawImage(S.v[v],fr[0],fr[1],fr[2],fr[3],-fr[4]*k,-fr[5]*k,fr[2]*k,fr[3]*k);ctx.restore()}
 function squadBox(q){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const f of q.figs){if(f.dead||f.gone)continue;const e=P(f.x,f.y);x0=Math.min(x0,e[0]);x1=Math.max(x1,e[0]);y0=Math.min(y0,e[1]);y1=Math.max(y1,e[1])}return x0>x1?null:[x0,x1,y0,y1]}
 function drawFlag(q){const al=q.figs.filter(f=>!f.dead&&!f.gone);if(!al.length||(q.rout&&phase!='prep'))return;
  let mx=0,my=1e9;for(const f of al){const e=P(f.x,f.y);mx+=e[0];if(e[1]<my)my=e[1]}mx=Math.round(mx/al.length);const y=Math.round(my-(q.hero?(q.f==1?78:66):q.f==1?30:24));
@@ -3738,7 +3746,7 @@ const TUT=[
  {pg:3,ph:0,t:'장수 등장!',m:'3스테이지부터는 주사위를 3개 던져요. 같은 눈이 3개 나오면 트리플! 병사 대신 강한 장수가 합류해요. 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
  {pg:3,ph:0,t:'다시 던지기',m:'마음에 안 드는 주사위를 눌러 고른 뒤 다시 던지기로 바꿀 수 있어요(횟수 제한). 마음에 들면 확정을 누르세요.',hl:'tray',when:()=>rd.stage=='hold'&&!spinning()},
  {pg:1,ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병사는 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
- {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오를수록 병사 색이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 합쳐 둔 부대가 칸도 덜 차지해요. 병사의 모습이 바뀌는 승급는 공훈 강화 레벨로 해요.',hl:'hud'},
+ {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오를수록 병사 테두리와 빛이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 합쳐 둔 부대가 칸도 덜 차지해요. 병사의 모습이 바뀌는 승급는 공훈 강화 레벨로 해요.',hl:'hud'},
  {pg:2,ph:1,t:'적 정보',m:'위쪽 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'hud'},
  {pg:2,ph:1,t:'병사 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병사에 강한 병사를 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
  {pg:2,ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
