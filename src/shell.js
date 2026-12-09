@@ -387,7 +387,7 @@ const TUT=[
  {ph:0,t:'라운드',m:'굴림은 상단의 라운드 수만큼 반복해요. 병력이 충분하면 굴림 건너뛰기로 바로 배치 단계로 넘어갈 수 있어요.',hl:'skip',when:()=>idle()},
  {ph:0,t:'모두 굴리기',m:'굴리기가 번거로우면 모두 굴리기로 남은 횟수를 한 번에 굴려요. 이 경우 다시 굴리기는 쓰지 않아요. 직접 고르고 싶을 땐 하나씩 굴리세요.',hl:'auto',when:()=>idle()},
  {ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병종은 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
- {ph:1,t:'합치기',m:'같은 병종·같은 단계 부대 2개를 겹치거나 합치기를 누르면 숙련도 ★이 올라 병사가 더 강해져요(최대 ★3). 병종 진화는 공훈 강화 레벨로 해요.',hl:'abs'},
+ {ph:1,t:'숙련도',m:'같은 병종·같은 단계 부대는 뽑을 때 자동으로 합쳐져 숙련도 ★이 올라요(최대 ★3). 칸은 아끼고 병사는 더 강해져요. 병종 진화는 공훈 강화 레벨로 해요.',hl:'hud'},
  {ph:1,t:'적 정보',m:'위쪽 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'hud'},
  {ph:1,t:'병종 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병종에 강한 병종을 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
  {ph:1,t:'시너지',m:'아래 "아군" 줄은 발동 중인 시너지와 보물 효과예요. 한 병종을 3부대 이상 모으거나, 근접과 원거리를 함께 쓰면 켜져요. 칩을 눌러 확인하세요.',hl:'hud'},
@@ -436,7 +436,7 @@ function fieldButtons(){
  if(P_)return;
  if(editing()&&army.length>0){const pu=Math.sin(Date.now()/260)*.5+.5;btn(FX+W/2-30,FY+4,112,20,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'fightC')}
  if(editing())btn(FX+W-54,FY+H-22,50,17,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'auto')
- if(editing()){const cur=formOf(pv);btn(FX+206,FY+4,46,15,'합치기','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'absorb');btn(FX+4,FY+H-22,56,17,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'undo');{const names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0;btn(FX+VX0+4,FY+4,150,15,'진형: '+(cur?cur+(lv?' Lv'+lv:''):'없음')+' (눌러서 변경)',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'formcyc')}}}
+ if(editing()){const cur=formOf(pv);btn(FX+4,FY+H-22,56,17,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'undo');{const names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0;btn(FX+VX0+4,FY+4,150,15,'진형: '+(cur?cur+(lv?' Lv'+lv:''):'없음')+' (눌러서 변경)',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'formcyc')}}}
 // ---------- 하단 대기 부대 ----------
 const ABBR=['','기병','극병','검병','연노','창병','궁병'];
 function drawBench(){
@@ -777,7 +777,7 @@ function drawTabsP(){const L=AB,gp=3,TL=TABL.filter(t=>tabOn(t[0])),w=Math.floor
   ctx.drawImage(im,x0,y+Math.round((h-im.height*2)/2),iw,im.height*2);tx(TABN[id],x0+iw+4,y+Math.round(h/2)-11,act?'#fff4d8':'#e8d0a8','left',2);
   if(save.ux&&save.ux.nw[id]&&!act&&Math.floor(performance.now()/450)%2){ctx.fillStyle='#e03828';ctx.fillRect(x+w-12,y+2,9,9);ctx.fillStyle='#fff';ctx.fillRect(x+w-9,y+4,3,5)}
   hitN(x,y,w,h,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)})}
-// 하단 고정 행동 바: 굴리기 / 배치(진형·합치기·자동·전투 개시) / 전투(지휘)
+// 하단 고정 행동 바: 굴리기 / 배치(진형·자동·전투 개시) / 전투(지휘)
 function drawActionP(){const L=AB,y=L.ay,h=L.ah;
  const B=(x,w,label,fill,hi,lo,on,fn,id,sc)=>{bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');tx(label,x+w/2,y+h/2-(sc==3?10:7),on?'#fff4d8':'#a89088','center',sc||2);hitN(x,y,w,h,()=>{if(on)fn();return true},id);AR[id]=[x,w]};
  AR={};
@@ -786,8 +786,8 @@ function drawActionP(){const L=AB,y=L.ay,h=L.ah;
    else{B(6,214,autoRoll?'자동 굴림':spinning()||rd.stage=='rr'?'굴리는 중':'주사위 굴리기','#b83828','#e86854','#681c14',canRoll()&&!autoRoll,roll,'aroll',3);B(226,196,autoRoll?'중지':'모두 굴리기','#7a4a2a','#b07a4e','#3b2414',autoRoll||canAuto(),autoStart,'aauto',2);B(428,160,'건너뛰기','#5a5048','#80746a','#2a221c',idle()&&!autoRoll,skipRoll,'askip',2)}}
   else if(mode=='edit'&&!ui.modal){
    if(army.length>0){const cur=formOf(pv),names=Object.keys(FORMS),lv=cur?(save.formLv[cur]||0):0,pu=Math.sin(Date.now()/260)*.5+.5;
-    B(6,122,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
-    B(132,78,'합치기','#a8602a','#e09a50','#5a3010',true,()=>{absorbAll()},'aabs',2);B(214,62,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'aauto',2);B(280,90,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'aundo',2);
+    B(6,150,cur?'진형 '+cur+(lv?' L'+lv:''):'진형 선택',cur?'#2f7a3c':'#4a5a7a',cur?'#58c868':'#7a8ab0',cur?'#14481e':'#222c44',true,()=>{let i=names.indexOf(cur),k=0;do{i=(i+1)%names.length;k++}while(army.length<FMIN[names[i]]&&k<9);applyForm(names[i])},'aform',2);
+    B(162,90,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'aauto',2);B(258,112,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'aundo',2);
     B(376,214,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'afight',3)}
    else tx('부대가 없습니다. 굴려서 병력을 모으세요',CVW/2,y+h/2-7,'#f4e6cc','center',2)}}
  else if(phase=='battle'&&!result){if(cmdT>0){tx('지휘 효과 '+Math.ceil(cmdT)+'초',CVW/2,y+h/2-11,'#ffd040','center',3)}else B(6,storyIchiAvail()?286:584,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'acmd',3)}

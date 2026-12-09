@@ -21,7 +21,7 @@ function drawSet0(dt){const L=ui.set;L.t+=dt;ctx.fillStyle='rgba(0,0,0,.66)';ctx
  ctx.restore()}
 // ----- 전투 개시 확인 -----
 function fightWarns(){const W=[];if(!army.length)return W;if(!formOf(pv))W.push('진형이 적용되지 않았습니다');
- let n=0;for(const a of army)if(army.some(b=>b!==a&&canAbsorb(a,b)))n++;if(n)W.push('합칠 수 있는 부대가 '+n+'개 있습니다 (숙련도 상승 가능)');return W}
+ return W}
 function tryFight(){if(phase!='prep'||seq||mode!='edit')return;const W=fightWarns();if(W.length&&!ui.conf){ui.conf={t:0,W};sfx('pop');return}ui.conf=null;fight()}
 function drawConf(dt){if(!ui.conf)return;bigOff=1;try{drawConf0(dt)}finally{bigOff=0}}
 function drawConf0(dt){const L=ui.conf;L.t+=dt;ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'cfbg');

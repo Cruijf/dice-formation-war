@@ -146,7 +146,7 @@ function freeSpot(x,y,ign){[x,y]=zc(x,y);const ok=(px,py)=>army.every(o=>o===ign
 let lastBS=1e9,autoMerged=0;
 function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}lastBS=bs;return best}
 function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero){pendingFx.push(e);cxMark('h',e.hero.name)}
- if(lastBS<SEP*.8){const n0=army.length;silentAbsorb();autoMerged+=n0-army.length}
+ if(!e.hero){let cur=e,o;while(o=army.find(x=>canAbsorb(cur,x))){absorb(cur,o);autoMerged++;cur=o}} // 같은 병종·같은 단계는 뽑는 즉시 합쳐 숙련도 상승
  parts.push({ring:1,x:e.x,y:e.y,r:2,dr:70,life:.45,max:.45,col:'#ffffff'});sfx('pop');rebuildPV()}
 window.usedH=new Set();
 function pickHero(f,tier){const list=heroPool(f,tier,st);if(!list.length)return null;let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
@@ -503,7 +503,7 @@ function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val
   const trp=act=='S'&&cnt[v]>=3;tier=act;if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
   q.push({f:+v,tier,h,tr:trp,ent});rdLog.push(`${cnt[v]>=3?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
  if(PAIRSQ==0&&!(endless&&endless.chosen=='up'))for(const v of fb)for(let i=0;i<cnt[v];i++){addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}
- if(autoMerged){rdLog.push('자리가 부족해 같은 병종 '+autoMerged+'개를 자동으로 합쳤습니다');autoMerged=0}
+ if(autoMerged){rdLog.push('같은 병종이 합쳐져 숙련도 ★이 올랐어요'+(autoMerged>1?' ('+autoMerged+'회)':''));autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)if(!it.direct)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){if(endless)endless.chosen=null;rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
