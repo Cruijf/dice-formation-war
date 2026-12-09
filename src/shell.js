@@ -176,6 +176,7 @@ function iconT(t,f){const k=t*10+f;if(ICT[k])return ICT[k];const S=spTier(t)[f],
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return ICT[k]=o}
 const TPIP=['#000','#c89050','#e08a40','#d8e4f4'];
 let popXT={id:null,t:0};
+function xHintOn(){const u=save.ux;return !!(ui.tab&&!ui.prep&&u&&!save.gdSkip&&!endless&&!(u.xd&&u.xd[ui.tab])&&popXT.id==ui.tab&&performance.now()-popXT.t>2200&&!ui.modal)}
 function pips(x,y,t){for(let i=0;i<t;i++){ctx.fillStyle='#000';ctx.fillRect(x+i*5,y,5,5);ctx.fillStyle=TPIP[t];ctx.fillRect(x+i*5+1,y+1,3,3);ctx.fillStyle='#fff8';ctx.fillRect(x+i*5+1,y+1,3,1)}}
 const TCOL={1:'#c8643c',2:'#8a62c8',3:'#c84a4a',4:'#3c9460',5:'#3c80c8',6:'#c89a34'};
 const TLT={1:'#f6dcc8',2:'#e4d8f4',3:'#f6d2d2',4:'#d4ecdf',5:'#d4e4f6',6:'#f6eac6'};
@@ -460,7 +461,7 @@ function drawTut(){const c=tutCur();if(!c)return;
 function tutSkipAsk(){if(tutForce){tutEnd(1);return}openModal(['모든 내용을 숙지하고 있다면 건너뛰기 하세요.','건너뛰면 이후 스테이지별 안내(진형·장수·필살·일기토·보물·공훈 등)도 모두 나오지 않아요. 도움말에서 다시 볼 수 있어요.'],'건너뛰기',()=>{tutEnd(1);save.gdSkip=1;save.gdR=1;save.gdM=1;save.gdI=1;try{persist()}catch(_){}ui.coach=null},'info','계속 보기',()=>{})}
 function tutBox(c,low){if(c.setP&&!save.gdP&&!tutForce){save.gdP=1;try{persist()}catch(_){}}
  const TL_=TUT.filter(x=>tutForce||x.pg==c.pg),n=TL_.length,msg=c.m,K=PORT?1.5:1,bw=Math.min(PORT?520:320,VX1-VX0-16),bx=(low?CVW/2:FX+(VX0+VX1)/2)-bw/2,rw=PORT?96:62,ln=wrapK(msg,(bw-16)/K).slice(0,PORT?6:5),hint=c.hint?1:0,lh=Math.round(13*K),bsc=PORT?1.5:1;
- const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:c.hl=='enemy'?FY+100:FY+32;
+ const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?(c.hl=='tier'?FY+4:FY+H-bh-4):c.ph==2?FY+H-74-bh:c.hl=='enemy'?FY+100:FY+32;
  bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
  tx((TL_.indexOf(c)+1)+'/'+n+'  '+c.t,bx+8,by+(PORT?8:5),'#8a4a10','left',PORT?2.25:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?46:22)+i*lh,'#3b2414','left',bsc,0));
  btn(bx+bw-rw-4,by+4,rw,PORT?34:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutSkipAsk()},'tutSkip',null,bsc);
@@ -571,7 +572,7 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
  ctx.fillStyle='#4a3020';ctx.fillRect(x+2,y+2,w-4,18);ctx.fillStyle='#c49464';ctx.fillRect(x+2,y+20,w-4,1);ctx.fillStyle='#2a1a0e';ctx.fillRect(x+2,y+21,w-4,1);
  const c='#3b2414',sh='#f8eed8',tc='#fff0cc',ts='#1c120a';
  if(!ui.prep){const bw=PORT?26:22,bx=x+w-bw-3,by=y+3;bev(ctx,bx,by,bw,16,'#a8402c','#d86a50','#5a1c10','#1c0a06');ctx.fillStyle='#fff4e8';const cx=bx+Math.round(bw/2)-3,cy=by+4;for(let i=0;i<7;i++){ctx.fillRect(cx+i,cy+i,2,2);ctx.fillRect(cx+6-i,cy+i,2,2)}
-  {const u=save.ux;if(u&&!save.gdSkip&&!endless&&!(u.xd&&u.xd[ui.tab])){if(popXT.id!=ui.tab)popXT={id:ui.tab,t:performance.now()};if(performance.now()-popXT.t>2200){spotBox(bx-2,by-2,bw+4,20);const m='다 봤으면 X를 눌러 닫으세요',mw_=PIX.width(m,1)+10;ctx.fillStyle='rgba(10,6,4,.85)';ctx.fillRect(bx+bw-mw_,by+22,mw_,13);tx(m,bx+bw-mw_+5,by+25,'#ffe890','left',1,0)}}}
+  {const u=save.ux;if(u&&!save.gdSkip&&!endless&&!(u.xd&&u.xd[ui.tab])){if(popXT.id!=ui.tab)popXT={id:ui.tab,t:performance.now()};if(xHintOn())spotBox(bx-2,by-2,bw+4,20)}}
   hit(bx,by,bw,16,()=>{const u=save.ux;if(u){u.xd=u.xd||{};u.xd[ui.tab]=1;try{persist()}catch(_){}}ui.tab=null;sfx('pop');return true},'popX')}
  if(ui.tab=='UNIT'){PIX.drawText(ctx,PORT?'부대 · 상성 우세 +50% 열세 -30%':'부대',x+w/2,y+7,tc,ts,'center',1);
   {const pit=PORT?Math.min(BIG?100:46,Math.floor((h-24)/6)):46,cp=pit<44,o1=PORT?Math.max(4,Math.round(pit/2-14)):6,o2=cp?15:19,o3=cp?26:32;

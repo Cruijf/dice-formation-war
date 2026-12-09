@@ -44,6 +44,7 @@ function drawUx(dt){bigOff=1;try{
  let ty=PORT?AB.ay-26:FY+H-38;let s=null,col='#ffe890';
  if(uxToast){uxToast.t+=dt;if(uxToast.t>4.5)uxToast=null;else s=uxToast.txt}
  SPC=spotCur();
+ if(!s&&xHintOn()){s='다 봤으면 오른쪽 위 X를 눌러 닫으세요';col='#ffe890'}
  if(!s&&SPC){s=SPC.txt;col='#ffe890';if(!PORT&&SPC.k=='ichi')ty=FY+H-72}
  if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
  if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),G_=(!PORT&&OFF&&REG&&REG[0])||null,mx=PORT?CX:G_?G_.dx+(FX+W/2-G_.sx)*G_.k:FX+W/2,x=mx-w/2;if(G_)ty=Math.round(G_.dy+(ty-G_.sy)*G_.k);
