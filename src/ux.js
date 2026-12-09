@@ -1,7 +1,7 @@
 // ===== UX: 탭 단계적 공개 · 상황 팁 · 패배 요약 =====
 const UXN={SHOP:'강화',RELIC:'보물',STAGE:'기록',FORM:'진형',CODEX:'도감'};
 const UXD={SHOP:'공훈으로 병사를 강화해요',RELIC:'보물을 장착해 능력을 높여요',STAGE:'원정 기록과 보스 지름길',FORM:'진형 효과와 적 전술을 봐요',CODEX:'만난 장수·보물이 기록돼요'};
-function uxInit(){if(save.gdP==null)save.gdP=((save.tutP|0)>=2||save.tut||save.stage>=2||save.runs>0||save.best>=2||save.gdSkip)?1:0;if(save.gdR==null)save.gdR=((save.relics&&save.relics.length)||save.best>=4||save.runs>0)?1:0;if(save.tutP==null)save.tutP=save.tut?3:0;if(!save.ux){const old=save.best||save.runs||save.merit||save.unlock||(save.relics&&save.relics.length)||save.tut;save.ux=old?{all:1,nw:{}}:{nw:{}}}if(!save.ux.nw)save.ux.nw={};if(save.gdF==null)save.gdF=(save.best>=5||save.runs>0||save.stage>3)?1:0;if(!save.tg)save.tg=(save.ux.all||save.runs>0||save.best>=3)?{UNIT:1,SHOP:1,STAGE:1,RELIC:1,FORM:1,CODEX:1}:{}}
+function uxInit(){if(save.gdP==null)save.gdP=((save.tutP|0)>=2||save.tut||save.stage>=2||save.runs>0||save.best>=2||save.gdSkip)?1:0;if(save.gdR==null)save.gdR=((save.relics&&save.relics.length)||save.best>=4||save.runs>0)?1:0;if(save.tutP==null)save.tutP=save.tut?3:0;if(!save.ux){const old=save.best||save.runs||save.merit||save.unlock||(save.relics&&save.relics.length)||save.tut;save.ux=old?{all:1,nw:{}}:{nw:{}}}if(!save.ux.nw)save.ux.nw={};if(save.gdF==null)save.gdF=(save.best>=5||save.runs>0||save.stage>4)?1:0;if(!save.tg)save.tg=(save.ux.all||save.runs>0||save.best>=3)?{UNIT:1,SHOP:1,STAGE:1,RELIC:1,FORM:1,CODEX:1}:{}}
 const tabOn=id=>id=='UNIT'||endless||!save.ux||!!save.ux.all||!!save.ux[id];
 let uxToast=null;
 // 탭을 처음 열 때 한 번 보여주는 탭별 안내 (건너뛰기 선택 시 생략)
