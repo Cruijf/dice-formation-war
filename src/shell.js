@@ -777,7 +777,7 @@ function bakeLayout(){
  bgP=c;THM.on=on0}
 function drawTopP(){
  const sc=2;let x=6;const ic=(im,x,y)=>ctx.drawImage(im,x,y,im.width*2,im.height*2);
- if(SPC&&SPC.k=='merit')spotBox(3,2,150,32);hit(3,2,150,32,()=>{meritSeen();return true},'meritHud');
+ if(SPC&&SPC.k=='merit')spotBox(3,2,150,32);hitN(3,2,150,32,()=>{meritSeen();return true},'meritHud');
  const seg=(im,lab,v,col)=>{ic(im,x,5);x+=im.width*2+4;tx(lab,x,9,col||'#f8e6b8','left',sc);x+=PIX.width(lab,sc)+6;tx(String(v),x,7,col||'#f8e6b8','left',3);x+=PIX.width(String(v),3)+16};
  seg(PS.coin,'공훈',endless?endless.left:save.merit,'#ffd040');seg(PS.helmet,'부대',army.length);seg(PS.redDie,'주사위',st.d);
  tx('라운드',x,9,'#f8e6b8','left',sc);x+=PIX.width('라운드',sc)+6;tx((mode=='roll'?Math.min(st.r,st.r-rollsLeft+1):st.r)+'/'+st.r,x,7,'#f8e6b8','left',3);
