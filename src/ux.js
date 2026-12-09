@@ -20,7 +20,7 @@ function uxCond(id){switch(id){
  case'STAGE':return save.runs>0||save.unlock>0;
  case'CODEX':return save.runs>0||save.stage>=3}return false}
 function uxCheck(){if(!save.ux||save.ux.all||ui.lobby||endless)return;
- const nu=[];for(const id in UXN)if(!save.ux[id]&&uxCond(id)){save.ux[id]=1;save.ux.nw[id]=1;nu.push(id)}
+ const nu=[];for(const id in UXN)if(!save.ux[id]&&uxCond(id)){if(id!='SHOP'&&save.ux.SHOP&&!(save.tg&&save.tg.SHOP)&&!save.gdSkip)continue;save.ux[id]=1;save.ux.nw[id]=1;nu.push(id)}
  if(nu.length){try{persist()}catch(_){}sfx('chime');uxToast={t:0,txt:nu.length==1?'새 탭 · '+UXN[nu[0]]+' — '+UXD[nu[0]]:'새 탭 열림 · '+nu.map(i=>UXN[i]).join(' · ')}}
  if(ui.tab&&save.ux.nw[ui.tab]){delete save.ux.nw[ui.tab];try{persist()}catch(_){}}}
 // 준비 화면 한 줄 팁 (첫 원정들에서만, 설정에서 끌 수 있음)

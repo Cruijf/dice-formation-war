@@ -698,7 +698,7 @@ function drawEndShop(x,y,w,h,tc,ts){
    tx(TYPES[f].n+' +'+v,cx+(uw-3)/2,cy+5,on||mx?'#fff4d8':'#6a5a48','center',1,0);tx(mx?'최대':'공훈 '+c,cx+(uw-3)/2,cy+18,on?'#ffe890':mx?'#d8f0c0':'#6a5a48','center',1,0);hit(cx,cy,uw-3,32,()=>{eBuyUp(f);return true},'eup'+f)}}
  if(pages>1){const py=y+h-34;btn(x+8,py,44,16,'◀','#855836','#b07a4e','#3b2414',true,()=>{eShopPg=(eShopPg+pages-1)%pages;return true},'epp');btn(x+w-52,py,44,16,'▶','#855836','#b07a4e','#3b2414',true,()=>{eShopPg=(eShopPg+1)%pages;return true},'epn');tx((eShopPg+1)+'/'+pages,x+w/2,py+4,'#5a4430','center',1,0)}
  {const bx=x+w/2-50,by2=y+h-17;bev(ctx,bx,by2-1,100,16,'#7a4a3a','#a86a58','#3b2414','#180c08');tx('무제한 런 포기',bx+50,by2+3,'#fff4d8','center',1,0);hit(bx,by2-1,100,16,()=>{if(phase=='prep'&&!seq){exitEndless();persist();ui.tab=null;newRun();ui.lobby={t:0}}return true},'eleave')}
- tx('보상 없음 · 공훈은 이번 런 예산일 뿐 실제로 줄지 않습니다',x+w/2,y+h-(pages>1?50:31),'#7a4a24','center',1,0)}
+ tx('보상 없음 · 지금까지 모은 공훈 전부를 쓸 수 있고 실제 공훈은 줄지 않아요',x+w/2,y+h-(pages>1?50:31),'#7a4a24','center',1,0)}
 function drawCodex(x,y,w,h,tc,ts){const c=save.cx||{h:{},r:{},f:{},s:{},c:{}},keys=['h','r','f','s'],NM=['장수','보물','진형','시너지'];
  const cnt=k=>cxList(k).filter(i=>i.on).length;
  PIX.drawText(ctx,'도감 · '+NM[cxTab]+' '+cnt(cxTab)+'/'+cxList(cxTab).length,x+w/2,y+7,tc,ts,'center',1);
