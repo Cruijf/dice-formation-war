@@ -427,7 +427,8 @@ function roll(){
  if(rd.stage=='hold'){doReroll();return}
  if(rd.stage!='throw'||rollsLeft<=0)return;ac();throwDie(rd.idx,false)}
 function throwDie(i,isRR){
- const v=1+Math.floor(Math.random()*6),r=reels[i],d=st.d;
+ let v=1+Math.floor(Math.random()*6);const r=reels[i],d=st.d;
+ if(typeof tutForce!='undefined'&&!tutForce&&d==1&&(save.tutP|0)==1&&save.stage==1&&!endless){const sq=army.filter(x=>!x.hero);if(sq.length==1&&rollsLeft==st.r-1)v=sq[0].f} // 2스테이지 숙련도 안내: 두 번째 던지기는 같은 눈
  if(i==0&&!isRR){rdLog=[];for(const x of reels){x.val=0;x.dx=null}}
  let reach=false,mv=0,tT=0;
  const last=isRR?rd.queue.length==0:i==d-1,oth=reels.filter((x,j)=>j!=i).slice(0,d-1).map(x=>x.val);
@@ -564,12 +565,14 @@ function endBattle(win){
  const s=save.stage,boss=BOSS.includes(s),RM=relicMods(),gm=1+RM.gold;
  if(win){const reward=(boss?Math.max(1,Math.round(3*gm)):0);save.merit+=reward;let mer=boss?MR[BOSS.indexOf(s)]:0;if(boss){save.unlock=Math.max(save.unlock,s+1)}save.best=Math.max(save.best,s+1);
   if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward,'주사위·보물은 초기화됩니다'],'다시 시작',newRun,'win','로비로',()=>{newRun();ui.lobby={t:0}})}
-  else{save.stage++;const loot=boss?null:chestRoll()?chestLoot(s):null;persist();
+  else{save.stage++;const loot=boss?null:((save.gdR||s>=2)&&chestRoll())?chestLoot(s):null;persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
    const toLobby=()=>{startStage();ui.lobby={t:0}},ask=()=>openModal(['스테이지 클리어!','다음: '+(STAGES[Math.min(save.stage,STAGES.length-1)].k)+' ('+(save.stage+1)+'/'+STAGES.length+')','','다음 스테이지로 가거나 로비로 나갑니다'],'다음 스테이지',startStage,'win','로비로',toLobby);
+   const ask0=ask,gdRel=()=>openModal(['보물 안내','새 보물은 빈 슬롯에 자동으로 장착돼요.','','보물 탭에서 장착·해제를 바꿀 수 있고,\n효과는 위쪽 "아군" 칩에서 확인해요.\n보물은 이번 원정 동안 유지돼요.'],'확인',ask0,'win');
+   const ask2=()=>{if(!save.gdR){save.gdR=1;persist();gdRel()}else ask0()};
    const lines=['승리!',st.k+' 클리어',(reward?'공훈 +'+reward+' (보스 격파)':''),boss?'보스 격파! 이번 원정용 보물을 하나 고르세요':'',loot?'전리품 상자를 획득했습니다!':'',''];
-   if(opts.length)openModal(lines,'보물 선택',()=>{ui.relic={opts,t:0,cb:ask}},'win');
-   else if(loot)openModal(lines,'상자 열기',()=>openChest(loot,ask),'win');
+   if(opts.length)openModal(lines,'보물 선택',()=>{ui.relic={opts,t:0,cb:ask2}},'win');
+   else if(loot)openModal(lines,'상자 열기',()=>openChest(loot,loot.kind=='relic'?ask2:ask),'win');
    else openModal(lines,'다음 스테이지',startStage,'win','로비로',toLobby)}}
  else{const dm=0;save.merit+=dm;save.best=Math.max(save.best,s+1);save.runs++;save.stage=save.runStart=0;resetRun();const dtp=defeatTips();persist();
   openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배',...dtp,'공훈·강화는 유지됩니다'],'다시 시작',newRun,'lose','로비로',()=>{newRun();ui.lobby={t:0}})}}
