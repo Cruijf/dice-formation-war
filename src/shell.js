@@ -622,7 +622,7 @@ let bigOff=0;
 function rbox(x,y,w,h,r,fill,stroke,lw){ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}ctx.restore()}
 function drawLobby(dt){const L=ui.lobby;if(!L)return;bigOff=1;try{drawLobby0(dt)}finally{bigOff=0}}
 function drawLobby0(dt){const L=ui.lobby;L.t+=dt;if(lbConf&&performance.now()-lbConfT>3000)lbConf=0;
- ctx.fillStyle='rgba(14,9,6,.95)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'lbbg');
+ lobbyBG(ctx,VW,VH,CX,PORT,L.t);hit(0,0,VW,VH,()=>true,'lbbg');
  const S=PORT?1.75:1.05,oy=VH/2,T=L.t;ctx.save();ctx.translate(CX,oy);ctx.scale(S,S);ctx.translate(-CX,-oy);
  const top=oy-178;txt('짭국지',CX,top+4,30,'#ffd040');tx('주사위로 병력을 모아 진형으로 싸우는 삼국지 도트 전술',CX,top+40,'#cdb98f','center',1,0);
  const bw=230,bh=40,bx=CX-bw/2;let by=top+66;const regs=[];
