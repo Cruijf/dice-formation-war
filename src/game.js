@@ -6,7 +6,7 @@ const TYPES={
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:3,3:5,4:2,5:1,6:3};// 기병>궁병 극병>검병 검병>창병 연노>극병 창병>기병 궁병>검병
 const LOSERS=f=>Object.keys(BEATS).filter(k=>BEATS[k]==f).map(Number);
-const TNAME={1:['기병','돌격기병','중갑기병','호표기'],2:['극병','중극병','정예극병','함진영'],3:['검병','도검병','방패검병','중방패검병'],4:['연노병','강노병','중노병','선등노병'],5:['창병','장창병','중장창병','근위창병'],6:['궁병','장궁병','명궁병','신궁병']},tnm=(f,t)=>TNAME[f][t||0],EVL=[3,6,9],evoOf=f=>{const L=((save.up&&save.up.atk[f])||0)+((endless&&endless.up&&endless.up[f])||0);return L>=EVL[2]?3:L>=EVL[1]?2:L>=EVL[0]?1:0};
+const TNAME={1:['기병','돌격기병','중갑기병','호표기'],2:['극병','중극병','정예극병','함진영'],3:['검병','도검병','방패검병','중방패검병'],4:['연노병','강노병','중노병','선등노병'],5:['창병','장창병','중장창병','근위창병'],6:['궁병','장궁병','명궁병','신궁병']},tnm=(f,t)=>TNAME[f][t||0],EVL=[3,6,9],evoOf=f=>{if(!promoOK())return 0;const L=((save.up&&save.up.atk[f])||0)+((endless&&endless.up&&endless.up[f])||0);return L>=EVL[2]?3:L>=EVL[1]?2:L>=EVL[0]?1:0};
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.rr)save.rr=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(endless&&endless.snap?Object.assign({},save,endless.snap):save))}catch(e){}};
@@ -118,7 +118,7 @@ function startStage(){if(typeof autoRoll!='undefined')autoRoll=false;
  usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr+(endless?0:save.rr||0):0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
- enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:endless?'무제한 런 · 보상 없음':'서기 '+st.yr+'년',sub2:st.ds,sub5:st.ds2,sub3:endless?'사용 가능 공훈 '+endless.left+' / '+endless.bud:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
+ enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:endless?'무제한 런 · 보상 없음':'서기 '+st.yr+'년',sub2:st.ds,sub5:st.ds2,sub3:endless?'사용 가능 공훈 '+endless.left+' / '+endless.bud:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};if(!endless&&!save.gdF&&save.stage>=3&&!save.gdSkip){save.gdF=1;try{persist()}catch(_){}openModal(['자유 플레이!','여기서부터는 별도 안내가 없어요.','','병사 구성, 진형, 필살 타이밍까지 모두 자유예요. 마음껏 시도해 보고 나만의 방법을 찾아보세요!'],'시작하기',()=>{},'win')}
  resetReels();lastLog='주사위 던지기를 눌러 주사위를 하나씩 던지고 병력을 모으세요.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
@@ -153,7 +153,8 @@ window.usedH=new Set();
 function pickHero(f,tier){const list=heroPool(f,tier,st);if(!list.length)return null;let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
 function addUnits(f){placeNew({f,n:f,tier:0})}
 // ===== 흡수: 같은 병사·같은 단계 2부대 → 한 단계 위 1부대 (천→가죽→구리→철) =====
-const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
+const promoOK=()=>!!(save.gdP||save.gdSkip||endless);
+const canAbsorb=(a,b)=>promoOK()&&a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
 function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
  parts.push({txt:'숙련 ★',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
@@ -581,4 +582,4 @@ function endBattle(win){
    else openModal(lines,'다음 스테이지',startStage,'win','로비로',toLobby)}}
  else{save.best=Math.max(save.best,s+1);const dtp=defeatTips();persist();
   const again=()=>startStage(),restart=()=>{save.runs++;save.stage=save.runStart=0;resetRun();persist();newRun()};
-  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배',...dtp,'이 스테이지를 다시하거나 처음부터 시작할 수 있어요. 처음부터 시작하면 주사위·보물이 초기화되고 공훈·강화는 유지돼요.'],'이 스테이지 다시하기',again,'lose','처음부터 시작',restart,'로비로',()=>{startStage();ui.lobby={t:0}})}}
+  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배',...dtp,'다시하기로 같은 스테이지에 다시 도전하거나, 처음부터 시작할 수 있어요. 처음부터 시작하면 주사위·보물이 초기화되고 공훈·강화는 유지돼요.'],'다시하기',again,'lose','처음부터 시작',restart,'로비로',()=>{startStage();ui.lobby={t:0}})}}

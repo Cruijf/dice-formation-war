@@ -1510,7 +1510,7 @@ const TYPES={
  4:{n:'연노병',iv:.9,sp:22,range:80,m:1.2},5:{n:'창병',iv:1.3,sp:22,reach:13,mel:1,m:2.4},6:{n:'궁병',iv:1.6,sp:22,range:125,m:1.2}};
 const BEATS={1:6,2:3,3:5,4:2,5:1,6:3};// 기병>궁병 극병>검병 검병>창병 연노>극병 창병>기병 궁병>검병
 const LOSERS=f=>Object.keys(BEATS).filter(k=>BEATS[k]==f).map(Number);
-const TNAME={1:['기병','돌격기병','중갑기병','호표기'],2:['극병','중극병','정예극병','함진영'],3:['검병','도검병','방패검병','중방패검병'],4:['연노병','강노병','중노병','선등노병'],5:['창병','장창병','중장창병','근위창병'],6:['궁병','장궁병','명궁병','신궁병']},tnm=(f,t)=>TNAME[f][t||0],EVL=[3,6,9],evoOf=f=>{const L=((save.up&&save.up.atk[f])||0)+((endless&&endless.up&&endless.up[f])||0);return L>=EVL[2]?3:L>=EVL[1]?2:L>=EVL[0]?1:0};
+const TNAME={1:['기병','돌격기병','중갑기병','호표기'],2:['극병','중극병','정예극병','함진영'],3:['검병','도검병','방패검병','중방패검병'],4:['연노병','강노병','중노병','선등노병'],5:['창병','장창병','중장창병','근위창병'],6:['궁병','장궁병','명궁병','신궁병']},tnm=(f,t)=>TNAME[f][t||0],EVL=[3,6,9],evoOf=f=>{if(!promoOK())return 0;const L=((save.up&&save.up.atk[f])||0)+((endless&&endless.up&&endless.up[f])||0);return L>=EVL[2]?3:L>=EVL[1]?2:L>=EVL[0]?1:0};
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.rr)save.rr=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(endless&&endless.snap?Object.assign({},save,endless.snap):save))}catch(e){}};
@@ -1622,7 +1622,7 @@ function startStage(){if(typeof autoRoll!='undefined')autoRoll=false;
  usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr+(endless?0:save.rr||0):0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
- enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:endless?'무제한 런 · 보상 없음':'서기 '+st.yr+'년',sub2:st.ds,sub5:st.ds2,sub3:endless?'사용 가능 공훈 '+endless.left+' / '+endless.bud:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
+ enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:endless?'무제한 런 · 보상 없음':'서기 '+st.yr+'년',sub2:st.ds,sub5:st.ds2,sub3:endless?'사용 가능 공훈 '+endless.left+' / '+endless.bud:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};if(!endless&&!save.gdF&&save.stage>=3&&!save.gdSkip){save.gdF=1;try{persist()}catch(_){}openModal(['자유 플레이!','여기서부터는 별도 안내가 없어요.','','병사 구성, 진형, 필살 타이밍까지 모두 자유예요. 마음껏 시도해 보고 나만의 방법을 찾아보세요!'],'시작하기',()=>{},'win')}
  resetReels();lastLog='주사위 던지기를 눌러 주사위를 하나씩 던지고 병력을 모으세요.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
@@ -1657,7 +1657,8 @@ window.usedH=new Set();
 function pickHero(f,tier){const list=heroPool(f,tier,st);if(!list.length)return null;let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
 function addUnits(f){placeNew({f,n:f,tier:0})}
 // ===== 흡수: 같은 병사·같은 단계 2부대 → 한 단계 위 1부대 (천→가죽→구리→철) =====
-const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
+const promoOK=()=>!!(save.gdP||save.gdSkip||endless);
+const canAbsorb=(a,b)=>promoOK()&&a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
 function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
  parts.push({txt:'숙련 ★',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
@@ -2085,7 +2086,7 @@ function endBattle(win){
    else openModal(lines,'다음 스테이지',startStage,'win','로비로',toLobby)}}
  else{save.best=Math.max(save.best,s+1);const dtp=defeatTips();persist();
   const again=()=>startStage(),restart=()=>{save.runs++;save.stage=save.runStart=0;resetRun();persist();newRun()};
-  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배',...dtp,'이 스테이지를 다시하거나 처음부터 시작할 수 있어요. 처음부터 시작하면 주사위·보물이 초기화되고 공훈·강화는 유지돼요.'],'이 스테이지 다시하기',again,'lose','처음부터 시작',restart,'로비로',()=>{startStage();ui.lobby={t:0}})}}
+  openModal(['원정 실패',st.k+' ('+(s+1)+'스테이지)에서 패배',...dtp,'다시하기로 같은 스테이지에 다시 도전하거나, 처음부터 시작할 수 있어요. 처음부터 시작하면 주사위·보물이 초기화되고 공훈·강화는 유지돼요.'],'다시하기',again,'lose','처음부터 시작',restart,'로비로',()=>{startStage();ui.lobby={t:0}})}}
 
 </script>
 <script>
@@ -3091,7 +3092,7 @@ window.GD=window.GD||{};
 function coachOpen(){if(save.gdM||ui.coach)return;ui.coach={step:0,t:0}}
 const CO_STEPS=[['① 공훈 상점','공훈은 보스를 쓰러뜨리면 얻는 영구 재화예요. 주사위를 늘리면 페어·트리플 장수가 나올 확률이 올라가요.','dice'],['② 병사 강화','강화 한 번에 공격·방어·체력이 함께 +10% 올라요. 한 번 올리면 패배해도 유지돼요.','rows'],['③ 원정 시작','준비가 끝나면 이 버튼으로 출발! 공훈이 모자라면 일단 시작해도 괜찮아요. 로비의 도움말에서 체험도 해 볼 수 있어요.','go']];
 function coachScr(r){const ox=(!PORT&&OFF)?Math.floor((CVW-800)/2):0;if(PORT&&REGP)return[REGP.dx+(r[0]-REGP.sx)*REGP.k,REGP.dy+(r[1]-REGP.sy)*REGP.k,r[2]*REGP.k,r[3]*REGP.k];return[r[0]+ox,r[1],r[2],r[3]]}
-function coachEnd(){ui.coach=null;save.gdM=1;try{persist()}catch(_){}sfx('pop')}
+function coachEnd(){ui.coach=null;save.gdM=1;if(save.tg)save.tg.SHOP=1;try{persist()}catch(_){}sfx('pop')}
 function coachTap(px,py){const C=ui.coach;if(!C)return;if(px>=VW-78&&px<=VW-6&&py>=6&&py<=32){coachEnd();return}if(C.t<.25)return;C.step++;C.t=0;sfx('tick',6);if(C.step>=CO_STEPS.length)coachEnd();else if(C.step==1)ui.tab='SHOP'}
 function drawCoach(dt){const C=ui.coach;if(!C)return;if(!ui.tab||!ui.prep){ui.coach=null;return}C.t+=dt;if(ui.tab!='SHOP')ui.tab='SHOP';
  const st_=CO_STEPS[C.step],r=GD[st_[2]];if(!r)return;const[x,y,w,h]=coachScr(r),pad=4;
@@ -3150,15 +3151,24 @@ function uUndo(){if(!editing()||!uHist.length){sfx('tick',2);return}const s=uHis
 // ===== UX: 탭 단계적 공개 · 상황 팁 · 패배 요약 =====
 const UXN={SHOP:'강화',RELIC:'보물',STAGE:'기록',FORM:'진형',CODEX:'도감'};
 const UXD={SHOP:'공훈으로 병사를 강화해요',RELIC:'보물을 장착해 능력을 높여요',STAGE:'원정 기록과 보스 지름길',FORM:'진형 효과와 적 전술을 봐요',CODEX:'만난 장수·보물이 기록돼요'};
-function uxInit(){if(save.gdR==null)save.gdR=((save.relics&&save.relics.length)||save.best>=4||save.runs>0)?1:0;if(save.tutP==null)save.tutP=save.tut?3:0;if(!save.ux){const old=save.best||save.runs||save.merit||save.unlock||(save.relics&&save.relics.length)||save.tut;save.ux=old?{all:1,nw:{}}:{nw:{}}}if(!save.ux.nw)save.ux.nw={}}
+function uxInit(){if(save.gdP==null)save.gdP=((save.tutP|0)>=2||save.tut||save.stage>=2||save.runs>0||save.best>=2||save.gdSkip)?1:0;if(save.gdR==null)save.gdR=((save.relics&&save.relics.length)||save.best>=4||save.runs>0)?1:0;if(save.tutP==null)save.tutP=save.tut?3:0;if(!save.ux){const old=save.best||save.runs||save.merit||save.unlock||(save.relics&&save.relics.length)||save.tut;save.ux=old?{all:1,nw:{}}:{nw:{}}}if(!save.ux.nw)save.ux.nw={};if(save.gdF==null)save.gdF=(save.best>=5||save.runs>0||save.stage>3)?1:0;if(!save.tg)save.tg=(save.ux.all||save.runs>0||save.best>=3)?{UNIT:1,SHOP:1,STAGE:1,RELIC:1,FORM:1,CODEX:1}:{}}
 const tabOn=id=>id=='UNIT'||endless||!save.ux||!!save.ux.all||!!save.ux[id];
 let uxToast=null;
+// 탭을 처음 열 때 한 번 보여주는 탭별 안내 (건너뛰기 선택 시 생략)
+const TABG={UNIT:['부대 탭','현재 가진 병사·장수 부대를 모아 볼 수 있어요.\n부대를 누르면 병사 종류, 승급 단계, 숙련도를 확인할 수 있어요.'],
+ FORM:['진형 탭','진형은 부대를 어떤 모양으로 세울지 정하는 전술이에요.\n진형마다 효과가 다르고, 적의 전술에 따라 잘 맞는 진형이 달라요.\n카드를 눌러 자세히 보세요.'],
+ CODEX:['도감 탭','만난 장수·보물·진형·시너지가 기록돼요.\n처음 발견할 때마다 모은 만큼 공훈 보상을 받아요.'],
+ RELIC:['보물 탭','보스와 상자에서 얻은 보물을 장착해 능력을 높여요.\n슬롯 수만큼만 장착할 수 있고, 슬롯은 공훈으로 늘릴 수 있어요.'],
+ STAGE:['기록 탭','지금까지의 진행과 보스 지름길을 볼 수 있어요.\n무제한 모드도 여기서 시작해요.'],
+ SHOP:['강화 탭','공훈으로 병사를 강화해요. 한 번에 공격·방어·체력이 함께 올라요.\n강화 Lv3·6·9에서 병사가 승급해 모습과 스킬이 바뀌어요.\n주사위·던지기 횟수도 여기서 늘려요(원정 시작 전에만).']};
+function tabGuide(){const id=ui.tab;if(!id||!TABG[id]||save.gdSkip||endless||!save.tg||save.tg[id]||ui.modal||ui.coach||ui.relic||ui.chest||ui.lobby||ui.help||ui.set||ui.conf||ui.duel||seq||ui.promo)return;
+ save.tg[id]=1;try{persist()}catch(_){}const g=TABG[id];openModal([g[0]+' 안내',...g[1].split('\n')],'확인',()=>{},'win')}
 function uxCond(id){switch(id){
  case'SHOP':return save.merit>0||save.runs>0;
  case'RELIC':return save.relics.length>0||save.equip.length>0||save.runs>0;
- case'FORM':return(mode=='edit'&&phase=='prep')||save.runs>0;
+ case'FORM':return save.stage>=1||save.runs>0;
  case'STAGE':return save.runs>0||save.unlock>0;
- case'CODEX':return save.runs>0||army.some(e=>e.hero&&!e.hero.guest)}return false}
+ case'CODEX':return save.runs>0||save.stage>=3}return false}
 function uxCheck(){if(!save.ux||save.ux.all||ui.lobby||endless)return;
  const nu=[];for(const id in UXN)if(!save.ux[id]&&uxCond(id)){save.ux[id]=1;save.ux.nw[id]=1;nu.push(id)}
  if(nu.length){try{persist()}catch(_){}sfx('chime');uxToast={t:0,txt:nu.length==1?'새 탭 · '+UXN[nu[0]]+' — '+UXD[nu[0]]:'새 탭 열림 · '+nu.map(i=>UXN[i]).join(' · ')}}
@@ -3167,7 +3177,8 @@ function uxCheck(){if(!save.ux||save.ux.all||ui.lobby||endless)return;
 // 첫 공훈·새 탭 강조: 해당 위치를 깜빡이는 테두리로 알려줌 (건너뛰기 선택 시 전부 생략)
 let SPC=null,spT=0;
 function spotBox(x,y,w,h){const a=.55+.45*Math.sin(performance.now()/130);ctx.save();ctx.strokeStyle='rgba(255,220,80,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.strokeStyle='rgba(20,10,0,.8)';ctx.lineWidth=1;ctx.strokeRect(x-2,y-2,w+4,h+4);ctx.restore()}
-function spotCur(){if(save.gdSkip||endless||ui.lobby||!save.ux||seq||ui.modal||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||ui.duel||tutCur())return null;
+function spotTabPending(){return!!(!save.gdSkip&&!endless&&save.ux&&!save.ux.all&&Object.keys(save.ux.nw).some(id=>save.ux.nw[id]&&tabOn(id)&&ui.tab!=id))}
+function spotCur(){if(save.gdSkip||endless||ui.lobby||!save.ux||seq||ui.modal||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach||ui.duel)return null;
  if(phase=='battle'&&!save.gdI&&storyIchiAvail())return{k:'ichi',txt:'반짝이는 일기토 버튼을 눌러 보세요'};
  if(phase!='prep'||banner)return null;
  if(save.merit>0&&!(save.sp&&save.sp.merit))return{k:'merit',txt:'공훈은 왼쪽 위에 표시돼요'};
@@ -3184,9 +3195,9 @@ function drawUx(dt){bigOff=1;try{
  SPC=spotCur();if(SPC&&SPC.k=='merit'){spT+=dt;if(spT>7){spT=0;save.sp=save.sp||{};save.sp.merit=1;try{persist()}catch(_){}SPC=null}}else spT=0;
  if(!s&&SPC){s=SPC.txt;col='#ffe890'}
  if(!s&&phase=='prep'&&!seq&&!banner&&!ui.lobby&&!ui.modal&&!ui.tab&&!ui.relic&&!ui.chest&&!ui.set&&!ui.conf&&!ui.help&&!ui.coach&&!tutCur()){const t=uxTip();if(t){s='팁 · '+t;col='#f4e6cc'}}
- if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),x=CX-w/2;
+ if(!s)return;const sc=PORT?2:1,hh=PORT?22:15,w=Math.min(VW-12,PIX.width(s,sc)+16),mx=PORT?CX:FX+W/2,x=mx-w/2;
  ctx.fillStyle='rgba(10,6,4,.72)';ctx.fillRect(Math.round(x),ty,Math.round(w),hh);ctx.fillStyle=uxToast?'#d4a040':'#6a5a42';ctx.fillRect(Math.round(x),ty+hh-1,Math.round(w),1);
- tx(s,CX,ty+(PORT?4:3),col,'center',sc,0)}finally{bigOff=0}}
+ tx(s,mx,ty+(PORT?4:3),col,'center',sc,0)}finally{bigOff=0}}
 // 패배 요약: 원인 한 줄 + 완곡한 방향 제안
 function defeatTips(){const T=['이런 방향은 어떨까요?'];
  const ec={};let et=0;for(const q of squads)if(q.side=='e'&&!q.hero){ec[q.f]=(ec[q.f]||0)+q.n;et+=q.n}
@@ -3430,7 +3441,8 @@ function cmdOK(){return (endless||save.stage>=2)&&squads.some(q=>q.side=='p'&&q.
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 // 모두 던지기: 남은 라운드를 주사위 전부 동시에 던져 자동 확정(다시 던지기 없음). 장수 컷신은 그대로 재생.
 let autoRoll=false,autoT=0;
-const canAuto=()=>phase=='prep'&&mode=='roll'&&!seq&&rd.stage=='throw'&&rd.idx==0&&rollsLeft>0&&!spinning()&&!(banner&&banner.hold)&&!ui.modal&&!ui.lobby;
+const autoOK=()=>!!(endless||save.gdSkip||save.stage>=1||(save.tutP|0)>=2);
+const canAuto=()=>autoOK()&&phase=='prep'&&mode=='roll'&&!seq&&rd.stage=='throw'&&rd.idx==0&&rollsLeft>0&&!spinning()&&!(banner&&banner.hold)&&!ui.modal&&!ui.lobby;
 function autoStart(){if(autoRoll){autoRoll=false;sfx('tick',2);return}if(!canAuto())return;if(deferBanner){deferBanner=null;ui.tab=null}autoRoll=true;autoT=0;lastLog='모두 던지기: 남은 횟수를 자동으로 던져요.\n(다시 던지기는 쓰지 않아요)';sfx('pop')}
 function autoTick(dt){if(!autoRoll)return;if(phase!='prep'||mode!='roll'||ui.modal||ui.lobby||ui.help){autoRoll=false;return}
  if(seq||spinning()||(banner&&banner.hold)||ui.chest||ui.relic)return;
@@ -3722,6 +3734,7 @@ function renderField(t,dt){
      const CC=c.col=='r'?['#3a1408','#7a3a1c','#5a2412','#f0a070','#ffe0d0']:c.col=='y'?['#2a1c04','#8a6a20','#5a4210','#ffd870','#fff0c0']:c.col=='b'?['#08122a','#2c4a8a','#1a2e5a','#90b0ff','#dbe6ff']:['#08180c','#2c6a3c','#1a4426','#9af0a0','#d8ffd8'];ctx.fillStyle=CC[0];ctx.fillRect(cx-1,ry-1,w_+2,14);ctx.fillStyle=on?CC[1]:CC[2];ctx.fillRect(cx,ry,w_,12);ctx.fillStyle=CC[3];ctx.fillRect(cx,ry,w_,1);ctx.fillRect(cx,ry+11,w_,1);
      if(c.rb){const tt=performance.now()/22,hu=o=>'hsl('+((tt+o)%360|0)+',90%,'+(o<0?60:62)+'%)';ctx.fillStyle='#14102a';ctx.fillRect(cx,ry,w_,12);for(let u=0;u<w_;u+=2){ctx.fillStyle=hu(u*5);ctx.fillRect(cx+u,ry,2,1);ctx.fillRect(cx+u,ry+11,2,1)}ctx.fillStyle=hu(0);ctx.fillRect(cx,ry,1,12);ctx.fillStyle=hu(w_*5);ctx.fillRect(cx+w_-1,ry,1,12);let ox=cx+4;for(const ch of c.c){tx(ch,ox,ry+2,'hsl('+(Math.floor((tt*1.5+(ox-cx)*14)/30)%12*30)+',95%,72%)','left',1,0);ox+=PIX.width(ch,1)+1}}else
      tx(c.c,cx+4,ry+2,CC[4],'left',1,0);hit(FX+cx,FY+ry,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3}
+    if(lab=='적'){const tc_=tutCur();if(tc_&&tc_.hl=='enemy'){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/200);ctx.strokeStyle='#ffd040';ctx.lineWidth=2;ctx.strokeRect(x0-3,cy-3,mw+6,rows*14+4);ctx.restore()}}
     cy+=rows*14+4}
    SYA=tipI>=0?chips[tipI]:null;
    if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+2;const TB=chips[tipI].col=='r'?['#3a1408','#4a2010']:chips[tipI].col=='y'?['#2a1c04','#4a3410']:chips[tipI].col=='b'?['#08122a','#14224a']:['#08180c','#143a20'];ctx.fillStyle=TB[0];ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle=TB[1];ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
@@ -3751,12 +3764,13 @@ const TUT=[
  {pg:1,ph:0,t:'주사위 판',m:'던진 주사위가 여기에 놓여요.\n주사위 3은 검병이고, 검병은 3명이 한 부대가 돼요.\n1 기병 · 2 극병 · 3 검병\n4 연노병 · 5 창병 · 6 궁병',hl:'tray'},
  {pg:1,ph:0,t:'던지기',m:'버튼을 눌러 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요'},
  {pg:1,ph:0,t:'던지기 결과',m:'나온 눈의 병사 부대가 합류해요. 남은 주사위 수만큼 던져요.',hl:'tray',when:()=>!spinning()&&(rd.stage=='hold'||army.length>0)},
- {pg:2,ph:0,t:'모두 던지기',m:'던지기가 번거로우면 모두 던지기로 남은 횟수를 한 번에 던져요(다시 던지기는 쓰지 않아요). 병력이 충분하면 던지기 건너뛰기로 바로 배치할 수도 있어요.',hl:'auto',when:()=>idle()},
- {pg:3,ph:0,t:'장수 등장!',m:'3스테이지부터는 주사위를 3개 던져요. 같은 눈이 3개 나오면 트리플! 병사 대신 강한 장수가 합류해요. 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
+ {pg:2,ph:0,t:'병사 승급',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오르면 병사 테두리와 빛이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 병사의 모습이 바뀌는 승급은 공훈으로 강화해서 해요. 이번 스테이지부터 합치기가 열려요.',hl:'tray',setP:1,when:()=>idle()},
+ {pg:2,ph:0,t:'모두 던지기',m:'여기서부터 모두 던지기가 열려요! 던지기가 번거로우면 모두 던지기로 남은 횟수를 한 번에 던져요(다시 던지기는 쓰지 않아요). 병력이 충분하면 던지기 건너뛰기로 바로 배치할 수도 있어요.',hl:'auto',when:()=>idle()},
+ {pg:3,ph:0,t:'장수 등장!',m:'주사위를 2개 이상 가지고 있을 때 같은 숫자가 나오면 장수가 등장해요! 세 개가 모두 같으면 트리플로 더 강한 S급 장수가 나와요. 체험용으로 주사위 3개를 드릴게요. 던져 보세요!',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
  {pg:3,ph:0,t:'다시 던지기',m:'마음에 안 드는 주사위를 눌러 고른 뒤 다시 던지기로 바꿀 수 있어요(횟수 제한). 마음에 들면 확정을 누르세요.',hl:'tray',when:()=>rd.stage=='hold'&&!spinning()},
  {pg:1,ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병사는 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
- {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오를수록 병사 테두리와 빛이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 합쳐 둔 부대가 칸도 덜 차지해요. 병사의 모습이 바뀌는 승급는 공훈 강화 레벨로 해요.',hl:'hud'},
- {pg:2,ph:1,t:'적 정보',m:'위쪽 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'hud'},
+ {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요. 합쳐 둔 부대는 칸도 덜 차지하고 훨씬 강해요. 같은 병사가 나오면 꼭 합쳐 보세요.',hl:'hud'},
+ {pg:2,ph:1,t:'적 정보',m:'강조된 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'enemy'},
  {pg:2,ph:1,t:'병사 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병사에 강한 병사를 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
  {pg:2,ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
  {pg:3,ph:1,t:'시너지',m:'아래 "아군" 줄은 발동 중인 시너지와 보물 효과예요. 같은 병사 부대를 3개 이상 모으거나, 근접과 원거리를 함께 쓰면 켜져요. 칩을 눌러 확인하세요.',hl:'hud'},
@@ -3767,8 +3781,8 @@ const TUT=[
 let tutI=0,tutForce=0;
 const tutPg=()=>{if(endless)return 9;if(tutForce)return 0;const p=save.tutP|0;return p>=3?9:save.stage>=p?p+1:9};
 function tutReplay(){save.tut=0;save.tutP=0;tutI=0;tutForce=1;try{persist()}catch(_){}}
-const tutOK=()=>!(ui.lobby||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach)&&tutPg()<9;
-function tutEnd(all){const p=tutPg(),f=tutForce;tutForce=0;save.tutP=(all||f)?3:Math.max(save.tutP|0,p);if(save.tutP>=3)save.tut=1;tutI=0;try{persist()}catch(_){}}
+const tutOK=()=>!(ui.lobby||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach)&&tutPg()<9&&!spotTabPending();
+function tutEnd(all){const p=tutPg(),f=tutForce;tutForce=0;save.tutP=(all||f)?3:Math.max(save.tutP|0,p);if(!f&&save.tutP>=2)save.gdP=1;if(save.tutP>=3)save.tut=1;tutI=0;try{persist()}catch(_){}}
 const tutLast=c=>c.last&&(!tutForce||c===TUT[TUT.length-1]);
 function tutCur(){if(!tutOK())return null;
  const P=phase=='battle'?(result?-1:2):phase!='prep'?-1:mode=='roll'?0:1,cp=tutPg();
@@ -3788,9 +3802,9 @@ function drawTut(){const c=tutCur();if(!c)return;
  if(tg){ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg.x-3,tg.y-3,tg.w+6,tg.h+6);ctx.restore()}
  tutBox(c,0)}
 function tutSkipAsk(){if(tutForce){tutEnd(1);return}openModal(['모든 내용을 숙지하고 있다면 건너뛰기 하세요.','건너뛰면 이후 스테이지별 안내(진형·장수·필살·일기토·보물·공훈 등)도 모두 나오지 않아요. 도움말에서 다시 볼 수 있어요.'],'건너뛰기',()=>{tutEnd(1);save.gdSkip=1;save.gdR=1;save.gdM=1;save.gdI=1;try{persist()}catch(_){}ui.coach=null},'info','계속 보기',()=>{})}
-function tutBox(c,low){
+function tutBox(c,low){if(c.setP&&!save.gdP&&!tutForce){save.gdP=1;try{persist()}catch(_){}}
  const TL_=TUT.filter(x=>tutForce||x.pg==c.pg),n=TL_.length,msg=c.m,K=PORT?1.5:1,bw=Math.min(PORT?520:320,VX1-VX0-16),bx=(low?CVW/2:FX+(VX0+VX1)/2)-bw/2,rw=PORT?96:62,ln=wrapK(msg,(bw-16)/K).slice(0,PORT?6:5),hint=c.hint?1:0,lh=Math.round(13*K),bsc=PORT?1.5:1;
- const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:FY+32;
+ const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:c.hl=='enemy'?FY+100:FY+32;
  bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
  tx((TL_.indexOf(c)+1)+'/'+n+'  '+c.t,bx+8,by+(PORT?8:5),'#8a4a10','left',PORT?2.25:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?46:22)+i*lh,'#3b2414','left',bsc,0));
  btn(bx+bw-rw-4,by+4,rw,PORT?34:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutSkipAsk()},'tutSkip',null,bsc);
@@ -3837,7 +3851,7 @@ function drawTabs(){
  if(!PORT)TABS.filter(t=>tabOn(t[0])).forEach(([id,ic],i)=>{const act=ui.tab==id,x=act?764:769,y=58+i*38,w=act?30:25;bev(ctx,x,y,w,34,act?'#8c643c':'#5c4028',act?'#d4a474':'#855e3c','#382414','#140e0a');
   if(act){ctx.fillStyle='#ffd868';ctx.fillRect(x+2,y+3,2,28)}
   ctx.drawImage(PS[ic],x+(act?9:5),y+4);tx(TABN[id]||'',x+(act?18:12),y+20,act?'#fff4d8':'#e8d0a8','center',1,0);
-  if(SPC&&SPC.id==id&&!act)spotBox(x-3,y-3,w+6,40);
+  if(SPC&&SPC.id==id&&!act){spotBox(x-3,y-3,w+6,40);const s_='새 탭! 눌러 보세요',bw_=PIX.width(s_,1)+14,bx_=x-bw_-12,by_=y+8;ctx.fillStyle='rgba(20,12,4,.94)';ctx.fillRect(bx_,by_,bw_,18);ctx.fillStyle='#ffd040';ctx.fillRect(bx_,by_,bw_,1);ctx.fillRect(bx_,by_+17,bw_,1);ctx.fillRect(bx_,by_,1,18);ctx.fillRect(bx_+bw_-1,by_,1,18);ctx.beginPath();ctx.moveTo(bx_+bw_,by_+4);ctx.lineTo(bx_+bw_+8,by_+9);ctx.lineTo(bx_+bw_,by_+14);ctx.closePath();ctx.fill();tx(s_,bx_+7,by_+5,'#ffe890','left',1,0)}
   if(save.ux&&save.ux.nw[id]&&!act&&Math.floor(performance.now()/450)%2){ctx.fillStyle='#e03828';ctx.fillRect(x+w-8,y+1,7,7);ctx.fillStyle='#fff';ctx.fillRect(x+w-6,y+3,3,3)}
   hit(x,y,w,34,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)});
  if(ui.tab){drawPopup();if(ui.prep)drawPrepBar()}else ui.prep=false}
@@ -4076,7 +4090,7 @@ function renderLand(t,dt){
  if(!PORT)tx((/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+(endless?'':' ('+st.yr+')'),CX,38,'#3b2414','center',1,0);
  if(!PORT)drawBench();drawTabs()}
 function renderOver(t,dt){
- THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();promoUpd();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawPromo(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
+ THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();promoUpd();tabGuide();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawPromo(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 세로·와이드 레이아웃 ----------
 const TABL=[['UNIT','tab_UNIT',0,0,1],['SHOP','tab_SHOP',1,0,1],['STAGE','tab_BAG',0,1,1],['RELIC','tab_REL',1,1,1],['FORM','tab_DEF',0,2,2],['CODEX','tab_DEX',1,2,1]];
 // 확대창: 보이는 가로 범위 [a,b]에 맞춰 배치 구역·진영 열 위치를 조정(가로 화면은 원래 값)
@@ -4150,7 +4164,7 @@ function drawTabsP(){const L=AB,gp=3,TL=TABL.filter(t=>tabOn(t[0])),w=Math.floor
   if(act){ctx.fillStyle='#ffd868';ctx.fillRect(x+3,y+3,w-6,3)}
   const im=PS[icn],iw=im.width*2,lw=PIX.width(TABN[id],2),tw=iw+4+lw,x0=x+Math.round((w-tw)/2);
   ctx.drawImage(im,x0,y+Math.round((h-im.height*2)/2),iw,im.height*2);tx(TABN[id],x0+iw+4,y+Math.round(h/2)-11,act?'#fff4d8':'#e8d0a8','left',2);
-  if(SPC&&SPC.id==id&&!act)spotBox(x-3,y-3,w+6,h+6);
+  if(SPC&&SPC.id==id&&!act){spotBox(x-3,y-3,w+6,h+6);const s_='새 탭! 눌러 보세요',bw_=PIX.width(s_,2)+20,bx_=Math.max(4,Math.min(CVW-bw_-4,x+w/2-bw_/2)),by_=y-34;ctx.fillStyle='rgba(20,12,4,.94)';ctx.fillRect(bx_,by_,bw_,28);ctx.fillStyle='#ffd040';ctx.fillRect(bx_,by_,bw_,2);ctx.fillRect(bx_,by_+26,bw_,2);ctx.fillRect(bx_,by_,2,28);ctx.fillRect(bx_+bw_-2,by_,2,28);const ax_=Math.round(x+w/2);ctx.beginPath();ctx.moveTo(ax_-8,by_+28);ctx.lineTo(ax_+8,by_+28);ctx.lineTo(ax_,by_+38);ctx.closePath();ctx.fill();tx(s_,bx_+10,by_+7,'#ffe890','left',2,0)}
   if(save.ux&&save.ux.nw[id]&&!act&&Math.floor(performance.now()/450)%2){ctx.fillStyle='#e03828';ctx.fillRect(x+w-12,y+2,9,9);ctx.fillStyle='#fff';ctx.fillRect(x+w-9,y+4,3,5)}
   hitN(x,y,w,h,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)})}
 // 하단 고정 행동 바: 던지기 / 배치(진형·자동·전투 개시) / 전투(필살)

@@ -93,7 +93,8 @@ function cmdOK(){return (endless||save.stage>=2)&&squads.some(q=>q.side=='p'&&q.
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 // 모두 던지기: 남은 라운드를 주사위 전부 동시에 던져 자동 확정(다시 던지기 없음). 장수 컷신은 그대로 재생.
 let autoRoll=false,autoT=0;
-const canAuto=()=>phase=='prep'&&mode=='roll'&&!seq&&rd.stage=='throw'&&rd.idx==0&&rollsLeft>0&&!spinning()&&!(banner&&banner.hold)&&!ui.modal&&!ui.lobby;
+const autoOK=()=>!!(endless||save.gdSkip||save.stage>=1||(save.tutP|0)>=2);
+const canAuto=()=>autoOK()&&phase=='prep'&&mode=='roll'&&!seq&&rd.stage=='throw'&&rd.idx==0&&rollsLeft>0&&!spinning()&&!(banner&&banner.hold)&&!ui.modal&&!ui.lobby;
 function autoStart(){if(autoRoll){autoRoll=false;sfx('tick',2);return}if(!canAuto())return;if(deferBanner){deferBanner=null;ui.tab=null}autoRoll=true;autoT=0;lastLog='모두 던지기: 남은 횟수를 자동으로 던져요.\n(다시 던지기는 쓰지 않아요)';sfx('pop')}
 function autoTick(dt){if(!autoRoll)return;if(phase!='prep'||mode!='roll'||ui.modal||ui.lobby||ui.help){autoRoll=false;return}
  if(seq||spinning()||(banner&&banner.hold)||ui.chest||ui.relic)return;
@@ -385,6 +386,7 @@ function renderField(t,dt){
      const CC=c.col=='r'?['#3a1408','#7a3a1c','#5a2412','#f0a070','#ffe0d0']:c.col=='y'?['#2a1c04','#8a6a20','#5a4210','#ffd870','#fff0c0']:c.col=='b'?['#08122a','#2c4a8a','#1a2e5a','#90b0ff','#dbe6ff']:['#08180c','#2c6a3c','#1a4426','#9af0a0','#d8ffd8'];ctx.fillStyle=CC[0];ctx.fillRect(cx-1,ry-1,w_+2,14);ctx.fillStyle=on?CC[1]:CC[2];ctx.fillRect(cx,ry,w_,12);ctx.fillStyle=CC[3];ctx.fillRect(cx,ry,w_,1);ctx.fillRect(cx,ry+11,w_,1);
      if(c.rb){const tt=performance.now()/22,hu=o=>'hsl('+((tt+o)%360|0)+',90%,'+(o<0?60:62)+'%)';ctx.fillStyle='#14102a';ctx.fillRect(cx,ry,w_,12);for(let u=0;u<w_;u+=2){ctx.fillStyle=hu(u*5);ctx.fillRect(cx+u,ry,2,1);ctx.fillRect(cx+u,ry+11,2,1)}ctx.fillStyle=hu(0);ctx.fillRect(cx,ry,1,12);ctx.fillStyle=hu(w_*5);ctx.fillRect(cx+w_-1,ry,1,12);let ox=cx+4;for(const ch of c.c){tx(ch,ox,ry+2,'hsl('+(Math.floor((tt*1.5+(ox-cx)*14)/30)%12*30)+',95%,72%)','left',1,0);ox+=PIX.width(ch,1)+1}}else
      tx(c.c,cx+4,ry+2,CC[4],'left',1,0);hit(FX+cx,FY+ry,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3}
+    if(lab=='적'){const tc_=tutCur();if(tc_&&tc_.hl=='enemy'){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/200);ctx.strokeStyle='#ffd040';ctx.lineWidth=2;ctx.strokeRect(x0-3,cy-3,mw+6,rows*14+4);ctx.restore()}}
     cy+=rows*14+4}
    SYA=tipI>=0?chips[tipI]:null;
    if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+2;const TB=chips[tipI].col=='r'?['#3a1408','#4a2010']:chips[tipI].col=='y'?['#2a1c04','#4a3410']:chips[tipI].col=='b'?['#08122a','#14224a']:['#08180c','#143a20'];ctx.fillStyle=TB[0];ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle=TB[1];ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
@@ -414,12 +416,13 @@ const TUT=[
  {pg:1,ph:0,t:'주사위 판',m:'던진 주사위가 여기에 놓여요.\n주사위 3은 검병이고, 검병은 3명이 한 부대가 돼요.\n1 기병 · 2 극병 · 3 검병\n4 연노병 · 5 창병 · 6 궁병',hl:'tray'},
  {pg:1,ph:0,t:'던지기',m:'버튼을 눌러 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요'},
  {pg:1,ph:0,t:'던지기 결과',m:'나온 눈의 병사 부대가 합류해요. 남은 주사위 수만큼 던져요.',hl:'tray',when:()=>!spinning()&&(rd.stage=='hold'||army.length>0)},
- {pg:2,ph:0,t:'모두 던지기',m:'던지기가 번거로우면 모두 던지기로 남은 횟수를 한 번에 던져요(다시 던지기는 쓰지 않아요). 병력이 충분하면 던지기 건너뛰기로 바로 배치할 수도 있어요.',hl:'auto',when:()=>idle()},
- {pg:3,ph:0,t:'장수 등장!',m:'3스테이지부터는 주사위를 3개 던져요. 같은 눈이 3개 나오면 트리플! 병사 대신 강한 장수가 합류해요. 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
+ {pg:2,ph:0,t:'병사 승급',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오르면 병사 테두리와 빛이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 병사의 모습이 바뀌는 승급은 공훈으로 강화해서 해요. 이번 스테이지부터 합치기가 열려요.',hl:'tray',setP:1,when:()=>idle()},
+ {pg:2,ph:0,t:'모두 던지기',m:'여기서부터 모두 던지기가 열려요! 던지기가 번거로우면 모두 던지기로 남은 횟수를 한 번에 던져요(다시 던지기는 쓰지 않아요). 병력이 충분하면 던지기 건너뛰기로 바로 배치할 수도 있어요.',hl:'auto',when:()=>idle()},
+ {pg:3,ph:0,t:'장수 등장!',m:'주사위를 2개 이상 가지고 있을 때 같은 숫자가 나오면 장수가 등장해요! 세 개가 모두 같으면 트리플로 더 강한 S급 장수가 나와요. 체험용으로 주사위 3개를 드릴게요. 던져 보세요!',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
  {pg:3,ph:0,t:'다시 던지기',m:'마음에 안 드는 주사위를 눌러 고른 뒤 다시 던지기로 바꿀 수 있어요(횟수 제한). 마음에 들면 확정을 누르세요.',hl:'tray',when:()=>rd.stage=='hold'&&!spinning()},
  {pg:1,ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병사는 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
- {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오를수록 병사 테두리와 빛이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 합쳐 둔 부대가 칸도 덜 차지해요. 병사의 모습이 바뀌는 승급는 공훈 강화 레벨로 해요.',hl:'hud'},
- {pg:2,ph:1,t:'적 정보',m:'위쪽 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'hud'},
+ {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요. 합쳐 둔 부대는 칸도 덜 차지하고 훨씬 강해요. 같은 병사가 나오면 꼭 합쳐 보세요.',hl:'hud'},
+ {pg:2,ph:1,t:'적 정보',m:'강조된 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'enemy'},
  {pg:2,ph:1,t:'병사 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병사에 강한 병사를 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
  {pg:2,ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
  {pg:3,ph:1,t:'시너지',m:'아래 "아군" 줄은 발동 중인 시너지와 보물 효과예요. 같은 병사 부대를 3개 이상 모으거나, 근접과 원거리를 함께 쓰면 켜져요. 칩을 눌러 확인하세요.',hl:'hud'},
@@ -430,8 +433,8 @@ const TUT=[
 let tutI=0,tutForce=0;
 const tutPg=()=>{if(endless)return 9;if(tutForce)return 0;const p=save.tutP|0;return p>=3?9:save.stage>=p?p+1:9};
 function tutReplay(){save.tut=0;save.tutP=0;tutI=0;tutForce=1;try{persist()}catch(_){}}
-const tutOK=()=>!(ui.lobby||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach)&&tutPg()<9;
-function tutEnd(all){const p=tutPg(),f=tutForce;tutForce=0;save.tutP=(all||f)?3:Math.max(save.tutP|0,p);if(save.tutP>=3)save.tut=1;tutI=0;try{persist()}catch(_){}}
+const tutOK=()=>!(ui.lobby||banner||seq||ui.modal||ui.tab||ui.relic||ui.chest||ui.set||ui.conf||ui.help||ui.coach)&&tutPg()<9&&!spotTabPending();
+function tutEnd(all){const p=tutPg(),f=tutForce;tutForce=0;save.tutP=(all||f)?3:Math.max(save.tutP|0,p);if(!f&&save.tutP>=2)save.gdP=1;if(save.tutP>=3)save.tut=1;tutI=0;try{persist()}catch(_){}}
 const tutLast=c=>c.last&&(!tutForce||c===TUT[TUT.length-1]);
 function tutCur(){if(!tutOK())return null;
  const P=phase=='battle'?(result?-1:2):phase!='prep'?-1:mode=='roll'?0:1,cp=tutPg();
@@ -451,9 +454,9 @@ function drawTut(){const c=tutCur();if(!c)return;
  if(tg){ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg.x-3,tg.y-3,tg.w+6,tg.h+6);ctx.restore()}
  tutBox(c,0)}
 function tutSkipAsk(){if(tutForce){tutEnd(1);return}openModal(['모든 내용을 숙지하고 있다면 건너뛰기 하세요.','건너뛰면 이후 스테이지별 안내(진형·장수·필살·일기토·보물·공훈 등)도 모두 나오지 않아요. 도움말에서 다시 볼 수 있어요.'],'건너뛰기',()=>{tutEnd(1);save.gdSkip=1;save.gdR=1;save.gdM=1;save.gdI=1;try{persist()}catch(_){}ui.coach=null},'info','계속 보기',()=>{})}
-function tutBox(c,low){
+function tutBox(c,low){if(c.setP&&!save.gdP&&!tutForce){save.gdP=1;try{persist()}catch(_){}}
  const TL_=TUT.filter(x=>tutForce||x.pg==c.pg),n=TL_.length,msg=c.m,K=PORT?1.5:1,bw=Math.min(PORT?520:320,VX1-VX0-16),bx=(low?CVW/2:FX+(VX0+VX1)/2)-bw/2,rw=PORT?96:62,ln=wrapK(msg,(bw-16)/K).slice(0,PORT?6:5),hint=c.hint?1:0,lh=Math.round(13*K),bsc=PORT?1.5:1;
- const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:FY+32;
+ const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:c.hl=='enemy'?FY+100:FY+32;
  bev(ctx,bx,by,bw,bh,'#ffe9b0','#fff6d8','#a8741c','#3b2414');
  tx((TL_.indexOf(c)+1)+'/'+n+'  '+c.t,bx+8,by+(PORT?8:5),'#8a4a10','left',PORT?2.25:1,0);ln.forEach((l,i)=>tx(l,bx+8,by+(PORT?46:22)+i*lh,'#3b2414','left',bsc,0));
  btn(bx+bw-rw-4,by+4,rw,PORT?34:13,'건너뛰기','#6a5a48','#8a7a62','#3b2414',true,()=>{tutSkipAsk()},'tutSkip',null,bsc);
@@ -500,7 +503,7 @@ function drawTabs(){
  if(!PORT)TABS.filter(t=>tabOn(t[0])).forEach(([id,ic],i)=>{const act=ui.tab==id,x=act?764:769,y=58+i*38,w=act?30:25;bev(ctx,x,y,w,34,act?'#8c643c':'#5c4028',act?'#d4a474':'#855e3c','#382414','#140e0a');
   if(act){ctx.fillStyle='#ffd868';ctx.fillRect(x+2,y+3,2,28)}
   ctx.drawImage(PS[ic],x+(act?9:5),y+4);tx(TABN[id]||'',x+(act?18:12),y+20,act?'#fff4d8':'#e8d0a8','center',1,0);
-  if(SPC&&SPC.id==id&&!act)spotBox(x-3,y-3,w+6,40);
+  if(SPC&&SPC.id==id&&!act){spotBox(x-3,y-3,w+6,40);const s_='새 탭! 눌러 보세요',bw_=PIX.width(s_,1)+14,bx_=x-bw_-12,by_=y+8;ctx.fillStyle='rgba(20,12,4,.94)';ctx.fillRect(bx_,by_,bw_,18);ctx.fillStyle='#ffd040';ctx.fillRect(bx_,by_,bw_,1);ctx.fillRect(bx_,by_+17,bw_,1);ctx.fillRect(bx_,by_,1,18);ctx.fillRect(bx_+bw_-1,by_,1,18);ctx.beginPath();ctx.moveTo(bx_+bw_,by_+4);ctx.lineTo(bx_+bw_+8,by_+9);ctx.lineTo(bx_+bw_,by_+14);ctx.closePath();ctx.fill();tx(s_,bx_+7,by_+5,'#ffe890','left',1,0)}
   if(save.ux&&save.ux.nw[id]&&!act&&Math.floor(performance.now()/450)%2){ctx.fillStyle='#e03828';ctx.fillRect(x+w-8,y+1,7,7);ctx.fillStyle='#fff';ctx.fillRect(x+w-6,y+3,3,3)}
   hit(x,y,w,34,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)});
  if(ui.tab){drawPopup();if(ui.prep)drawPrepBar()}else ui.prep=false}
@@ -739,7 +742,7 @@ function renderLand(t,dt){
  if(!PORT)tx((/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+(endless?'':' ('+st.yr+')'),CX,38,'#3b2414','center',1,0);
  if(!PORT)drawBench();drawTabs()}
 function renderOver(t,dt){
- THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();promoUpd();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawPromo(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
+ THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();promoUpd();tabGuide();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawPromo(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 세로·와이드 레이아웃 ----------
 const TABL=[['UNIT','tab_UNIT',0,0,1],['SHOP','tab_SHOP',1,0,1],['STAGE','tab_BAG',0,1,1],['RELIC','tab_REL',1,1,1],['FORM','tab_DEF',0,2,2],['CODEX','tab_DEX',1,2,1]];
 // 확대창: 보이는 가로 범위 [a,b]에 맞춰 배치 구역·진영 열 위치를 조정(가로 화면은 원래 값)
@@ -813,7 +816,7 @@ function drawTabsP(){const L=AB,gp=3,TL=TABL.filter(t=>tabOn(t[0])),w=Math.floor
   if(act){ctx.fillStyle='#ffd868';ctx.fillRect(x+3,y+3,w-6,3)}
   const im=PS[icn],iw=im.width*2,lw=PIX.width(TABN[id],2),tw=iw+4+lw,x0=x+Math.round((w-tw)/2);
   ctx.drawImage(im,x0,y+Math.round((h-im.height*2)/2),iw,im.height*2);tx(TABN[id],x0+iw+4,y+Math.round(h/2)-11,act?'#fff4d8':'#e8d0a8','left',2);
-  if(SPC&&SPC.id==id&&!act)spotBox(x-3,y-3,w+6,h+6);
+  if(SPC&&SPC.id==id&&!act){spotBox(x-3,y-3,w+6,h+6);const s_='새 탭! 눌러 보세요',bw_=PIX.width(s_,2)+20,bx_=Math.max(4,Math.min(CVW-bw_-4,x+w/2-bw_/2)),by_=y-34;ctx.fillStyle='rgba(20,12,4,.94)';ctx.fillRect(bx_,by_,bw_,28);ctx.fillStyle='#ffd040';ctx.fillRect(bx_,by_,bw_,2);ctx.fillRect(bx_,by_+26,bw_,2);ctx.fillRect(bx_,by_,2,28);ctx.fillRect(bx_+bw_-2,by_,2,28);const ax_=Math.round(x+w/2);ctx.beginPath();ctx.moveTo(ax_-8,by_+28);ctx.lineTo(ax_+8,by_+28);ctx.lineTo(ax_,by_+38);ctx.closePath();ctx.fill();tx(s_,bx_+10,by_+7,'#ffe890','left',2,0)}
   if(save.ux&&save.ux.nw[id]&&!act&&Math.floor(performance.now()/450)%2){ctx.fillStyle='#e03828';ctx.fillRect(x+w-12,y+2,9,9);ctx.fillStyle='#fff';ctx.fillRect(x+w-9,y+4,3,5)}
   hitN(x,y,w,h,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)})}
 // 하단 고정 행동 바: 던지기 / 배치(진형·자동·전투 개시) / 전투(필살)

@@ -110,7 +110,7 @@ window.GD=window.GD||{};
 function coachOpen(){if(save.gdM||ui.coach)return;ui.coach={step:0,t:0}}
 const CO_STEPS=[['① 공훈 상점','공훈은 보스를 쓰러뜨리면 얻는 영구 재화예요. 주사위를 늘리면 페어·트리플 장수가 나올 확률이 올라가요.','dice'],['② 병사 강화','강화 한 번에 공격·방어·체력이 함께 +10% 올라요. 한 번 올리면 패배해도 유지돼요.','rows'],['③ 원정 시작','준비가 끝나면 이 버튼으로 출발! 공훈이 모자라면 일단 시작해도 괜찮아요. 로비의 도움말에서 체험도 해 볼 수 있어요.','go']];
 function coachScr(r){const ox=(!PORT&&OFF)?Math.floor((CVW-800)/2):0;if(PORT&&REGP)return[REGP.dx+(r[0]-REGP.sx)*REGP.k,REGP.dy+(r[1]-REGP.sy)*REGP.k,r[2]*REGP.k,r[3]*REGP.k];return[r[0]+ox,r[1],r[2],r[3]]}
-function coachEnd(){ui.coach=null;save.gdM=1;try{persist()}catch(_){}sfx('pop')}
+function coachEnd(){ui.coach=null;save.gdM=1;if(save.tg)save.tg.SHOP=1;try{persist()}catch(_){}sfx('pop')}
 function coachTap(px,py){const C=ui.coach;if(!C)return;if(px>=VW-78&&px<=VW-6&&py>=6&&py<=32){coachEnd();return}if(C.t<.25)return;C.step++;C.t=0;sfx('tick',6);if(C.step>=CO_STEPS.length)coachEnd();else if(C.step==1)ui.tab='SHOP'}
 function drawCoach(dt){const C=ui.coach;if(!C)return;if(!ui.tab||!ui.prep){ui.coach=null;return}C.t+=dt;if(ui.tab!='SHOP')ui.tab='SHOP';
  const st_=CO_STEPS[C.step],r=GD[st_[2]];if(!r)return;const[x,y,w,h]=coachScr(r),pad=4;
