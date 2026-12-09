@@ -2070,7 +2070,7 @@ function endBattle(win){
   if(s>=STAGES.length-1){save.runs++;save.stage=save.runStart=0;resetRun();persist();openModal(['원정 완료!','모든 스테이지 클리어','공훈 +'+reward,'주사위·보물은 초기화됩니다'],'다시 시작',newRun,'win','로비로',()=>{newRun();ui.lobby={t:0}})}
   else{save.stage++;const loot=boss?null:chestRoll()?chestLoot(s):null;persist();
    const opts=[];if(boss){const ex=[...save.relics];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}}
-   const toLobby=()=>{startStage();ui.lobby={t:0}},ask=()=>openModal(['정비 후 진행','다음: '+(STAGES[Math.min(save.stage,STAGES.length-1)].k)+' ('+(save.stage+1)+'/'+STAGES.length+')','','다음 스테이지로 가거나 로비로 나갑니다'],'다음 스테이지',startStage,'win','로비로',toLobby);
+   const toLobby=()=>{startStage();ui.lobby={t:0}},ask=()=>openModal(['스테이지 클리어!','다음: '+(STAGES[Math.min(save.stage,STAGES.length-1)].k)+' ('+(save.stage+1)+'/'+STAGES.length+')','','다음 스테이지로 가거나 로비로 나갑니다'],'다음 스테이지',startStage,'win','로비로',toLobby);
    const lines=['승리!',st.k+' 클리어',(reward?'공훈 +'+reward+' (보스 격파)':''),boss?'보스 격파! 이번 원정용 보물을 하나 고르세요':'',loot?'전리품 상자를 획득했습니다!':'',''];
    if(opts.length)openModal(lines,'보물 선택',()=>{ui.relic={opts,t:0,cb:ask}},'win');
    else if(loot)openModal(lines,'상자 열기',()=>openChest(loot,ask),'win');
