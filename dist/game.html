@@ -1727,9 +1727,9 @@ const HSYN=[
  {n:'반동탁 연합',who:['조조','원소','원술','손견','공손찬','유비'],k:3,atk:.08,h:'동탁을 치려 모인 제후들'},
  {n:'황건 토벌군',who:['황보숭','주준','노식'],k:2,hp:.1,atk:.04,h:'황건적의 난을 진압한 장수들'}];
 function synergyOf(names){const cnt={},out=[],ch=[];for(const n of names){const f=heroFac(n);if(f)cnt[f]=(cnt[f]||0)+1}
- let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:'[진영 시너지]\n조건: 같은 진영 장수 2명 이상\n현재: '+FACN[f]+' 장수 '+cnt[f]+'명\n대상: 아군 모든 부대(병사 포함)\n효과: 공격 +'+Math.round((m-1)*100)+'% (장수 수 -1 당 +8%)\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
+ let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:'대상: 같은 진영 장수 2명 이상일 때 아군 모든 부대(병사 포함)\n효과: 공격 +'+Math.round((m-1)*100)+'% (장수 수 -1 당 +8%)',sy:'h'})}
  for(const Z of HSYN){const k=Z.k||Z.who.length;if(Z.who.filter(n=>names.includes(n)).length<k)continue;const pa=Z.atk||0,ph=Z.hp||0;atk*=1+pa;hp*=1+ph;
-  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t:'['+Z.n+']\n조건: '+Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':' 모두')+' 출전\n대상: 아군 모든 부대(병사 포함)\n효과: '+t.slice(Z.n.length+1)+'\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
+  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t:'대상: '+Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':' 모두')+' 출전 시 아군 모든 부대(병사 포함)\n효과: '+t.slice(Z.n.length+1),sy:'h'})}
  return{atk,hp,txt:out,chips:ch}}
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
@@ -1737,13 +1737,12 @@ function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name
 // ---- 병사 시너지: 출전 부대의 병사 조합 보너스 (보물 '병법 죽간'으로 1.5배) ----
 // 병사 시너지 3종(간소화): 집중 · 전후 협동 · 제병 합동. 보물 '병법 죽간'으로 1.5배
 const SYNV={foc:.15,co:.07,all:.1};
-const SYNI=[{n:'병사 집중',t:'조건: 같은 병사 3부대 이상(장수 부대 포함)\n대상: 그 병사 전 부대\n효과: 공격 +'+Math.round(SYNV.foc*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'전후 협동',t:'조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.co*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'제병 합동',t:'조건: 서로 다른 병사 5종 이상 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.all*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'}];
+const SYNI=[{n:'병사 집중',t:'대상: 같은 병사가 3부대 이상일 때 그 병사 전 부대\n효과: 공격 +'+Math.round(SYNV.foc*100)+'%'},{n:'전후 협동',t:'대상: 근접·원거리 병사가 함께 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.co*100)+'%'},{n:'제병 합동',t:'대상: 서로 다른 병사 5종 이상 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.all*100)+'%'}];
 function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[],chips=[],kinds=Object.keys(cnt).map(Number);
- const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t,d)=>{names.push(n);txt.push(t);chips.push({c:n,t:'['+n+']\n'+d,sy:'u'})};
- const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%','조건: 같은 병사 3부대 이상(장수 부대 포함)\n현재: '+kinds.map(f=>TYPES[f].n+' '+cnt[f]).join(' · ')+'\n대상: 3부대 이상인 병사('+foc.map(f=>TYPES[f].n).join('·')+') 전 부대\n효과: 공격 +'+pc(SYNV.foc)+'%')}
- if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%','조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n현재: 근접 '+kinds.filter(f=>TYPES[f].mel).length+'종 · 원거리 '+kinds.filter(f=>!TYPES[f].mel).length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.co)+'%')}
- if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%','조건: 서로 다른 병사 5종 이상 출전\n현재: '+kinds.length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.all)+'%')}
- {const gr={};for(const f of kinds)if(mods[f]){const v='공격 +'+Math.round(mods[f].atk*100)+'%'+(mods[f].hp?' · 체력 +'+Math.round(mods[f].hp*100)+'%':'');(gr[v]=gr[v]||[]).push(TYPES[f].n)}const sm=Object.keys(gr).map(v=>(gr[v].length==kinds.length&&kinds.length>2?'모든 병사':gr[v].join('·'))+' '+v).join('\n  ');if(sm)for(const c of chips)c.t+='\n중복: 병사 시너지끼리는 합산(더하기)\n지금 적용 결과:\n  '+sm+'\n표시: 적용 병사 발밑에 청록 점선 고리'}
+ const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t,d,m)=>{names.push(n);txt.push(t);chips.push({c:n,t:d,sy:'u',m:m||null})};
+ const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%','대상: 같은 병사가 3부대 이상일 때 그 병사('+foc.map(f=>TYPES[f].n).join('·')+') 전 부대\n효과: 공격 +'+pc(SYNV.foc)+'%',foc)}
+ if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%','대상: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.co)+'%')}
+ if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%','대상: 서로 다른 병사 5종 이상 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.all)+'%')}
  return{mods,txt,names,chips}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
  // 진형은 위치뿐 아니라 그 자리에 맞는 병사(M 근접·R 원거리)이 있어야 성립
@@ -2188,7 +2187,7 @@ window.csPrewarm=function(c){const tr=c.tr,col=AURA[c.f]||[255,220,100],B=csBox(
  const R=(n,len,cl,w)=>rayCv(n,Math.round(len/8)*8,cl,w);
  if(tr){R(16,VH*1.3,col,.04);R(24,VH*1.4,[255,240,170],.035);R(12,VH*1.4,mixw(col,.5),.04);csStormBg();csBeam(col);csGlowC(col);csRevBg(col)}
  else{R(24,VH*1.4,[255,230,140],.03);R(18,VH*1.4,mixw(col,.5),.04);R(18,VH,[255,220,120],.04)}};
-function csStar(x,y,r,col,rot){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
+function csStar(x,y,r,col,rot){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();const sb=ctx.shadowBlur;ctx.shadowBlur=0;ctx.lineJoin='round';ctx.lineWidth=Math.max(2.5,r*.34);ctx.strokeStyle='#000';ctx.stroke();ctx.shadowBlur=sb;ctx.fill()}
 function csSpark(x,y,r,a,col){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(col||[255,255,255],a);ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.18,y-r*.18);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.18,y+r*.18);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.18,y+r*.18);ctx.lineTo(x-r,y);ctx.lineTo(x-r*.18,y-r*.18);ctx.closePath();ctx.fill();ctx.restore()}
 function csMotes(t,n,col,speed,top,bot,spread){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const sp=speed*(.5+fr_(i,1)),ph=fr_(i,2),y=bot-((t*sp+ph*(bot-top))%(bot-top)),x=VW/2+(fr_(i,3)-.5)*spread+Math.sin(t*1.3+i)*10,k=1-(bot-y)/(bot-top);ctx.fillStyle=rgba(col,.8*k*(.4+fr_(i,4)*.6));const s=1+Math.floor(fr_(i,5)*3);ctx.fillRect(Math.round(x),Math.round(y),s,s)}ctx.restore()}
 // 영혼 날개(세로 불꽃 + 깃털 곡선)
@@ -3620,19 +3619,13 @@ function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur
 // ---------- 전장 ----------
 function shadow(X,Y,r){ctx.fillStyle=window.OLV&&OLV!='0'?'rgba(14,8,26,.5)':'rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
 const SPT=[];const spTier=t=>SPT[t]||(SPT[t]=THM.raw(buildSprites)(MAT4[t]));
-// 시너지 적용 표식: 병사 시너지(청록 점선 고리) · 장수 시너지(보라 점선 고리)
-let SYF=null;
-function drawSynMark(f,q,X,Y,k,t){if(!SYF)return;const u=SYF.u&&SYF.u[q.f],hu=u&&(u.atk>0||u.hp>0),hh=SYF.h;if(!hu&&!hh)return;const cx=Math.round(X),cy=Math.round(Y)+1;ctx.save();ctx.setLineDash([2,2]);ctx.lineWidth=1;
- if(hu){ctx.lineDashOffset=-t*6;ctx.lineWidth=1.4;ctx.strokeStyle='rgba(90,240,200,.95)';ctx.beginPath();ctx.ellipse(cx,cy,9*k,3.6*k,0,0,7);ctx.stroke()}
- if(hh){ctx.lineDashOffset=t*6;ctx.strokeStyle='rgba(200,130,255,.9)';ctx.beginPath();ctx.ellipse(cx,cy,(hu?11.5:9)*k,(hu?4.6:3.6)*k,0,0,7);ctx.stroke()}
- ctx.restore()}
-// 숙련(★) 병사의 약한 오라: ★1 은빛 · ★2 금빛 · ★3 주황빛(+떠오르는 불씨)
-const AURC=[null,'90,170,255','255,200,40','255,90,40'];
-function drawAura(f,q,X,Y,k,t){const n=Math.min(3,q.tier|0),c=AURC[n];if(!c)return;const ph=t*3+f.x*.11+f.y*.07,pu=Math.sin(ph),rx=(6.5+n*1.2)*k,ry=(2.6+n*.5)*k,cx=Math.round(X),cy=Math.round(Y)+1;
- ctx.save();ctx.fillStyle='rgba('+c+','+(.3+.08*pu).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill();
- ctx.fillStyle='rgba('+c+','+(.38+.1*pu).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cx,cy,rx*.62,ry*.62,0,0,7);ctx.fill();
- if(n>=1){ctx.strokeStyle='rgba('+c+','+(.55+.1*pu).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.stroke()}
- if(n>=3&&!window.__lowq){ctx.fillStyle='rgba(255,200,150,.7)';for(let i=0;i<2;i++){const u=((t*.9+f.x*.05+i*.5)%1);ctx.fillRect(Math.round(cx+Math.sin(ph+i*3)*4*k),Math.round(cy-u*16*k),1,1)}}
+// 시너지 적용 표식: 시너지 칩에 가져다 대거나(호버) 누르는 동안에만 해당 시너지가 적용된 병사에 오라 표시
+let SYA=null;
+function drawSynMark(f,q,X,Y,k,t){const A=SYA;if(!A||!A.sy)return;if(A.sy=='u'&&A.m&&!A.m.includes(q.f))return;
+ const col=A.sy=='u'?'90,240,200':'200,130,255',pu=.5+.5*Math.sin(t*5+f.x*.1),cx=Math.round(X),cy=Math.round(Y)+1;
+ ctx.save();ctx.fillStyle='rgba('+col+','+(.22+.16*pu).toFixed(2)+')';ctx.beginPath();ctx.ellipse(cx,cy,9*k,3.8*k,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba('+col+',.95)';ctx.lineWidth=1.4;ctx.setLineDash([2,2]);ctx.lineDashOffset=-t*6;ctx.beginPath();ctx.ellipse(cx,cy,9*k,3.8*k,0,0,7);ctx.stroke();
+ ctx.setLineDash([]);ctx.fillStyle='rgba('+col+',.85)';for(let i=0;i<2;i++){const u=((t*.8+f.x*.05+i*.5)%1);ctx.fillRect(Math.round(cx+Math.sin(t*3+i*3)*4*k),Math.round(cy-u*18*k),1,2)}
  ctx.restore()}
 // 숙련(★)에 따라 병사 테두리·빛 번짐 색: ★1 청 · ★2 금 · ★3 홍 (프레임별 캐시)
 const TTC=[null,'#4aa0ff','#ffc828','#ff4a30'],TTM=new WeakMap();
@@ -3702,7 +3695,7 @@ function renderField(t,dt){
  if(PORT){}else if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 끌어 배치한 뒤 전투 개시!',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&rd.stage=='hold'&&!seq)tx('다시 던질 주사위를 눌러 선택한 뒤 다시 던지기 또는 확정',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&!reels.some(r=>r.val)&&rd.idx==0&&!seq)tx('주사위를 던져 병력을 모으세요',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
- {const L=(prep?army:squads.filter(q=>q.side=='p')),SYo=synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)),USo=unitSyn(L);SYF={u:USo.mods,h:SYo.atk!=1||SYo.hp!=1};const chips=[...infoChips(prep),...SYo.chips,...USo.chips,...relicChips()];if(synTip>=chips.length)synTip=-1;
+ {const L=(prep?army:squads.filter(q=>q.side=='p')),SYo=synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)),USo=unitSyn(L);const chips=[...infoChips(prep),...SYo.chips,...USo.chips,...relicChips()];if(synTip>=chips.length)synTip=-1;
   // 적 칸 / 아군 칸 분리: 적 전술·적 진형은 위 줄, 아군 진형·시너지는 아래 줄
   if(chips.length){const mw=Math.round((VX1-VX0)-12);let cy=54+HY,tipI=-1;chips.forEach((c,i)=>c.i=i);
    for(const [lab,grp,TC,BG] of [['적',chips.filter(c=>c.col=='r'),['#7a2a18','#ffd8c8'],'rgba(54,14,8,.55)'],['아군',chips.filter(c=>c.col!='r'),['#244a96','#dbe6ff'],'rgba(8,18,46,.55)']]){if(!grp.length)continue;
@@ -3715,6 +3708,7 @@ function renderField(t,dt){
      if(c.rb){const tt=performance.now()/22,hu=o=>'hsl('+((tt+o)%360|0)+',90%,'+(o<0?60:62)+'%)';ctx.fillStyle='#14102a';ctx.fillRect(cx,ry,w_,12);for(let u=0;u<w_;u+=2){ctx.fillStyle=hu(u*5);ctx.fillRect(cx+u,ry,2,1);ctx.fillRect(cx+u,ry+11,2,1)}ctx.fillStyle=hu(0);ctx.fillRect(cx,ry,1,12);ctx.fillStyle=hu(w_*5);ctx.fillRect(cx+w_-1,ry,1,12);let ox=cx+4;for(const ch of c.c){tx(ch,ox,ry+2,'hsl('+(Math.floor((tt*1.5+(ox-cx)*14)/30)%12*30)+',95%,72%)','left',1,0);ox+=PIX.width(ch,1)+1}}else
      tx(c.c,cx+4,ry+2,CC[4],'left',1,0);hit(FX+cx,FY+ry,w_,12,()=>{synTip=synTip==i?-1:i;return true},id);cx+=w_+3}
     cy+=rows*14+4}
+   SYA=tipI>=0?chips[tipI]:null;
    if(tipI>=0){const ls=wrapK(chips[tipI].t,Math.min(260,mw)-12),th=ls.length*12+8,tw=Math.min(260,mw);const ty=cy+2;const TB=chips[tipI].col=='r'?['#3a1408','#4a2010']:chips[tipI].col=='y'?['#2a1c04','#4a3410']:chips[tipI].col=='b'?['#08122a','#14224a']:['#08180c','#143a20'];ctx.fillStyle=TB[0];ctx.fillRect(VX0+5,ty-1,tw+2,th+2);ctx.fillStyle=TB[1];ctx.fillRect(VX0+6,ty,tw,th);ls.forEach((l,i)=>tx(l,VX0+12,ty+4+i*12,'#e8ffe8','left',1,0))}}}
 if(phase=='battle'&&endless)tx('웨이브 '+endless.w,W/2,32,'#ffe890','center',1,2);else if(phase=='battle'&&wv&&wv.total>1)tx('웨이브 '+Math.min(wv.total,wv.n)+'/'+wv.total,W/2,32,'#ffe890','center',1,2);
  if(banner){banner.t+=dt;const k=banner.t;if(!banner.hold&&k>2.4)banner=null;else{ctx.globalAlpha=banner.hold?1:k>1.8?1-(k-1.8)/.6:1;const z=Math.min(1,k*5);
@@ -3792,7 +3786,7 @@ function fieldButtons(){
  if(!P_&&phase=='battle'&&!result&&cmdOK()){if(cmdT>0)tx('필살 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'필살 사용함':'필살!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
  if(!P_&&storyIchiAvail()){if(SPC&&SPC.k=='ichi')spotBox(FX+W/2+47,FY+H-27,78,26);btn(FX+W/2+50,FY+H-24,72,20,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'ichi')}
  if(!P_){const bw=28,bh=13,px=FX+VX1-30,py=FY+4;
- btn(px-bw-4,py,bw,bh,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed',null,1);
+ btn(px-bw-4,py,bw,bh,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?3:1},'speed',null,1);
  if(phase=='prep'&&!seq)btn(px-2*bw-8-6,py,30,bh,'로비','#5a6a8a','#8a9ac0','#2a2a3a',true,()=>{ui.lobby={t:0}},'tolobby',null,1);
  btn(px,py,26,bh,'설정','#3a4a50','#5a7078','#1c2a30',true,setOpen,'mute',null,1)}
  if(P_)return;
@@ -4098,7 +4092,7 @@ function drawTopP(){
  {const a=(save.stage+1)+'/'+STAGES.length+'  '+(/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+' ('+st.yr+')',ex=nextBossTxt(),ax=6+PIX.width(a,2)+8;if(ax+PIX.width(ex,1)<CVW-150)tx(ex,ax,34,'#ff9a80','left',1,0)}
  }
 function topBtnsP(){const y=28,h=22,B=(x,w,l,f,hi,lo,fn,id)=>{bev(ctx,x,y,w,h,f,hi,lo,'#180c08');tx(l,x+w/2,y+4,'#fff4d8','center',2);hitN(x,y,w,h,()=>{fn();return true},id)};
- let x=CVW-6;x-=44;B(x,44,'설정','#3a4a50','#5a7078','#1c2a30',setOpen,'mute');x-=44;B(x,40,'X'+speed,'#3a4a50','#5a7078','#1c2a30',()=>{speed=speed==1?2:speed==2?4:1},'speed');
+ let x=CVW-6;x-=44;B(x,44,'설정','#3a4a50','#5a7078','#1c2a30',setOpen,'mute');x-=44;B(x,40,'X'+speed,'#3a4a50','#5a7078','#1c2a30',()=>{speed=speed==1?2:speed==2?3:1},'speed');
  if(phase=='prep'&&!seq){x-=48;B(x,44,'로비','#5a6a8a','#8a9ac0','#2a2a3a',()=>{ui.lobby={t:0}},'tolobby')}}
 function drawBattleHud(){const R=HUDR;if(!R)return;bev(ctx,R.x,R.y,R.w,R.h,'#14222e','#0a1218','#4a6676','#0a0e12');
  let a=0,am=1,b=0,bm=1;const cnt={p:{},e:{}},tot={p:{},e:{}},hs={p:[],e:[]};

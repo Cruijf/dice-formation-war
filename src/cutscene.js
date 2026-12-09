@@ -25,7 +25,7 @@ window.csPrewarm=function(c){const tr=c.tr,col=AURA[c.f]||[255,220,100],B=csBox(
  const R=(n,len,cl,w)=>rayCv(n,Math.round(len/8)*8,cl,w);
  if(tr){R(16,VH*1.3,col,.04);R(24,VH*1.4,[255,240,170],.035);R(12,VH*1.4,mixw(col,.5),.04);csStormBg();csBeam(col);csGlowC(col);csRevBg(col)}
  else{R(24,VH*1.4,[255,230,140],.03);R(18,VH*1.4,mixw(col,.5),.04);R(18,VH,[255,220,120],.04)}};
-function csStar(x,y,r,col,rot){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
+function csStar(x,y,r,col,rot){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();const sb=ctx.shadowBlur;ctx.shadowBlur=0;ctx.lineJoin='round';ctx.lineWidth=Math.max(2.5,r*.34);ctx.strokeStyle='#000';ctx.stroke();ctx.shadowBlur=sb;ctx.fill()}
 function csSpark(x,y,r,a,col){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(col||[255,255,255],a);ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.18,y-r*.18);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.18,y+r*.18);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.18,y+r*.18);ctx.lineTo(x-r,y);ctx.lineTo(x-r*.18,y-r*.18);ctx.closePath();ctx.fill();ctx.restore()}
 function csMotes(t,n,col,speed,top,bot,spread){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const sp=speed*(.5+fr_(i,1)),ph=fr_(i,2),y=bot-((t*sp+ph*(bot-top))%(bot-top)),x=VW/2+(fr_(i,3)-.5)*spread+Math.sin(t*1.3+i)*10,k=1-(bot-y)/(bot-top);ctx.fillStyle=rgba(col,.8*k*(.4+fr_(i,4)*.6));const s=1+Math.floor(fr_(i,5)*3);ctx.fillRect(Math.round(x),Math.round(y),s,s)}ctx.restore()}
 // 영혼 날개(세로 불꽃 + 깃털 곡선)

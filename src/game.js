@@ -223,9 +223,9 @@ const HSYN=[
  {n:'반동탁 연합',who:['조조','원소','원술','손견','공손찬','유비'],k:3,atk:.08,h:'동탁을 치려 모인 제후들'},
  {n:'황건 토벌군',who:['황보숭','주준','노식'],k:2,hp:.1,atk:.04,h:'황건적의 난을 진압한 장수들'}];
 function synergyOf(names){const cnt={},out=[],ch=[];for(const n of names){const f=heroFac(n);if(f)cnt[f]=(cnt[f]||0)+1}
- let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:'[진영 시너지]\n조건: 같은 진영 장수 2명 이상\n현재: '+FACN[f]+' 장수 '+cnt[f]+'명\n대상: 아군 모든 부대(병사 포함)\n효과: 공격 +'+Math.round((m-1)*100)+'% (장수 수 -1 당 +8%)\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
+ let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:'대상: 같은 진영 장수 2명 이상일 때 아군 모든 부대(병사 포함)\n효과: 공격 +'+Math.round((m-1)*100)+'% (장수 수 -1 당 +8%)',sy:'h'})}
  for(const Z of HSYN){const k=Z.k||Z.who.length;if(Z.who.filter(n=>names.includes(n)).length<k)continue;const pa=Z.atk||0,ph=Z.hp||0;atk*=1+pa;hp*=1+ph;
-  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t:'['+Z.n+']\n조건: '+Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':' 모두')+' 출전\n대상: 아군 모든 부대(병사 포함)\n효과: '+t.slice(Z.n.length+1)+'\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
+  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t:'대상: '+Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':' 모두')+' 출전 시 아군 모든 부대(병사 포함)\n효과: '+t.slice(Z.n.length+1),sy:'h'})}
  return{atk,hp,txt:out,chips:ch}}
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
@@ -233,13 +233,12 @@ function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name
 // ---- 병사 시너지: 출전 부대의 병사 조합 보너스 (보물 '병법 죽간'으로 1.5배) ----
 // 병사 시너지 3종(간소화): 집중 · 전후 협동 · 제병 합동. 보물 '병법 죽간'으로 1.5배
 const SYNV={foc:.15,co:.07,all:.1};
-const SYNI=[{n:'병사 집중',t:'조건: 같은 병사 3부대 이상(장수 부대 포함)\n대상: 그 병사 전 부대\n효과: 공격 +'+Math.round(SYNV.foc*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'전후 협동',t:'조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.co*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'제병 합동',t:'조건: 서로 다른 병사 5종 이상 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.all*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'}];
+const SYNI=[{n:'병사 집중',t:'대상: 같은 병사가 3부대 이상일 때 그 병사 전 부대\n효과: 공격 +'+Math.round(SYNV.foc*100)+'%'},{n:'전후 협동',t:'대상: 근접·원거리 병사가 함께 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.co*100)+'%'},{n:'제병 합동',t:'대상: 서로 다른 병사 5종 이상 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.all*100)+'%'}];
 function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[],chips=[],kinds=Object.keys(cnt).map(Number);
- const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t,d)=>{names.push(n);txt.push(t);chips.push({c:n,t:'['+n+']\n'+d,sy:'u'})};
- const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%','조건: 같은 병사 3부대 이상(장수 부대 포함)\n현재: '+kinds.map(f=>TYPES[f].n+' '+cnt[f]).join(' · ')+'\n대상: 3부대 이상인 병사('+foc.map(f=>TYPES[f].n).join('·')+') 전 부대\n효과: 공격 +'+pc(SYNV.foc)+'%')}
- if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%','조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n현재: 근접 '+kinds.filter(f=>TYPES[f].mel).length+'종 · 원거리 '+kinds.filter(f=>!TYPES[f].mel).length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.co)+'%')}
- if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%','조건: 서로 다른 병사 5종 이상 출전\n현재: '+kinds.length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.all)+'%')}
- {const gr={};for(const f of kinds)if(mods[f]){const v='공격 +'+Math.round(mods[f].atk*100)+'%'+(mods[f].hp?' · 체력 +'+Math.round(mods[f].hp*100)+'%':'');(gr[v]=gr[v]||[]).push(TYPES[f].n)}const sm=Object.keys(gr).map(v=>(gr[v].length==kinds.length&&kinds.length>2?'모든 병사':gr[v].join('·'))+' '+v).join('\n  ');if(sm)for(const c of chips)c.t+='\n중복: 병사 시너지끼리는 합산(더하기)\n지금 적용 결과:\n  '+sm+'\n표시: 적용 병사 발밑에 청록 점선 고리'}
+ const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t,d,m)=>{names.push(n);txt.push(t);chips.push({c:n,t:d,sy:'u',m:m||null})};
+ const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%','대상: 같은 병사가 3부대 이상일 때 그 병사('+foc.map(f=>TYPES[f].n).join('·')+') 전 부대\n효과: 공격 +'+pc(SYNV.foc)+'%',foc)}
+ if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%','대상: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.co)+'%')}
+ if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%','대상: 서로 다른 병사 5종 이상 출전했을 때 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.all)+'%')}
  return{mods,txt,names,chips}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
  // 진형은 위치뿐 아니라 그 자리에 맞는 병사(M 근접·R 원거리)이 있어야 성립
