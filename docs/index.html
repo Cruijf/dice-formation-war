@@ -3078,7 +3078,7 @@ function drawSet0(dt){const L=ui.set;L.t+=dt;ctx.fillStyle='rgba(0,0,0,.66)';ctx
  const bw=110,bx=CX-bw/2,by=Y+h-34;bev(ctx,bx,by,bw,22,'#247834','#58c868','#14481e','#101810');tx('닫기',CX,by+7,'#f4ffe8','center',1,0);hs(bx,by,bw,22,()=>{setClose();return true},'stx');
  ctx.restore()}
 // ----- 전투 개시 확인 -----
-function fightWarns(){const W=[];if(!army.length)return W;if(!formOf(pv))W.push('진형이 적용되지 않았습니다');
+function fightWarns(){const W=[];if(!army.length)return W;if(!formOf(pv)&&Object.keys(FORMS).some(n=>army.length>=(FMIN[n]||0)))W.push('진형이 적용되지 않았습니다');
  return W}
 function tryFight(){if(phase!='prep'||seq||mode!='edit')return;const W=fightWarns();if(W.length&&!ui.conf){ui.conf={t:0,W};sfx('pop');return}ui.conf=null;fight()}
 function drawConf(dt){if(!ui.conf)return;bigOff=1;try{drawConf0(dt)}finally{bigOff=0}}
