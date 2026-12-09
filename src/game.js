@@ -16,7 +16,7 @@ function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!
 function cxSync(){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});for(const id of save.relics||[])c.r[id]=1;
  for(const k in CXM){const n=Object.keys(c[k]).length;CXM[k].forEach((m,i)=>{const key=k+i;if(n>=m&&!c.c[key]){c.c[key]=1;save.merit+=1;lastLog='도감 보상! 공훈 +1';try{sfx&&sfx('reveal')}catch(_){}}})}}
 
-const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},BX=f=>(save.bx&&save.bx[f])||0,defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]+.1*BX(V.f)+(endless?.1*endless.up[V.f]:0):1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
+const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]+(endless?.1*endless.up[V.f]:0):1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
 const bandC=x=>x>(PX[0]+PX[1])/2?0:x>(PX[1]+PX[2])/2?1:2,bandL=y=>y<ZY0+61?0:y<ZY0+123?1:2,SEP=34;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -71,7 +71,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,ev,sk:mkSk(f,ev),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1)*(hero.name=='여포'&&side=='p'?1.3:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+.1*BX(f)+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+.1*BX(f)+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
+ const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
  q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:hero.tier=='B'?2:2.5)*rar*(side=='e'?EHK*hbf:1)*gmf:DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
@@ -170,16 +170,19 @@ function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp
  if(tier>=3)switch(f){case 1:k.fear=20;k.chgMul=3.8;k.take*=1.1;break;case 2:A.push(['spin',5]);k.take*=.9;k.iv*=1.1;break;case 3:k.rng=.65;k.iv*=1.15;break;case 4:A.push(['volley',5]);k.take*=1.1;break;case 5:k.aura=.1;k.iv*=1.1;break;case 6:k.burst=1;k.take*=1.1}
  k.acts=A.map(([id,cd])=>({id,cd,t:cd*(.5+Math.random()*.6)}));return k}
 const dly=[];
-// ---- 지휘(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
-function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
+// ---- 필살(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
+function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;let ult=0;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
  for(const q of squads){if(q.side!='p'||q.rout)continue;q.morale=100;const hf=q.figs[0];
   for(const f of q.figs)if(!f.dead&&!f.gone)parts.push({txt:'+',x:f.x,y:f.y,oy:-14,vy:-18,life:.7,max:.7,col:'#ffd040',size:7});
   if(q.hero&&hf&&!hf.dead){popSk(q,'필살기!','#ff7040');q.aoeT=0;let n=0;
-   parts.push({ring:1,x:hf.x,y:hf.y,r:4,dr:170,life:.6,max:.6,col:'#ffd040'});
+   const ul=(typeof DUN!='undefined'&&DUN[q.hero.name])||(typeof DSK!='undefined'&&DSK[q.f])||'필살기',uc=q.hero.tier=='S'?'#ffd040':'#ffe8b0',ci=ult++;
+   parts.push({txt:q.hero.name+'  '+ul,x:W/2,y:H*.3+ci*20,oy:0,vy:-6,life:1.6,max:1.6,col:uc,size:15});
+   parts.push({ring:1,x:hf.x,y:hf.y,r:4,dr:170,life:.6,max:.6,col:'#ffd040'});parts.push({ring:1,x:hf.x,y:hf.y,r:2,dr:110,life:.8,max:.8,col:'#ff7040'});
+   for(let i=0;i<26;i++){const a=i/26*6.283,sp=60+Math.random()*90;parts.push({x:hf.x,y:hf.y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,g:0,life:.6,max:.6,col:i%2?'#ffe890':'#ff8a40',sz:2})}
    for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o.dead||o.gone||n>=8)continue;if((o.x-hf.x)**2+(o.y-hf.y)**2<90*90){curTag='필살!';hurt(o,q.dmg*3.2,hf);o.kx+=hf.face*60;n++}}}
-   if(q.hero.tier=='S'&&window.heroSkill)heroSkill('aoe',q.hero.name,hf.x,hf.y,hf.face||1,80)}
+   if(window.heroSkill)heroSkill('aoe',q.hero.name,hf.x,hf.y,hf.face||1,q.hero.tier=='S'?80:64)}
  }
- parts.push({txt:'지휘!',x:W/2,y:H*.45,oy:0,vy:-14,life:1.3,max:1.3,col:'#ffd040',size:26})}
+ parts.push({txt:'필살!',x:W/2,y:H*.45,oy:0,vy:-14,life:1.3,max:1.3,col:'#ffd040',size:26})}
 function popSk(q,txt,col){parts.push({txt,x:q.mx,y:q.my,oy:-40,vy:-18,life:1.1,max:1.1,col:col||'#ffd040',size:9})}
 function castSk(q,id){const es=q.side=='p'?'e':'p',al=q.al,f0=al[0];if(!f0)return;const tg=q.tg;
  if(id=='rain'){if(!tg||!tg.al.length)return;popSk(q,'화살비!','#ff9a3c');sfx('arrow');const cx=tg.mx,cy=tg.my;
@@ -220,9 +223,9 @@ const HSYN=[
  {n:'반동탁 연합',who:['조조','원소','원술','손견','공손찬','유비'],k:3,atk:.08,h:'동탁을 치려 모인 제후들'},
  {n:'황건 토벌군',who:['황보숭','주준','노식'],k:2,hp:.1,atk:.04,h:'황건적의 난을 진압한 장수들'}];
 function synergyOf(names){const cnt={},out=[],ch=[];for(const n of names){const f=heroFac(n);if(f)cnt[f]=(cnt[f]||0)+1}
- let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:out[out.length-1]})}
+ let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:'[진영 시너지]\n조건: 같은 진영 장수 2명 이상\n현재: '+FACN[f]+' 장수 '+cnt[f]+'명\n대상: 아군 모든 부대(병사 포함)\n효과: 공격 +'+Math.round((m-1)*100)+'% (장수 수 -1 당 +8%)\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
  for(const Z of HSYN){const k=Z.k||Z.who.length;if(Z.who.filter(n=>names.includes(n)).length<k)continue;const pa=Z.atk||0,ph=Z.hp||0;atk*=1+pa;hp*=1+ph;
-  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t})}
+  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t:'['+Z.n+']\n조건: '+Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':' 모두')+' 출전\n대상: 아군 모든 부대(병사 포함)\n효과: '+t.slice(Z.n.length+1)+'\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
  return{atk,hp,txt:out,chips:ch}}
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
@@ -230,12 +233,13 @@ function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name
 // ---- 병사 시너지: 출전 부대의 병사 조합 보너스 (보물 '병법 죽간'으로 1.5배) ----
 // 병사 시너지 3종(간소화): 집중 · 전후 협동 · 제병 합동. 보물 '병법 죽간'으로 1.5배
 const SYNV={foc:.15,co:.07,all:.1};
-const SYNI=[{n:'병사 집중',t:'같은 병사 3부대 이상: 그 병사 공격 +'+Math.round(SYNV.foc*100)+'%'},{n:'전후 협동',t:'근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전: 전 병사 공격·체력 +'+Math.round(SYNV.co*100)+'%'},{n:'제병 합동',t:'5종 이상 병사 출전: 전 병사 공격·체력 +'+Math.round(SYNV.all*100)+'%'}];
+const SYNI=[{n:'병사 집중',t:'조건: 같은 병사 3부대 이상(장수 부대 포함)\n대상: 그 병사 전 부대\n효과: 공격 +'+Math.round(SYNV.foc*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'전후 협동',t:'조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.co*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'제병 합동',t:'조건: 서로 다른 병사 5종 이상 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.all*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'}];
 function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[],chips=[],kinds=Object.keys(cnt).map(Number);
- const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t)=>{names.push(n);txt.push(t);chips.push({c:n,t})};
- const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%')}
- if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%')}
- if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%')}
+ const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t,d)=>{names.push(n);txt.push(t);chips.push({c:n,t:'['+n+']\n'+d,sy:'u'})};
+ const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%','조건: 같은 병사 3부대 이상(장수 부대 포함)\n현재: '+kinds.map(f=>TYPES[f].n+' '+cnt[f]).join(' · ')+'\n대상: 3부대 이상인 병사('+foc.map(f=>TYPES[f].n).join('·')+') 전 부대\n효과: 공격 +'+pc(SYNV.foc)+'%')}
+ if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%','조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n현재: 근접 '+kinds.filter(f=>TYPES[f].mel).length+'종 · 원거리 '+kinds.filter(f=>!TYPES[f].mel).length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.co)+'%')}
+ if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%','조건: 서로 다른 병사 5종 이상 출전\n현재: '+kinds.length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.all)+'%')}
+ {const gr={};for(const f of kinds)if(mods[f]){const v='공격 +'+Math.round(mods[f].atk*100)+'%'+(mods[f].hp?' · 체력 +'+Math.round(mods[f].hp*100)+'%':'');(gr[v]=gr[v]||[]).push(TYPES[f].n)}const sm=Object.keys(gr).map(v=>(gr[v].length==kinds.length&&kinds.length>2?'모든 병사':gr[v].join('·'))+' '+v).join('\n  ');if(sm)for(const c of chips)c.t+='\n중복: 병사 시너지끼리는 합산(더하기)\n지금 적용 결과:\n  '+sm+'\n표시: 적용 병사 발밑에 청록 점선 고리'}
  return{mods,txt,names,chips}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
  // 진형은 위치뿐 아니라 그 자리에 맞는 병사(M 근접·R 원거리)이 있어야 성립
@@ -499,7 +503,7 @@ function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels
  endRound0()}
 let PAIRSQ=0,tutDemo=null;
 function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];const pc={};vals.forEach(v=>pc[v]=(pc[v]||0)+1);const pcN=Object.assign({},pc),seen={},skipSq=v=>{if(PAIRSQ==1)return false;if(PAIRSQ==0)return Object.values(pcN).some(c=>c>=2);if(pcN[v]<2)return false;seen[v]=(seen[v]||0)+1;return seen[v]>1};
- for(const v of vals){if(endless&&endless.chosen=='up'){endless.up[v]++;rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
+ for(const v of vals){if(endless&&endless.chosen=='up'){const e0=evoOf(v);endless.up[v]++;promoPush(v,e0,evoOf(v));rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[],fb=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
  for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 장수 '+hb[0]);continue}}let tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 장수는 스테이지당 3명까지');fb.push(+v);continue}let h=pickHero(+v,tier);if(tutDemo&&cnt[v]>=3){const hb=heroByName('관우');if(hb&&!usedH.has('관우'))h=[hb.name,hb.w,hb.sk,hb.val,hb.desc]}if(!h){rdLog.push('장수 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);const act=(HLIST.find(x=>x.name==h[0])||{}).st||tier;
   if(act=='B'){nB++;q.push({f:+v,tier:'B',h,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier:'B'}}});rdLog.push((cnt[v]>=3?'트리플':'페어')+'! B급 장수 '+h[0]);continue}
@@ -552,7 +556,7 @@ function applyForm(name){
  selE=null;lastLog=(fmOf(army.map(mkMine))==name?'진형 '+name+' 완료. 끌어서 미세 조정하세요.':name+' 배치함 — 근접(M)/원거리(R) 병사가 모자라 진형 효과는 없습니다.');renderUI()}
 const BOSS=[3,10,15,22,25],MR=[1,1,1,1,1];
 const FCOST=[3,6,10];
-function resetRun(){chestDry=0;save.bx=[0,0,0,0,0,0,0];save.dice=1;save.relics=[];save.equip=[]}
+function resetRun(){chestDry=0;save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
 let chestDry=0;
 // 상자 등장: 기본 18%, 적 장수 출현 스테이지 +12%, 4연속 미등장 시 다음 승리에 보장
@@ -560,7 +564,7 @@ function chestRoll(){const p=.18+((st&&st.h&&st.h.length)?.12:0);const hit=chest
 function chestLoot(s){const r=Math.random();let o;
  if(r<.5){const rl=rollRelic(false,[]);if(rl&&!save.relics.includes(rl.id)){unlockRelic(rl.id);o={kind:'relic',id:rl.id,tier:rl.g}}else{const c=1;save.merit+=c;o={kind:'gold',amt:c,dup:rl?rl.n:null,tier:'g'}}}
  else if(r<.82){const c=1;save.merit+=c;o={kind:'gold',amt:c,tier:'g'}}
- else{const f=1+Math.floor(Math.random()*6);save.bx=save.bx||[0,0,0,0,0,0,0];save.bx[f]++;o={kind:'xp',f,amt:1,tier:'g'}}
+ else{const f=1+Math.floor(Math.random()*6);if(save.up.atk[f]<UPMAX){const e0=evoOf(f);save.up.atk[f]++;save.up.hp[f]++;save.up.def[f]++;promoPush(f,e0,evoOf(f));o={kind:'xp',f,amt:1,tier:'g'}}else{save.merit+=1;o={kind:'gold',amt:1,tier:'g',dup:TYPES[f].n+' 강화 최대'}}}
  return o}
 function endBattle(win){
  if(endless){endEndless();return}

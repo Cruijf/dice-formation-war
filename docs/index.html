@@ -1352,11 +1352,11 @@ const R=[
  ['wuhu','오호기','L','전체 공격 +12%, 체력 +8%',{atk:.12,hp:.08}],['taiping','태평요술','L','다시 던지기 +1회, 장수 +15%',{rr:1,hero:.15}],
  ['longdan','용담창','C','창병 체력 +15%, 공격 +8%',{fhp:{5:.15},fatk:{5:.08}}],['jueying','절영','C','전체 이동 속도 +10%',{spd:.1}],
  ['mujia','목갑','C','받는 피해 -5%',{take:.05}],['tielli','철질려','C','치명타 확률 +6%',{crit:.06}],
- ['bagua','팔괘진도','R','진형 효과 +50%',{form:.5}],['mengde','맹덕신서','R','지휘 효과 +20%',{cmd:.2}],
+ ['bagua','팔괘진도','R','진형 효과 +50%',{form:.5}],['mengde','맹덕신서','R','필살 효과 +20%',{cmd:.2}],
  ['gudingdao','고정도','R','치명타 확률 +12%',{crit:.12}],['xuanwu','현무갑','R','받는 피해 -10%',{take:.1}],
  ['zhanma','참마도','R','적 장수에게 피해 +25%',{boss:.25}],['muniu','목우유마','R','이동 속도 +10%, 웨이브 회복 +10%',{spd:.1,heal:.1}],
  ['sanlue','삼략','R','장수 +10%, 병사 시너지 +25%',{hero:.1,syn:.25}],['shuanggu','쌍고검','R','검병·극병 공격 +12%',{fatk:{3:.12,2:.12}}],
- ['bingfu','병부','L','전체 공격 +8%, 받는 피해 -8%',{atk:.08,take:.08}],['qixingtan','칠성단','L','지휘 효과 +40%, 웨이브 회복 +15%',{cmd:.4,heal:.15}],
+ ['bingfu','병부','L','전체 공격 +8%, 받는 피해 -8%',{atk:.08,take:.08}],['qixingtan','칠성단','L','필살 효과 +40%, 웨이브 회복 +15%',{cmd:.4,heal:.15}],
  ['yongquan','용천검','L','치명타 확률 +15%, 전체 공격 +6%',{crit:.15,atk:.06}]];
 window.RELICS=R.map(a=>({id:a[0],n:a[1],g:a[2],d:a[3],e:a[4]}));
 window.RELIC_BY=Object.fromEntries(RELICS.map(r=>[r.id,r]));
@@ -1520,7 +1520,7 @@ function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!
 function cxSync(){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});for(const id of save.relics||[])c.r[id]=1;
  for(const k in CXM){const n=Object.keys(c[k]).length;CXM[k].forEach((m,i)=>{const key=k+i;if(n>=m&&!c.c[key]){c.c[key]=1;save.merit+=1;lastLog='도감 보상! 공훈 +1';try{sfx&&sfx('reveal')}catch(_){}}})}}
 
-const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},BX=f=>(save.bx&&save.bx[f])||0,defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]+.1*BX(V.f)+(endless?.1*endless.up[V.f]:0):1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
+const DEFB={1:.05,2:.2,3:.1,4:0,5:.15,6:0},defMul=V=>(1-(DEFB[V.f]||0))/(V.side=='p'?1+.1*save.up.def[V.f]+(endless?.1*endless.up[V.f]:0):1),lvOf=f=>1,lvMul=lv=>1+.08*(lv-1),$=id=>document.getElementById(id);
 const SK=.2,P=(x,y)=>[x+(248-y)*SK,y],IP=(sx,sy)=>[sx-(248-sy)*SK,sy];
 const bandC=x=>x>(PX[0]+PX[1])/2?0:x>(PX[1]+PX[2])/2?1:2,bandL=y=>y<ZY0+61?0:y<ZY0+123?1:2,SEP=34;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1575,7 +1575,7 @@ function mkSquad(side,f,n,lv,hero,c,l,jx=0,jy=0,pos=null,eid=0,tier=0){
  const q={id:++SID,side,f,n,tier,ev,sk:mkSk(f,ev),hero,c,l,lv,figs:[],dir:side=='p'?1:-1,morale:100,rout:false,tg:null,tgT:0,cavPh:0,charge:0,eng:0,form:null,aoeT:4+Math.random()*2,al:[],mx:0,my:0,wp:null};
  q.eid=eid;q.cx=pos?pos[0]:(side=='p'?PX:EX)[c]+jx;q.cy=pos?pos[1]:LY[l]+jy;const t=TYPES[f],nf=hero?1:f,tm=hero?1:(side=='p'?TM[tier]:n/f),rar=hero?(hero.w<=20?1.3:hero.w<=35?1.15:1)*(hero.name=='여포'&&side=='p'?1.3:1):1;
  q.lay=layout(nf,f);q.nf=nf;q.mdp=hero?0:120/nf;
- const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+.1*BX(f)+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+.1*BX(f)+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
+ const emv=(endless?ENDEM(eW):EM[Math.min(save.stage,EM.length-1)]*EMK)*(1+GKB*((st&&st.gu)?st.gu.length:0)),um=side=='p'?1+.1*save.up.hp[f]+(endless?.1*endless.up[f]:0):emv,ua=side=='p'?1+.1*save.up.atk[f]+(endless?.1*endless.up[f]:0):emv;const hbf=(side=='e'&&hero&&HB[hero.name])?(HB[hero.name][hero.tier]||1)*(HBS[save.stage]||1):1;const gmf=(side=='p'&&hero&&hero.guest&&!endless&&save.stage<10)?GM:1;const hp=(hero?HPB*(hero.tier=='S'?6:3)*rar*(side=='e'?EHK*hbf:1)*gmf:HPB*tm*lvMul(lv))*um;
  q.dmg=(hero?DPB*t.iv*t.m*(hero.tier=='S'?4:hero.tier=='B'?2:2.5)*rar*(side=='e'?EHK*hbf:1)*gmf:DPB*t.iv*t.m*lvMul(lv)/f*tm)*ua;
  q.sp=t.sp;q.hpMax=hp;
  for(let i=0;i<nf;i++){const r=Math.floor(i/q.lay.cols),k=i%q.lay.cols;
@@ -1674,16 +1674,19 @@ function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp
  if(tier>=3)switch(f){case 1:k.fear=20;k.chgMul=3.8;k.take*=1.1;break;case 2:A.push(['spin',5]);k.take*=.9;k.iv*=1.1;break;case 3:k.rng=.65;k.iv*=1.15;break;case 4:A.push(['volley',5]);k.take*=1.1;break;case 5:k.aura=.1;k.iv*=1.1;break;case 6:k.burst=1;k.take*=1.1}
  k.acts=A.map(([id,cd])=>({id,cd,t:cd*(.5+Math.random()*.6)}));return k}
 const dly=[];
-// ---- 지휘(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
-function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
+// ---- 필살(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
+function doCommand(){if(phase!='battle'||cmdUsed||result||!cmdOK())return;cmdUsed=true;let ult=0;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
  for(const q of squads){if(q.side!='p'||q.rout)continue;q.morale=100;const hf=q.figs[0];
   for(const f of q.figs)if(!f.dead&&!f.gone)parts.push({txt:'+',x:f.x,y:f.y,oy:-14,vy:-18,life:.7,max:.7,col:'#ffd040',size:7});
   if(q.hero&&hf&&!hf.dead){popSk(q,'필살기!','#ff7040');q.aoeT=0;let n=0;
-   parts.push({ring:1,x:hf.x,y:hf.y,r:4,dr:170,life:.6,max:.6,col:'#ffd040'});
+   const ul=(typeof DUN!='undefined'&&DUN[q.hero.name])||(typeof DSK!='undefined'&&DSK[q.f])||'필살기',uc=q.hero.tier=='S'?'#ffd040':'#ffe8b0',ci=ult++;
+   parts.push({txt:q.hero.name+'  '+ul,x:W/2,y:H*.3+ci*20,oy:0,vy:-6,life:1.6,max:1.6,col:uc,size:15});
+   parts.push({ring:1,x:hf.x,y:hf.y,r:4,dr:170,life:.6,max:.6,col:'#ffd040'});parts.push({ring:1,x:hf.x,y:hf.y,r:2,dr:110,life:.8,max:.8,col:'#ff7040'});
+   for(let i=0;i<26;i++){const a=i/26*6.283,sp=60+Math.random()*90;parts.push({x:hf.x,y:hf.y-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,g:0,life:.6,max:.6,col:i%2?'#ffe890':'#ff8a40',sz:2})}
    for(const e of squads){if(e.side==q.side)continue;for(const o of e.figs){if(o.dead||o.gone||n>=8)continue;if((o.x-hf.x)**2+(o.y-hf.y)**2<90*90){curTag='필살!';hurt(o,q.dmg*3.2,hf);o.kx+=hf.face*60;n++}}}
-   if(q.hero.tier=='S'&&window.heroSkill)heroSkill('aoe',q.hero.name,hf.x,hf.y,hf.face||1,80)}
+   if(window.heroSkill)heroSkill('aoe',q.hero.name,hf.x,hf.y,hf.face||1,q.hero.tier=='S'?80:64)}
  }
- parts.push({txt:'지휘!',x:W/2,y:H*.45,oy:0,vy:-14,life:1.3,max:1.3,col:'#ffd040',size:26})}
+ parts.push({txt:'필살!',x:W/2,y:H*.45,oy:0,vy:-14,life:1.3,max:1.3,col:'#ffd040',size:26})}
 function popSk(q,txt,col){parts.push({txt,x:q.mx,y:q.my,oy:-40,vy:-18,life:1.1,max:1.1,col:col||'#ffd040',size:9})}
 function castSk(q,id){const es=q.side=='p'?'e':'p',al=q.al,f0=al[0];if(!f0)return;const tg=q.tg;
  if(id=='rain'){if(!tg||!tg.al.length)return;popSk(q,'화살비!','#ff9a3c');sfx('arrow');const cx=tg.mx,cy=tg.my;
@@ -1724,9 +1727,9 @@ const HSYN=[
  {n:'반동탁 연합',who:['조조','원소','원술','손견','공손찬','유비'],k:3,atk:.08,h:'동탁을 치려 모인 제후들'},
  {n:'황건 토벌군',who:['황보숭','주준','노식'],k:2,hp:.1,atk:.04,h:'황건적의 난을 진압한 장수들'}];
 function synergyOf(names){const cnt={},out=[],ch=[];for(const n of names){const f=heroFac(n);if(f)cnt[f]=(cnt[f]||0)+1}
- let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:out[out.length-1]})}
+ let atk=1,hp=1;for(const f in cnt)if(cnt[f]>=2){const m=1+.08*(cnt[f]-1);atk*=m;out.push(FACN[f]+' x'+cnt[f]+' 공격 +'+Math.round((m-1)*100)+'%');ch.push({c:FACN[f]+'×'+cnt[f],t:'[진영 시너지]\n조건: 같은 진영 장수 2명 이상\n현재: '+FACN[f]+' 장수 '+cnt[f]+'명\n대상: 아군 모든 부대(병사 포함)\n효과: 공격 +'+Math.round((m-1)*100)+'% (장수 수 -1 당 +8%)\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
  for(const Z of HSYN){const k=Z.k||Z.who.length;if(Z.who.filter(n=>names.includes(n)).length<k)continue;const pa=Z.atk||0,ph=Z.hp||0;atk*=1+pa;hp*=1+ph;
-  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t})}
+  const t=Z.n+' '+(pa&&ph?'공격·체력 +'+Math.round(pa*100)+'%':pa?'공격 +'+Math.round(pa*100)+'%':'체력 +'+Math.round(ph*100)+'%');out.push(t);ch.push({c:Z.n,t:'['+Z.n+']\n조건: '+Z.who.join('·')+(Z.k?' 중 '+Z.k+'명':' 모두')+' 출전\n대상: 아군 모든 부대(병사 포함)\n효과: '+t.slice(Z.n.length+1)+'\n중복: 다른 장수 시너지와 곱해져요\n표시: 아군 부대 발밑에 보라 점선 고리',sy:'h'})}
  return{atk,hp,txt:out,chips:ch}}
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
@@ -1734,12 +1737,13 @@ function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name
 // ---- 병사 시너지: 출전 부대의 병사 조합 보너스 (보물 '병법 죽간'으로 1.5배) ----
 // 병사 시너지 3종(간소화): 집중 · 전후 협동 · 제병 합동. 보물 '병법 죽간'으로 1.5배
 const SYNV={foc:.15,co:.07,all:.1};
-const SYNI=[{n:'병사 집중',t:'같은 병사 3부대 이상: 그 병사 공격 +'+Math.round(SYNV.foc*100)+'%'},{n:'전후 협동',t:'근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전: 전 병사 공격·체력 +'+Math.round(SYNV.co*100)+'%'},{n:'제병 합동',t:'5종 이상 병사 출전: 전 병사 공격·체력 +'+Math.round(SYNV.all*100)+'%'}];
+const SYNI=[{n:'병사 집중',t:'조건: 같은 병사 3부대 이상(장수 부대 포함)\n대상: 그 병사 전 부대\n효과: 공격 +'+Math.round(SYNV.foc*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'전후 협동',t:'조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.co*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'},{n:'제병 합동',t:'조건: 서로 다른 병사 5종 이상 출전\n대상: 아군 모든 부대\n효과: 공격·체력 +'+Math.round(SYNV.all*100)+'%\n중복: 다른 병사 시너지와 합산(더하기)'}];
 function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[],chips=[],kinds=Object.keys(cnt).map(Number);
- const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t)=>{names.push(n);txt.push(t);chips.push({c:n,t})};
- const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%')}
- if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%')}
- if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%')}
+ const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t,d)=>{names.push(n);txt.push(t);chips.push({c:n,t:'['+n+']\n'+d,sy:'u'})};
+ const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%','조건: 같은 병사 3부대 이상(장수 부대 포함)\n현재: '+kinds.map(f=>TYPES[f].n+' '+cnt[f]).join(' · ')+'\n대상: 3부대 이상인 병사('+foc.map(f=>TYPES[f].n).join('·')+') 전 부대\n효과: 공격 +'+pc(SYNV.foc)+'%')}
+ if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%','조건: 근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전\n현재: 근접 '+kinds.filter(f=>TYPES[f].mel).length+'종 · 원거리 '+kinds.filter(f=>!TYPES[f].mel).length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.co)+'%')}
+ if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%','조건: 서로 다른 병사 5종 이상 출전\n현재: '+kinds.length+'종\n대상: 아군 모든 부대\n효과: 공격·체력 +'+pc(SYNV.all)+'%')}
+ {const gr={};for(const f of kinds)if(mods[f]){const v='공격 +'+Math.round(mods[f].atk*100)+'%'+(mods[f].hp?' · 체력 +'+Math.round(mods[f].hp*100)+'%':'');(gr[v]=gr[v]||[]).push(TYPES[f].n)}const sm=Object.keys(gr).map(v=>(gr[v].length==kinds.length&&kinds.length>2?'모든 병사':gr[v].join('·'))+' '+v).join('\n  ');if(sm)for(const c of chips)c.t+='\n중복: 병사 시너지끼리는 합산(더하기)\n지금 적용 결과:\n  '+sm+'\n표시: 적용 병사 발밑에 청록 점선 고리'}
  return{mods,txt,names,chips}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
  // 진형은 위치뿐 아니라 그 자리에 맞는 병사(M 근접·R 원거리)이 있어야 성립
@@ -2003,7 +2007,7 @@ function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels
  endRound0()}
 let PAIRSQ=0,tutDemo=null;
 function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];const pc={};vals.forEach(v=>pc[v]=(pc[v]||0)+1);const pcN=Object.assign({},pc),seen={},skipSq=v=>{if(PAIRSQ==1)return false;if(PAIRSQ==0)return Object.values(pcN).some(c=>c>=2);if(pcN[v]<2)return false;seen[v]=(seen[v]||0)+1;return seen[v]>1};
- for(const v of vals){if(endless&&endless.chosen=='up'){endless.up[v]++;rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
+ for(const v of vals){if(endless&&endless.chosen=='up'){const e0=evoOf(v);endless.up[v]++;promoPush(v,e0,evoOf(v));rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[],fb=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
  for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 장수 '+hb[0]);continue}}let tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 장수는 스테이지당 3명까지');fb.push(+v);continue}let h=pickHero(+v,tier);if(tutDemo&&cnt[v]>=3){const hb=heroByName('관우');if(hb&&!usedH.has('관우'))h=[hb.name,hb.w,hb.sk,hb.val,hb.desc]}if(!h){rdLog.push('장수 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);const act=(HLIST.find(x=>x.name==h[0])||{}).st||tier;
   if(act=='B'){nB++;q.push({f:+v,tier:'B',h,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier:'B'}}});rdLog.push((cnt[v]>=3?'트리플':'페어')+'! B급 장수 '+h[0]);continue}
@@ -2056,7 +2060,7 @@ function applyForm(name){
  selE=null;lastLog=(fmOf(army.map(mkMine))==name?'진형 '+name+' 완료. 끌어서 미세 조정하세요.':name+' 배치함 — 근접(M)/원거리(R) 병사가 모자라 진형 효과는 없습니다.');renderUI()}
 const BOSS=[3,10,15,22,25],MR=[1,1,1,1,1];
 const FCOST=[3,6,10];
-function resetRun(){chestDry=0;save.bx=[0,0,0,0,0,0,0];save.dice=1;save.relics=[];save.equip=[]}
+function resetRun(){chestDry=0;save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
 let chestDry=0;
 // 상자 등장: 기본 18%, 적 장수 출현 스테이지 +12%, 4연속 미등장 시 다음 승리에 보장
@@ -2064,7 +2068,7 @@ function chestRoll(){const p=.18+((st&&st.h&&st.h.length)?.12:0);const hit=chest
 function chestLoot(s){const r=Math.random();let o;
  if(r<.5){const rl=rollRelic(false,[]);if(rl&&!save.relics.includes(rl.id)){unlockRelic(rl.id);o={kind:'relic',id:rl.id,tier:rl.g}}else{const c=1;save.merit+=c;o={kind:'gold',amt:c,dup:rl?rl.n:null,tier:'g'}}}
  else if(r<.82){const c=1;save.merit+=c;o={kind:'gold',amt:c,tier:'g'}}
- else{const f=1+Math.floor(Math.random()*6);save.bx=save.bx||[0,0,0,0,0,0,0];save.bx[f]++;o={kind:'xp',f,amt:1,tier:'g'}}
+ else{const f=1+Math.floor(Math.random()*6);if(save.up.atk[f]<UPMAX){const e0=evoOf(f);save.up.atk[f]++;save.up.hp[f]++;save.up.def[f]++;promoPush(f,e0,evoOf(f));o={kind:'xp',f,amt:1,tier:'g'}}else{save.merit+=1;o={kind:'gold',amt:1,tier:'g',dup:TYPES[f].n+' 강화 최대'}}}
  return o}
 function endBattle(win){
  if(endless){endEndless();return}
@@ -2435,12 +2439,38 @@ window.drawChestSeq=function(u,dt){
   const a=clamp01(k*3);ctx.save();ctx.globalAlpha=a;
   if(res.kind=='relic'){const r=RELIC_BY[res.id],G=GRADE[r.g];txt((tr=='L'?'전설':tr=='R'?'희귀':'일반')+' 보물!',cx,iy+84,tr=='L'?36:28,tr=='L'?'#ffd040':tr=='R'?'#8ac0ff':'#e8e8d8');txt(r.n,cx,iy+128,40,'#fff');txt(r.d,cx,iy+176,r.d.length<=26?22:12,'#ffe890')}
   else if(res.kind=='gold'){txt('공훈 +'+res.amt,cx,iy+92,36,'#ffe890');if(res.dup)txt(res.dup+' 중복 → 공훈으로 변환',cx,iy+136,18,'#cfc8e0')}
-  else{txt(TYPES[res.f].n+' 강화 +'+res.amt,cx,iy+92,32,'#aef0b8');txt('이번 원정 동안 공·방·체 +10%',cx,iy+136,18,'#cfe8d0')}
+  else{txt(TYPES[res.f].n+' 강화 +'+res.amt,cx,iy+92,32,'#aef0b8');txt('공·방·체 +10% (영구)',cx,iy+136,18,'#cfe8d0')}
   ctx.restore();
   if(k>.9){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(t*5);txt('화면을 눌러 계속',cx,VH-34,18,'#fff6c8');ctx.restore()}
   if(k<.5&&tr!='g')csFlash((.5-k)*(tr=='L'?1.6:.9))}
  for(let i=u.p.length-1;i>=0;i--){const p=u.p[i];p.life-=dt;if(p.life<=0){u.p.splice(i,1);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.col;ctx.globalAlpha=Math.min(1,p.life/(p.max*.5));ctx.fillRect(Math.round(p.x),Math.round(p.y),p.sz,p.sz)}ctx.globalAlpha=1};
 window.openChest=function(res,cb){ui.chest={t:0,ph:0,ot:0,t2:0,res,cb,p:[],D:1};sfx('pop')};
+
+// ===== 병사 승급 컷신 (강화·상자 보상으로 승급 단계가 오를 때) =====
+const promoQ=[];
+function promoPush(f,from,to){if(to>from)promoQ.push({f,from,to})}
+function promoUpd(){if(promoQ.length&&!ui.promo&&!seq&&!ui.relic&&!ui.chest&&!ui.lobby&&!ui.help&&!ui.duel&&!ui.set&&!ui.conf&&!ui.coach&&!banner){ui.promo=Object.assign(promoQ.shift(),{t:0});sfx('horn')}}
+function promoTap(){const M=ui.promo;if(!M||M.t<.9)return;if(M.t<2.5){M.t=2.5;return}ui.promo=null;sfx('pop')}
+function drawPromo(dt){const M=ui.promo;if(!M)return;bigOff=1;try{drawPromo0(M,dt)}finally{bigOff=0}}
+function drawPromo0(M,dt){M.t+=dt;const t=M.t,cx=CX,cy=Math.round(VH*.5),S0=spTier(M.from)[M.f],S1=spTier(M.to)[M.f];
+ ctx.fillStyle='rgba(4,2,10,.97)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>{promoTap();return true},'promo');
+ const dsp=(S,x,y,z,al)=>{if(window.lookSprite)for(const k in S.v)lookSprite(S.v[k]);const fl=S.a.idle,fr=fl[Math.floor(t*3)%fl.length];ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=al;ctx.drawImage(S.v.p,fr[0],fr[1],fr[2],fr[3],Math.round(x-fr[4]*z),Math.round(y-fr[5]*z),Math.round(fr[2]*z),Math.round(fr[3]*z));ctx.restore()};
+ const fr0=S0.a.idle[0],z=Math.min(PORT?7:6,VH*.36/fr0[3]),by=cy+VH*.12,hh=VH;
+ if(t<1.7){const u=Math.min(1,t/1.6),e=u*u;
+  const g=ctx.createRadialGradient(cx,by-z*14,4,cx,by-z*14,VH*.5*(.3+e*.7));g.addColorStop(0,'rgba(255,220,120,'+(.15+e*.45).toFixed(2)+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle='rgba(255,230,150,.9)';for(let i=0;i<36;i++){const a=i*2.399+t*.8,r=(1-e)*VW*.38*(.4+(i%5)*.15)+8;ctx.fillRect(Math.round(cx+Math.cos(a)*r),Math.round(by-z*14+Math.sin(a)*r*.7),2,2)}
+  dsp(S0,cx-z*13,by,z*.8,.8);dsp(S0,cx+z*13,by,z*.8,.8);dsp(S0,cx,by+z*2,z,1);
+  txt('병사 승급',cx,Math.round(hh*.1),PORT?26:20,'#ffe090','center');txt(tnm(M.f,M.from),cx,Math.round(hh*.1)+(PORT?36:28),PORT?20:16,'#e8d8b0','center');
+  if(t>1.2){ctx.fillStyle='rgba(255,255,255,'+Math.min(1,(t-1.2)*2).toFixed(2)+')';ctx.fillRect(0,0,VW,VH)}}
+ else{const d=t-1.7,pop=1+Math.max(0,.5-d)*1.4;
+  ctx.save();ctx.translate(cx,by-z*14);ctx.rotate(t*.35);for(let i=0;i<14;i++){ctx.rotate(.4488);ctx.fillStyle='rgba(255,214,110,'+(.1+.05*Math.sin(t*3+i)).toFixed(3)+')';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(VH*.9,-VH*.06);ctx.lineTo(VH*.9,VH*.06);ctx.closePath();ctx.fill()}ctx.restore();
+  dsp(S1,cx-z*13,by,z*.8*pop,.9);dsp(S1,cx+z*13,by,z*.8*pop,.9);dsp(S1,cx,by+z*2,z*pop,1);
+  for(let i=0;i<10;i++){const a=i*.628+t*.7,r=z*20+(i%3)*8;const px=cx+Math.cos(a)*r,py=by-z*14+Math.sin(a)*r*.55;ctx.fillStyle=i%2?'#ffe890':'#fff';ctx.fillRect(Math.round(px)-1,Math.round(py),3,1);ctx.fillRect(Math.round(px),Math.round(py)-1,1,3)}
+  ctx.globalAlpha=Math.min(1,d*3);txt('승급!',cx,Math.round(hh*.07),PORT?40:32,'#ffd040','center');
+  txt(tnm(M.f,M.from)+'  ▶  '+tnm(M.f,M.to),cx,Math.round(hh*.07)+(PORT?50:40),PORT?24:20,'#fff4d0','center');
+  const sk=(typeof SKN!='undefined'&&SKN[M.f]&&SKN[M.f][M.to-1])?'새 스킬 · '+SKN[M.f][M.to-1]+(SKD[M.f]&&SKD[M.f][M.to-1]?' — '+SKD[M.f][M.to-1]:''):'';
+  const ly=Math.round(hh*.84);if(sk){wrapK(sk,VW-40).slice(0,3).forEach((l,i)=>tx(l,cx,ly+i*(PORT?22:14),'#ffe8a0','center',PORT?2:1,0))}
+  if(t>2.5){ctx.globalAlpha=.55+.45*Math.sin(t*5);tx('화면을 눌러 닫기',cx,Math.round(hh*.95),'#cdb98f','center',PORT?2:1,0)}ctx.globalAlpha=1}}
 
 </script>
 <script>
@@ -3396,7 +3426,7 @@ const spinning=()=>reels.some(r=>r.sp);
 const idle=()=>phase=='prep'&&!seq&&!spinning()&&rd.idx==0;
 const freeDice=()=>{let n=0;for(let i=0;i<st.d;i++)if(rd.hold[i])n++;return n};
 const canRoll=()=>phase=='prep'&&mode=='roll'&&!seq&&rollsLeft>0&&!spinning()&&rd.stage=='throw';
-// 지휘: 3스테이지부터, 아군에 장수가 있을 때만 사용 가능(무제한 모드는 장수가 있으면 가능)
+// 필살: 3스테이지부터, 아군에 장수가 있을 때만 사용 가능(무제한 모드는 장수가 있으면 가능)
 function cmdOK(){return (endless||save.stage>=2)&&squads.some(q=>q.side=='p'&&q.hero)}
 function skipRoll(){if(mode=='roll'&&idle())goPlace()}
 // 모두 던지기: 남은 라운드를 주사위 전부 동시에 던져 자동 확정(다시 던지기 없음). 장수 컷신은 그대로 재생.
@@ -3420,11 +3450,11 @@ const RCOST=[4,8,14,22],RRCOST=[6,12];
 function buyReroll(){const n=save.rr||0;if(n>=RRCOST.length)return;if(!runIdle()){sfx('tick',2);lastLog='다시 던지기는 원정을 시작하기 전에만 늘릴 수 있습니다.';renderUI();return}const c=RRCOST[n];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;save.rr=n+1;persist();sfx('pop');lastLog='다시 던지기 +1회 (스테이지당 '+(1+save.rr)+'회, 주사위 2개 이상일 때)';reprep();renderUI()}
 function buyRounds(){const rn=save.rnd||0;if(rn>=RCOST.length)return;if(!runIdle()){sfx('tick',2);lastLog='던지는 횟수는 원정을 시작하기 전에만 늘릴 수 있습니다.';renderUI();return}const c=RCOST[rn];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;save.rnd=rn+1;persist();sfx('reveal');reprep();lastLog='던지는 횟수가 '+(RBASE+save.rnd)+'회가 되었습니다!';renderUI()}
 function buyRelic(r){if(save.relics.includes(r.id))return;if(!runIdle()){sfx('tick',2);lastLog='보물 구매는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}const c=RP[r.g];if(save.merit<c){sfx('tick',2);lastLog='공훈이 부족합니다.';renderUI();return}save.merit-=c;unlockRelic(r.id);persist();sfx('reveal');lastLog=r.n+' 구매!'+(save.equip.includes(r.id)?' 자동 장착':' 슬롯이 가득 차 장착은 직접 하세요.');renderUI()}
-function upgrade(k,f){const lv=save.up.atk[f],c=upCost(k,f);if(lv>=UPMAX){return}if(!runIdle()){sfx('tick',2);lastLog='강화는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}if(save.merit<c){sfx('tick',2);return}save.merit-=c;save.up.atk[f]++;save.up.hp[f]++;save.up.def[f]++;persist();sfx('pop')}
+function upgrade(k,f){const lv=save.up.atk[f],c=upCost(k,f);if(lv>=UPMAX){return}if(!runIdle()){sfx('tick',2);lastLog='강화는 원정을 시작하기 전에만 할 수 있습니다.';renderUI();return}if(save.merit<c){sfx('tick',2);return}save.merit-=c;const e0=evoOf(f);save.up.atk[f]++;save.up.hp[f]++;save.up.def[f]++;promoPush(f,e0,evoOf(f));persist();sfx('pop')}
 function pickStage(i){if(seq||spinning()||!runIdle()||!(i==0||i<=save.unlock&&BOSS.includes(i-1))){sfx('tick',2);return}save.stage=save.runStart=i;persist();ui.tab=null;startStage()}
 // ----- 진형 수정(편집): 배치 구역 안에서 드래그/탭으로 자유 배치 -----
 const editing=()=>mode=='edit'&&phase=='prep'&&!seq&&!ui.modal;
-const skInfo=b=>{if(b.hero)return b.hero.name+' ('+b.hero.tier+'급 장수)\n'+b.hero.desc;const t=evoOf(b.f),m=b.tier||0,L=[tnm(b.f,t)+' - 진화 '+t+'/3 (강화 Lv 3/6/9에 진화) · 숙련 ★'+m+'/3 (같은 부대를 합치면 숙련 상승)'];for(let i=0;i<3;i++)L.push((t>i?'[X] ':'[ ] ')+SKN[b.f][i]+(t>i?': '+SKD[b.f][i]:'  [강화 Lv '+EVL[i]+']'));return L.join('\n')};
+const skInfo=b=>{if(b.hero)return b.hero.name+' ('+b.hero.tier+'급 장수)\n'+b.hero.desc;const t=evoOf(b.f),m=b.tier||0,L=[tnm(b.f,t)+' - 승급 '+t+'/3 (강화 Lv 3/6/9에 승급) · 숙련 ★'+m+'/3 (같은 부대를 합치면 숙련 상승)'];for(let i=0;i<3;i++)L.push((t>i?'[X] ':'[ ] ')+SKN[b.f][i]+(t>i?': '+SKD[b.f][i]:'  [강화 Lv '+EVL[i]+']'));return L.join('\n')};
 function tapEnt(b){if(!editing())return false;
  if(!selE){selE=b;sfx('pop');lastLog=skInfo(b);renderUI();return true}
  if(selE===b){selE=null;return true}
@@ -3441,7 +3471,7 @@ function onPress(x,y){ac();
  if(seq&&seq.phase=='hero'&&seq.pt>.8){seq.pt=99;return}
  for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inR(h,x,y)){if(/^(rl\d+|sy\d+|dh)$/.test(h.id||'')){relPress={h,t:performance.now()};return}if(h.fn(x,y)!==false)return}}
  if(selE)selE=null;else if(ui.tab)ui.tab=null}
-const ovlOn=()=>!!(ui.modal||ui.relic||ui.chest||ui.lobby||ui.duel||ui.help||ui.coach||ui.set||ui.conf);
+const ovlOn=()=>!!(ui.promo||ui.modal||ui.relic||ui.chest||ui.lobby||ui.duel||ui.help||ui.coach||ui.set||ui.conf);
 function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CVW,y=(e.clientY-r.top)/r.height*CVH;
  if(!OFF||ovlOn())return[x,y];
  if(drag){const g=REGZ||REG[0];return[g.sx+(x-g.dx)/g.k,g.sy+(y-g.dy)/(g.ky||g.k)]}
@@ -3450,7 +3480,7 @@ function pos(e){const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/r.wi
 const hitN=(x,y,w,h,fn,id)=>hit(x+2000,y+2000,w,h,fn,id);
 const topHit=(x,y)=>{for(let i=hits.length-1;i>=0;i--)if(inR(hits[i],x,y))return hits[i];return null};
 let drag=null,relPress=null,synTip=-1;
-screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();mobStart();if(ui.coach){coachTap(x,y);e.preventDefault();return}if(ui.lobby||ui.modal||ui.duel||ui.help||ui.set||ui.conf){onPress(x,y);e.preventDefault();return}if(banner&&banner.hold){if(banner.t>.25){banner=null;sfx('tick',6)}e.preventDefault();return}if(seq&&(seq.phase=='hero'||seq.phase=='pick'||seq.phase=='sil')){csSkip(seq);return}
+screen.addEventListener('pointerdown',e=>{const[x,y]=pos(e);ac();mobStart();if(ui.promo){promoTap();e.preventDefault();return}if(ui.coach){coachTap(x,y);e.preventDefault();return}if(ui.lobby||ui.modal||ui.duel||ui.help||ui.set||ui.conf){onPress(x,y);e.preventDefault();return}if(banner&&banner.hold){if(banner.t>.25){banner=null;sfx('tick',6)}e.preventDefault();return}if(seq&&(seq.phase=='hero'||seq.phase=='pick'||seq.phase=='sil')){csSkip(seq);return}
  if(editing()){const h=topHit(x,y);if(h&&h.id&&h.id.startsWith('sq')){const q=pv.find(s=>'sq'+s.id==h.id);if(q){const[fx,fy]=IP(x-FX,y-FY);drag={ent:q.ent,x0:x,y0:y,moved:false,ox:q.ent.x-fx,oy:q.ent.y-fy};try{screen.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}}}
  onPress(x,y);e.preventDefault()});
 screen.addEventListener('pointermove',e=>{const[x,y]=pos(e);
@@ -3590,6 +3620,12 @@ function wrapLines(s,maxw){const out=[];for(const para of s.split('\n')){let cur
 // ---------- 전장 ----------
 function shadow(X,Y,r){ctx.fillStyle=window.OLV&&OLV!='0'?'rgba(14,8,26,.5)':'rgba(0,0,0,.30)';ctx.fillRect(X-r+2,Y-2,2*r-4,1);ctx.fillRect(X-r,Y-1,2*r,2);ctx.fillRect(X-r+2,Y+1,2*r-4,1)}
 const SPT=[];const spTier=t=>SPT[t]||(SPT[t]=THM.raw(buildSprites)(MAT4[t]));
+// 시너지 적용 표식: 병사 시너지(청록 점선 고리) · 장수 시너지(보라 점선 고리)
+let SYF=null;
+function drawSynMark(f,q,X,Y,k,t){if(!SYF)return;const u=SYF.u&&SYF.u[q.f],hu=u&&(u.atk>0||u.hp>0),hh=SYF.h;if(!hu&&!hh)return;const cx=Math.round(X),cy=Math.round(Y)+1;ctx.save();ctx.setLineDash([2,2]);ctx.lineWidth=1;
+ if(hu){ctx.lineDashOffset=-t*6;ctx.lineWidth=1.4;ctx.strokeStyle='rgba(90,240,200,.95)';ctx.beginPath();ctx.ellipse(cx,cy,9*k,3.6*k,0,0,7);ctx.stroke()}
+ if(hh){ctx.lineDashOffset=t*6;ctx.strokeStyle='rgba(200,130,255,.9)';ctx.beginPath();ctx.ellipse(cx,cy,(hu?11.5:9)*k,(hu?4.6:3.6)*k,0,0,7);ctx.stroke()}
+ ctx.restore()}
 // 숙련(★) 병사의 약한 오라: ★1 은빛 · ★2 금빛 · ★3 주황빛(+떠오르는 불씨)
 const AURC=[null,'90,170,255','255,200,40','255,90,40'];
 function drawAura(f,q,X,Y,k,t){const n=Math.min(3,q.tier|0),c=AURC[n];if(!c)return;const ph=t*3+f.x*.11+f.y*.07,pu=Math.sin(ph),rx=(6.5+n*1.2)*k,ry=(2.6+n*.5)*k,cx=Math.round(X),cy=Math.round(Y)+1;
@@ -3605,7 +3641,7 @@ function drawFig(f,t){
  if(f.dead||f.gone)return;const q=f.q,k=PORT?1.3:1,S=q.hero?heroSprite(q.f,q.hero.name):spTier(q.ev||0)[q.f];
  const lunge=f.atkT>0?f.face*2:0,e=P(f.x,f.y),X=e[0],Y=e[1];
  shadow(Math.round(X),Math.round(Y),Math.round((q.hero?(q.f==1?9:7):5)*k));
- if(q.tier>0&&!q.hero&&q.side=='p')drawAura(f,q,X,Y,k,t);
+ if(q.tier>0&&!q.hero&&q.side=='p')drawAura(f,q,X,Y,k,t);if(q.side=='p')drawSynMark(f,q,X,Y,k,t);
  const A=S.a;let name='idle';if(f.atkA>0)name='atk';else if(f.mv)name=(q.f==1&&f.chg&&A.gal)?'gal':'walk';
  const fl=A[name]&&A[name].length?A[name]:A.idle,n=fl.length;let i;
  if(name=='atk')i=Math.min(n-1,Math.floor((1-clamp(f.atkA/(q.f==6||q.f==4?.5:.42),0,1))*n));else if(name=='idle')i=Math.floor(t*3+f.ph)%n;else i=Math.floor(t*(q.f==1?11:8)+f.ph)%n;
@@ -3658,7 +3694,7 @@ function renderField(t,dt){
  if(PORT){}else if(prep&&mode=='edit'&&!seq)tx(selE?'놓을 곳을 누르세요':'부대를 끌어 배치한 뒤 전투 개시!',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&rd.stage=='hold'&&!seq)tx('다시 던질 주사위를 눌러 선택한 뒤 다시 던지기 또는 확정',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
  else if(prep&&mode=='roll'&&!reels.some(r=>r.val)&&rd.idx==0&&!seq)tx('주사위를 던져 병력을 모으세요',W/2,H-16-(PORT?62:0),'#fff4d8','center',1,2);
- {const L=(prep?army:squads.filter(q=>q.side=='p')),chips=[...infoChips(prep),...synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)).chips,...unitSyn(L).chips,...relicChips()];if(synTip>=chips.length)synTip=-1;
+ {const L=(prep?army:squads.filter(q=>q.side=='p')),SYo=synergyOf(L.map(b=>b.hero?(b.hero.name||b.hero):null).filter(Boolean)),USo=unitSyn(L);SYF={u:USo.mods,h:SYo.atk!=1||SYo.hp!=1};const chips=[...infoChips(prep),...SYo.chips,...USo.chips,...relicChips()];if(synTip>=chips.length)synTip=-1;
   // 적 칸 / 아군 칸 분리: 적 전술·적 진형은 위 줄, 아군 진형·시너지는 아래 줄
   if(chips.length){const mw=Math.round((VX1-VX0)-12);let cy=54+HY,tipI=-1;chips.forEach((c,i)=>c.i=i);
    for(const [lab,grp,TC,BG] of [['적',chips.filter(c=>c.col=='r'),['#7a2a18','#ffd8c8'],'rgba(54,14,8,.55)'],['아군',chips.filter(c=>c.col!='r'),['#244a96','#dbe6ff'],'rgba(8,18,46,.55)']]){if(!grp.length)continue;
@@ -3702,7 +3738,7 @@ const TUT=[
  {pg:3,ph:0,t:'장수 등장!',m:'3스테이지부터는 주사위를 3개 던져요. 같은 눈이 3개 나오면 트리플! 병사 대신 강한 장수가 합류해요. 주사위를 던져 보세요.',hl:'roll',act:1,hint:'던지기 버튼을 누르세요',when:()=>idle()},
  {pg:3,ph:0,t:'다시 던지기',m:'마음에 안 드는 주사위를 눌러 고른 뒤 다시 던지기로 바꿀 수 있어요(횟수 제한). 마음에 들면 확정을 누르세요.',hl:'tray',when:()=>rd.stage=='hold'&&!spinning()},
  {pg:1,ph:1,t:'부대 배치',m:'부대를 눌러 고른 뒤 점선 안(아군 구역)에 끌어 놓으세요. 근접 병사는 앞쪽, 연노·궁병은 뒤쪽에 두면 안전해요.',hl:'zone'},
- {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오를수록 병사 색이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 합쳐 둔 부대가 칸도 덜 차지해요. 병사의 모습이 바뀌는 진화는 공훈 강화 레벨로 해요.',hl:'hud'},
+ {pg:2,ph:1,t:'숙련도',m:'같은 병사 부대가 합쳐지면 숙련도 ★이 올라요(최대 ★3). ★이 오를수록 병사 색이 푸른빛→금빛→붉은빛으로 변하고 더 강해져요. 합쳐 둔 부대가 칸도 덜 차지해요. 병사의 모습이 바뀌는 승급는 공훈 강화 레벨로 해요.',hl:'hud'},
  {pg:2,ph:1,t:'적 정보',m:'위쪽 "적" 줄은 이번 적의 전술이에요. 칩을 누르면 설명이 나와요. 진형 탭에서 어떤 진형이 이 전술에 강한지 확인할 수 있어요.',hl:'hud'},
  {pg:2,ph:1,t:'병사 상성',m:'창병>기병>궁병>검병>창병, 극병>검병, 연노병>극병 순으로 강해요(피해 +50%). 적 병사에 강한 병사를 앞에 세우세요. 주사위 판을 꾹 누르면 설명이 나와요.',hl:'hud'},
  {pg:2,ph:1,t:'진형',m:'진형 버튼을 누르면 부대가 자동 배치되고 진형 효과가 붙어요. 적의 전술에 따라 잘 맞는 진형이 달라요. 상단 적 정보 칩을 눌러 확인하세요.',hl:'form'},
@@ -3710,7 +3746,7 @@ const TUT=[
  {pg:3,ph:1,t:'되돌리기',m:'배치가 마음에 안 들면 되돌리기로 직전 상태로 돌아갈 수 있어요.',hl:'undo'},
  {pg:1,ph:1,t:'전투 개시',m:'준비가 끝났어요! 전투 개시를 누르면 자동으로 싸워요.',hl:'fight',act:1,hint:'전투 개시를 누르세요'},
  {pg:1,ph:2,t:'전투',m:'전투는 자동으로 진행돼요. 이기면 다음 스테이지로 가요. 다음 스테이지에서는 상성과 진형을 알려 드릴게요.',hl:'hud',last:1},
- {pg:3,ph:2,t:'지휘',m:'전투 중 한 번 지휘를 쓰면 8초간 공격 +30%, 장수는 필살기를 써요. 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',when:()=>cmdOK(),last:1}];
+ {pg:3,ph:2,t:'필살',m:'전투 중 한 번 필살를 쓰면 8초간 공격 +30%, 장수는 필살기를 써요. 위험할 때 아껴 두었다가 쓰세요.',hl:'cmd',when:()=>cmdOK(),last:1}];
 let tutI=0,tutForce=0;
 const tutPg=()=>{if(endless)return 9;if(tutForce)return 0;const p=save.tutP|0;return p>=3?9:save.stage>=p?p+1:9};
 function tutReplay(){save.tut=0;save.tutP=0;tutI=0;tutForce=1;try{persist()}catch(_){}}
@@ -3734,7 +3770,7 @@ function drawTut(){const c=tutCur();if(!c)return;
  const T_=performance.now()/1000,pu=.55+.45*Math.sin(T_*5),tg=tutRect(c);
  if(tg){ctx.save();ctx.globalAlpha=pu;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(tg.x-3,tg.y-3,tg.w+6,tg.h+6);ctx.restore()}
  tutBox(c,0)}
-function tutSkipAsk(){if(tutForce){tutEnd(1);return}openModal(['모든 내용을 숙지하고 있다면 건너뛰기 하세요.','건너뛰면 이후 스테이지별 안내(진형·장수·지휘·일기토·보물·공훈 등)도 모두 나오지 않아요. 도움말에서 다시 볼 수 있어요.'],'건너뛰기',()=>{tutEnd(1);save.gdSkip=1;save.gdR=1;save.gdM=1;save.gdI=1;try{persist()}catch(_){}ui.coach=null},'info','계속 보기',()=>{})}
+function tutSkipAsk(){if(tutForce){tutEnd(1);return}openModal(['모든 내용을 숙지하고 있다면 건너뛰기 하세요.','건너뛰면 이후 스테이지별 안내(진형·장수·필살·일기토·보물·공훈 등)도 모두 나오지 않아요. 도움말에서 다시 볼 수 있어요.'],'건너뛰기',()=>{tutEnd(1);save.gdSkip=1;save.gdR=1;save.gdM=1;save.gdI=1;try{persist()}catch(_){}ui.coach=null},'info','계속 보기',()=>{})}
 function tutBox(c,low){
  const TL_=TUT.filter(x=>tutForce||x.pg==c.pg),n=TL_.length,msg=c.m,K=PORT?1.5:1,bw=Math.min(PORT?520:320,VX1-VX0-16),bx=(low?CVW/2:FX+(VX0+VX1)/2)-bw/2,rw=PORT?96:62,ln=wrapK(msg,(bw-16)/K).slice(0,PORT?6:5),hint=c.hint?1:0,lh=Math.round(13*K),bsc=PORT?1.5:1;
  const bh=PORT?Math.max(84,50+ln.length*lh+(hint?24:4)):Math.max(59,27+ln.length*13+(hint||!c.act?18:6)),by=low?AB.ay+AB.ah+4:PORT?FY+H-bh-4:c.ph==2?FY+H-74-bh:FY+32;
@@ -3745,7 +3781,7 @@ function tutBox(c,low){
  else tx('▶ '+c.hint,bx+8,by+bh-(PORT?24:15),'#c05020','left',bsc,0)}
 function fieldButtons(){
  const P_=PORT;
- if(!P_&&phase=='battle'&&!result&&cmdOK()){if(cmdT>0)tx('지휘 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
+ if(!P_&&phase=='battle'&&!result&&cmdOK()){if(cmdT>0)tx('필살 효과 '+Math.ceil(cmdT)+'초',FX+W/2,FY+22,'#ffd040','center',1,2);else btn(FX+W/2-44,FY+H-24,88,20,cmdUsed?'필살 사용함':'필살!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'cmd')}
  if(!P_&&storyIchiAvail()){if(SPC&&SPC.k=='ichi')spotBox(FX+W/2+47,FY+H-27,78,26);btn(FX+W/2+50,FY+H-24,72,20,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'ichi')}
  if(!P_){const bw=28,bh=13,px=FX+VX1-30,py=FY+4;
  btn(px-bw-4,py,bw,bh,'X'+speed,'#3a4a50','#5a7078','#1c2a30',true,()=>{speed=speed==1?2:speed==2?4:1},'speed',null,1);
@@ -3853,7 +3889,7 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
   for(let f=1;f<=6;f++){const ry=y+20+(f-1)*pit;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,pit-2);ctx.drawImage(PS['w'+f],x+10,ry+Math.round((pit-2-10)/2)+2);
    tx(f+' '+TYPES[f].n+'  공격 '+Math.round(DPB*TYPES[f].iv*TYPES[f].m)+'  방어 '+Math.round((DEFB[f]||0)*100)+'  체력 '+Math.round(HPB/f),x+28,ry+o1,c,'left',1,0);if(PORT){tx(`강함 ${TYPES[BEATS[f]].n}`,x+w-12,ry+o1,'#7a4a24','right',1,0);const sk=SKN[f].map((n,i)=>'Lv'+EVL[i]+' '+n).join(' - ');tx(sk,x+28,ry+Math.round(pit/2)+3,'#2a6a3a','left',1,0);tx(`강화 ${save.up.atk[f]}단계`,x+w-12,ry+Math.round(pit/2)+3,'#5a4430','right',1,0)}
    else{tx(`${TYPES[BEATS[f]].n}에 강함`,x+28,ry+o2,'#7a4a24','left',1,0);tx(SKN[f].map((n,i)=>'Lv'+EVL[i]+' '+n).join(' - '),x+28,ry+o3,'#2a6a3a','left',1,0);
-   tx(`강화 ${save.up.atk[f]}단계`+(BX(f)?`+${BX(f)}(원정)`:'')+` (공·방·체 +${(save.up.atk[f]+BX(f))*10}%)`,x+w-12,ry+o2,'#5a4430','right',1,0)}}}
+   tx(`강화 ${save.up.atk[f]}단계 (공·방·체 +${save.up.atk[f]*10}%)`,x+w-12,ry+o2,'#5a4430','right',1,0)}}}
   if(!PORT)tx('상성 우세 +50%  열세 -30%  (1이 6을 이김)',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='SHOP'){PIX.drawText(ctx,'강화 · 주사위 · 던지기 · 공훈 '+save.merit,x+w/2,y+7,tc,ts,'center',1);
   {const ry=y+22,SH_=BIG?50:32,hw=PORT?(w-16)/2:(w-20)/3;GD.dice=[x+6,ry,w-12,SH_];
@@ -3868,15 +3904,15 @@ function drawPopup(){const x=FX+8,y=PORT?POY+4:FY+6,w=PORT?PWd:W-16,BIG=PORT&&ui
    row(X3,Y3,W3,null,'다시 던지기 '+(1+rr)+'/3회',rr>=RRCOST.length?'최대':'+1회 (영구)','공훈 '+rc,rr>=RRCOST.length,rr<RRCOST.length&&save.merit>=rc&&runIdle(),buyReroll,'rerollbuy')}
   const SY_=(BIG?80:58)+(PORT?(BIG?54:36):0),RP_=PORT?Math.min(BIG?100:36,Math.floor((h-SY_-2)/6)):44,GDR_=(GD.rows=[x+6,y+SY_,w-12,6*RP_]),RH_=PORT?RP_-2:40,Q_=PORT?Math.round((RH_-34)/2):0,BH_=Math.min(BIG?40:28,RH_-4),BY_=Math.round((RH_-BH_)/2);
   for(let f=1;f<=6;f++){const ry=y+SY_+(f-1)*RP_;ctx.fillStyle='#d8c5a3';ctx.fillRect(x+6,ry,w-12,RH_);ctx.fillStyle='#b8a47c';ctx.fillRect(x+6,ry+RH_-1,w-12,1);{const ev=evoOf(f),ic=iconT(ev,f),k=Math.min(BIG?2:1.2,(RH_-4)/ic.height,40/ic.width),w_=Math.round(ic.width*k),h_=Math.round(ic.height*k);ctx.drawImage(ic,x+8+Math.round((38-w_)/2),ry+Math.round((RH_-h_)/2),w_,h_)}
-   tx(tnm(f,evoOf(f)),x+48,ry+(BIG?Q_-1:9+Q_),c,'left',BIG?2:1,0);tx(`공·방·체 +${save.up.atk[f]*10}%`+(BX(f)?` (+원정 ${BX(f)*10}%)`:''),x+48,ry+(BIG?Q_+27:23+Q_),'#7a4a24','left',1,0);
+   tx(tnm(f,evoOf(f)),x+48,ry+(BIG?Q_-1:9+Q_),c,'left',BIG?2:1,0);tx(`공·방·체 +${save.up.atk[f]*10}%`,x+48,ry+(BIG?Q_+27:23+Q_),'#7a4a24','left',1,0);
    {const lv=save.up.atk[f],cost=upCost('atk',f),on=lv<UPMAX&&save.merit>=cost&&runIdle(),bw=PORT?(BIG?100:92):104,bx=x+w-bw-(PORT?8:14),bs0=PORT?(BIG?x+156:x+128):x+168,bsw=PORT?9:13;
     for(let p=0;p<UPMAX;p++){const ep=EVL.includes(p+1);ctx.fillStyle=p<lv?'#e8b020':'#a8987a';ctx.fillRect(bs0+p*bsw,ry+10+Q_,bsw-2,18);ctx.fillStyle=ep?(p<lv?'#ff6a50':'#c0604a'):p<lv?'#fff0a0':'#bcac8c';ctx.fillRect(bs0+p*bsw,ry+10+Q_,bsw-2,ep?5:3);ctx.fillStyle=p<lv?'#9a6a10':'#8a7a5a';ctx.fillRect(bs0+p*bsw,ry+26+Q_,bsw-2,2)}
     tx(lv+'/'+UPMAX,bs0+UPMAX*bsw+4,ry+13+Q_,c,'left',1,0);
-    if(!PORT||BIG){const ev=evoOf(f),nx=EVL.find(v=>v>lv);tx(nx?'Lv'+nx+' 진화: '+tnm(f,ev+1):'최종 진화 완료',bs0,ry+(BIG?34:32)+Q_,nx?'#2a6a3a':'#a8741c','left',1,0)}
+    if(!PORT||BIG){const ev=evoOf(f),nx=EVL.find(v=>v>lv);tx(nx?'Lv'+nx+' 승급: '+tnm(f,ev+1):'최종 승급 완료',bs0,ry+(BIG?34:32)+Q_,nx?'#2a6a3a':'#a8741c','left',1,0)}
     bev(ctx,bx,ry+BY_,bw,BH_,lv>=UPMAX?'#6a7a4a':on?'#855836':'#a89878',lv>=UPMAX?'#8a9a6a':on?'#c08a5a':'#bcac8c','#3b2414','#180c08');
     tx(lv>=UPMAX?'최대':'강화  '+cost+' 공훈',bx+bw/2,ry+BY_+Math.round((BH_-8)/2)-1,on||lv>=UPMAX?'#fff4d8':'#5a4a38','center',1,0);
     hit(bx,ry+BY_,bw,BH_,()=>{upgrade('atk',f);return true},'up'+f)}}
-  if(!PORT)tx('공훈으로 강화합니다. 공격·방어·체력 +10%씩, 붉은 칸(Lv3/6/9)에서 병사가 진화 · 원정 시작 전에만 가능',x+w/2,y+h-13,'#5a4430','center',1,0)}
+  if(!PORT)tx('공훈으로 강화합니다. 공격·방어·체력 +10%씩, 붉은 칸(Lv3/6/9)에서 병사가 승급 · 원정 시작 전에만 가능',x+w/2,y+h-13,'#5a4430','center',1,0)}
  else if(ui.tab=='STAGE'&&endless){drawEndShop(x,y,w,h,tc,ts)}
  else if(ui.tab=='STAGE'){PORT?PIX.drawText(ctx,'기록 · 최고 '+save.best+' · 원정 '+save.runs+'회',x+8,y+7,tc,ts,'left',1):PIX.drawText(ctx,'원정 기록 - 최고 '+save.best+'스테이지 · 원정 '+save.runs+'회',x+w/2,y+7,tc,ts,'center',1);
   const NC_=PORT?6:5,cw=(w-24)/NC_,chh=PORT?Math.min(44,Math.floor((h-22-30)/Math.ceil(STAGES.length/NC_))-3):44,nm_=PORT&&chh<42?1:0;STAGES.forEach((s_,i)=>{const cx=x+12+(i%NC_)*cw,cy=y+22+Math.floor(i/NC_)*(chh+(PORT?3:4)),cur=i==save.stage;
@@ -4021,7 +4057,7 @@ function renderLand(t,dt){
  if(!PORT)tx((/^\[BOSS\]/.test(st.n)?'보스 ':'')+st.k+(endless?'':' ('+st.yr+')'),CX,38,'#3b2414','center',1,0);
  if(!PORT)drawBench();drawTabs()}
 function renderOver(t,dt){
- THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
+ THM.on=false;if(seq&&!seq.hp)drawSeq(t);THM.on=true;uxCheck();promoUpd();drawModal(dt);drawRelicPick(dt);drawLobby(dt);drawHelp(dt);if(seq&&seq.hp){THM.on=false;drawSeq(t);THM.on=true}drawDuel(dt);drawCoach(dt);drawConf(dt);drawSet(dt);drawPromo(dt);drawUx(dt);if(ui.chest)drawChestSeq(ui.chest,dt);musTick(...musScene());THM.on=false}
 // ---------- 세로·와이드 레이아웃 ----------
 const TABL=[['UNIT','tab_UNIT',0,0,1],['SHOP','tab_SHOP',1,0,1],['STAGE','tab_BAG',0,1,1],['RELIC','tab_REL',1,1,1],['FORM','tab_DEF',0,2,2],['CODEX','tab_DEX',1,2,1]];
 // 확대창: 보이는 가로 범위 [a,b]에 맞춰 배치 구역·진영 열 위치를 조정(가로 화면은 원래 값)
@@ -4076,7 +4112,7 @@ function drawBattleHud(){const R=HUDR;if(!R)return;bev(ctx,R.x,R.y,R.w,R.h,'#142
  {const by=R.y+R.h-58;ctx.fillStyle='#4a6676';ctx.fillRect(R.x+6,by-8,R.w-12,1);tx('상성 (화살표 = 이김)',R.x+10,by,'#cdb98f','left',2,0);for(let f=1;f<=6;f++){const xx=R.x+12+(f-1)*96;ctx.drawImage(PS['w'+f],0,0,10,10,xx,by+26,20,20);tx('>',xx+26,by+29,'#ffd040','left',2,0);ctx.drawImage(PS['w'+BEATS[f]],0,0,10,10,xx+46,by+26,20,20)}}}
 function drawInfoP(){if(!IB||ui.tab)return;if(phase!='prep'&&HUDR){drawBattleHud();return}const{x,y,w,h}=IB;bev(ctx,x,y,w,h,'#14222e','#0a1218','#4a6676','#0a0e12');
  if((relPress&&relPress.h.id=='dh'&&performance.now()-relPress.t>=420)||(!MOB&&hov=='dh')){tx('병사 상성',x+8,y+8,'#ffd040','left',2,0);
-  const NT={1:'후열 궁병 사냥, 창병 정면은 위험',2:'두꺼운 방어, 검병을 막아 세움',3:'창병을 파고듦, 진화하면 방패병',4:'극병 갑옷을 뚫음, 천적 없음',5:'긴 창으로 기병을 저지',6:'곡사 지원, 검병을 압도'};
+  const NT={1:'후열 궁병 사냥, 창병 정면은 위험',2:'두꺼운 방어, 검병을 막아 세움',3:'창병을 파고듦, 승급하면 방패병',4:'극병 갑옷을 뚫음, 천적 없음',5:'긴 창으로 기병을 저지',6:'곡사 지원, 검병을 압도'};
   for(let f=1;f<=6;f++){const lo=LOSERS(f),yy=y+34+(f-1)*52;ctx.drawImage(PS['w'+f],x+8,yy,20,20);
    tx(f+'기 '+TYPES[f].n+'  방어 '+Math.round((DEFB[f]||0)*100)+'%',x+34,yy,'#f0e8c8','left',1,0);tx('강함 '+TYPES[BEATS[f]].n+'  ·  약함 '+(lo.length?lo.map(k=>TYPES[k].n).join('·'):'없음'),x+34,yy+13,'#9ac8e8','left',1,0);tx(NT[f],x+34,yy+26,'#d8c8a8','left',1,0)}
   tx('상성 우세 +50% / 열세 -30% 피해',x+8,y+h-34,'#ffe890','left',1,0);tx('주사위 눈 = 병사 수 (1기병 ~ 6궁병)',x+8,y+h-20,'#ffe890','left',1,0);return}
@@ -4098,7 +4134,7 @@ function drawTabsP(){const L=AB,gp=3,TL=TABL.filter(t=>tabOn(t[0])),w=Math.floor
   if(SPC&&SPC.id==id&&!act)spotBox(x-3,y-3,w+6,h+6);
   if(save.ux&&save.ux.nw[id]&&!act&&Math.floor(performance.now()/450)%2){ctx.fillStyle='#e03828';ctx.fillRect(x+w-12,y+2,9,9);ctx.fillStyle='#fff';ctx.fillRect(x+w-9,y+4,3,5)}
   hitN(x,y,w,h,()=>{ui.tab=ui.tab==id?null:id;sfx('pop');return true},'tab'+id)})}
-// 하단 고정 행동 바: 던지기 / 배치(진형·자동·전투 개시) / 전투(지휘)
+// 하단 고정 행동 바: 던지기 / 배치(진형·자동·전투 개시) / 전투(필살)
 function drawActionP(){const L=AB,y=L.ay,h=L.ah;
  const B=(x,w,label,fill,hi,lo,on,fn,id,sc)=>{bev(ctx,x,y,w,h,on?fill:'#4d3a34',on?hi:'#665048',on?lo:'#2e221e','#180c08');tx(label,x+w/2,y+h/2-(sc==3?10:7),on?'#fff4d8':'#a89088','center',sc||2);hitN(x,y,w,h,()=>{if(on)fn();return true},id);AR[id]=[x,w]};
  AR={};
@@ -4111,7 +4147,7 @@ function drawActionP(){const L=AB,y=L.ay,h=L.ah;
     B(162,90,'자동','#855836','#b07a4e','#3b2414',true,()=>{autoPlace();selE=null},'aauto',2);B(258,112,'되돌리기','#5a6a8a','#8a9ac0','#2a2a3a',uHist.length>0,uUndo,'aundo',2);
     B(376,214,'전투 개시!',pu>.5?'#2f9040':'#247834','#58c868','#14481e',true,()=>tryFight(),'afight',3)}
    else tx('부대가 없습니다. 던져서 병력을 모으세요',CVW/2,y+h/2-7,'#f4e6cc','center',2)}}
- else if(phase=='battle'&&!result&&cmdOK()){if(cmdT>0){tx('지휘 효과 '+Math.ceil(cmdT)+'초',CVW/2,y+h/2-11,'#ffd040','center',3)}else B(6,storyIchiAvail()?286:584,cmdUsed?'지휘 사용함':'지휘!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'acmd',3)}
+ else if(phase=='battle'&&!result&&cmdOK()){if(cmdT>0){tx('필살 효과 '+Math.ceil(cmdT)+'초',CVW/2,y+h/2-11,'#ffd040','center',3)}else B(6,storyIchiAvail()?286:584,cmdUsed?'필살 사용함':'필살!',cmdUsed?'#4d3a34':'#c05020',cmdUsed?'#665048':'#f08040',cmdUsed?'#2e221e':'#702808',!cmdUsed,doCommand,'acmd',3)}
  if(phase=='battle'&&!result&&storyIchiAvail()){B(298,292,'일기토','#b02838','#e8586a','#601018',true,openStoryIchi,'aichi',3);if(SPC&&SPC.k=='ichi'&&AR.aichi)spotBox(AR.aichi[0]-3,y-3,AR.aichi[1]+6,h+6)}
  {const c=tutCur();const r=c&&AR[TUTP[c.hl]];if(r){ctx.save();ctx.globalAlpha=.55+.45*Math.sin(performance.now()/1000*5);ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.strokeRect(r[0]-3,y-3,r[1]+6,h+6);ctx.restore()}}}
 function render(t,dt){THM.on=true;
