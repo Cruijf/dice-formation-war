@@ -10,7 +10,7 @@ const TNAME={1:['기병','돌격기병','중갑기병','호표기'],2:['극병',
 let save={formLv:{},merit:0,dice:1,stage:0,runStart:0,unlock:0,best:0,runs:0,relics:[],equip:[],slots:1,rnd:0,gold:0,xp:[0,0,0,0,0,0,0],up:{atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0],def:[0,0,0,0,0,0,0]}};
 try{const s=JSON.parse(localStorage.getItem('dice-formation-save'));if(s&&s.xp){save=s;if(save.gold){save.merit=(save.merit||0)+Math.floor(save.gold/10);save.gold=0}if(!save.up)save.up={atk:[0,0,0,0,0,0,0],hp:[0,0,0,0,0,0,0]};if(!save.up.def)save.up.def=[0,0,0,0,0,0,0];for(let f=0;f<7;f++){const m=Math.max(save.up.atk[f]||0,save.up.hp[f]||0,save.up.def[f]||0);save.up.atk[f]=save.up.hp[f]=save.up.def[f]=m}for(const k of['runStart','unlock','best','runs'])if(!save[k])save[k]=0;if(!save.relics)save.relics=[];if(!save.dice)save.dice=1;if(!save.rnd)save.rnd=0;if(!save.rr)save.rr=0;if(!save.merit)save.merit=0;if(!save.formLv)save.formLv={};if(!save.equip)save.equip=[];if(!save.slots)save.slots=1}}catch(e){}
 const persist=()=>{try{if(window.WIPE)return;if(window.RELICS)cxSync();localStorage.setItem('dice-formation-save',JSON.stringify(endless&&endless.snap?Object.assign({},save,endless.snap):save))}catch(e){}};
-// ---- 도감: 영웅·보물·진형·시너지 수집 (영구 저장) ----
+// ---- 도감: 장수·보물·진형·시너지 수집 (영구 저장) ----
 const CXM={h:[10,25,40,60],r:[10,20,30,39],f:[4,7],s:[5,10,20,30]};
 function cxMark(k,id){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});if(!id||c[k][id])return;c[k][id]=1;cxSync(true)}
 function cxSync(){const c=save.cx||(save.cx={h:{},r:{},f:{},s:{},c:{}});for(const id of save.relics||[])c.r[id]=1;
@@ -95,30 +95,30 @@ function genWave(n){
  return q}
 function endEndless(){const w=Math.max(0,endless.w-1),nb=w>(save.endBest||0);if(nb)save.endBest=w;persist();
  openModal(['무제한 런 종료','웨이브 '+endless.w+'에서 패배 (격파 '+w+')',nb?'최고 기록 갱신!':'최고 기록: '+(save.endBest||0),'보상 없음 · 공훈은 그대로입니다'],'다시 도전',()=>{exitEndless();persist();startEndless(true)},nb?'win':'lose','로비로',leaveEndless)}
-// 보스 웨이브(5의 배수)를 넘기면 전투를 멈추고: 생존 부대만 남기고, 주사위를 굴려 강화·합류, 진형 정비
+// 보스 웨이브(5의 배수)를 넘기면 전투를 멈추고: 생존 부대만 남기고, 주사위를 던져 강화·합류, 진형 정비
 function endlessPause(){const w=endless.w;if(w>(save.endBest||0))save.endBest=w;persist();
  {const hl=wv?wv.heal:.3;army=army.filter(b=>{const q=squads.find(s=>s.side=='p'&&s.eid==b.id);if(!q||!q.figs.some(f=>!f.dead&&!f.gone))return false;b.fh=q.figs.map(f=>(f.dead||f.gone)?0:clamp(f.hp/f.max+hl,0,1));return true})}
  dly.length=0;phase='prep';result=null;seq=null;squads=[];projs=[];parts=[];heroFx=[];pendingFx=[];tparts=[];wv=null;sel=-1;selE=null;cmdUsed=false;cmdT=0;
  endless.w=w+1;st.tc=['rush','volley','phalanx','flank','siege'][(endless.w/5|0)%5];enemyP=mkEnemy().filter(q=>!q.wave);
  endless.bonus=true;endless.chosen=null;mode='roll';st.r=2;rollsLeft=2;rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];resetReels();
  {const ex=[...save.relics],opts=[];for(let i=0;i<3;i++){const r=rollRelic(true,ex);if(r){ex.push(r.id);opts.push(r.id)}}if(opts.length)ui.relic={opts,t:0,cb:()=>{}}}
- banner={t:0,txt:'보스 웨이브 격파!',sub:'생존 '+army.length+'부대 · 주사위를 굴려 강화·합류 · 다음 웨이브 '+endless.w,sub2:'적 전술: '+TAC[st.tc].n};sfx('win');
- lastLog='생존 부대는 체력 일부만 회복합니다(쓰러진 병사는 돌아오지 않음).\n주사위를 굴려 병종을 강화하거나 부대를 합류시키세요.\n끝나면 진형을 정비하고 전투 개시.';rebuildPV();renderUI()}
+ banner={t:0,txt:'보스 웨이브 격파!',sub:'생존 '+army.length+'부대 · 주사위를 던져 강화·합류 · 다음 웨이브 '+endless.w,sub2:'적 전술: '+TAC[st.tc].n};sfx('win');
+ lastLog='생존 부대는 체력 일부만 회복합니다(쓰러진 병사는 돌아오지 않음).\n주사위를 던져 병사를 강화하거나 부대를 합류시키세요.\n끝나면 진형을 정비하고 전투 개시.';rebuildPV();renderUI()}
 function exitEndless(){if(window.TABN)TABN.STAGE='기록';if(endless&&endless.snap){save.relics=endless.snap.relics;save.equip=endless.snap.equip;save.slots=endless.snap.slots}endless=null}
 function leaveEndless(){exitEndless();persist();newRun();ui.lobby={t:0}}
-function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}if(window.TABN)TABN.STAGE='무제한';endless={snap:{relics:[...save.relics],equip:[...save.equip],slots:save.slots},bud:save.merit,left:save.merit,hb:0,w:1,dice:1,rolls:3,up:[0,0,0,0,0,0,0],seed:Math.floor(Math.random()*1e9),bonus:false,chosen:null};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·영웅을 구매하고, 굴림으로 더 모은 뒤 전투 개시.'}
+function startEndless(force){if(!force&&!runIdle()){sfx('tick',2);return}if(window.TABN)TABN.STAGE='무제한';endless={snap:{relics:[...save.relics],equip:[...save.equip],slots:save.slots},bud:save.merit,left:save.merit,hb:0,w:1,dice:1,rolls:3,up:[0,0,0,0,0,0,0],seed:Math.floor(Math.random()*1e9),bonus:false,chosen:null};eW=1;ui.tab='STAGE';ui.prep=false;startStage();deferBanner=banner;banner=null;lastLog='무제한 런: 보유 공훈 '+endless.bud+' 안에서 병력·장수를 구매하고, 던지기로 더 모은 뒤 전투 개시.'}
 const EDC=[3,8],ERC=[4,8,14];
 function eFresh(){return endless&&phase=='prep'&&mode=='roll'&&!seq&&rollsLeft==st.r&&!reels.some(r=>r.sp)&&rd.idx==0}
-function eBuyDice(){if(!endless||endless.dice>=3)return;if(!eFresh()){sfx('tick',2);lastLog='주사위는 첫 굴림 전에만 살 수 있습니다.';renderUI();return}const c=EDC[endless.dice-1];if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.dice++;st.d=endless.dice;rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];resetReels();sfx('reveal');lastLog='주사위가 '+endless.dice+'개가 되었습니다.';renderUI()}
-function eBuyRolls(){if(!endless||endless.rolls>=6)return;if(!eFresh()){sfx('tick',2);lastLog='굴림 횟수는 첫 굴림 전에만 늘릴 수 있습니다.';renderUI();return}const c=ERC[endless.rolls-3];if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.rolls++;st.r=endless.rolls;rollsLeft=st.r;sfx('reveal');lastLog='굴리는 횟수가 '+endless.rolls+'회가 되었습니다.';renderUI()}
-function eBuyHero(nm){if(!endless||phase!='prep'||seq)return;const h=heroByName(nm);if(!h)return;const c=h.tier=='S'?6:3;if(usedH.has(nm)||army.some(a=>a.hero&&a.hero.name==nm)){sfx('tick',2);return}if(endless.hb>=3){sfx('tick',2);lastLog='영웅은 최대 3명까지 구매할 수 있습니다.';renderUI();return}if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.hb++;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier}});sfx('reveal');lastLog=nm+' 영웅을 구매했습니다.';renderUI()}
+function eBuyDice(){if(!endless||endless.dice>=3)return;if(!eFresh()){sfx('tick',2);lastLog='주사위는 첫 던지기 전에만 살 수 있습니다.';renderUI();return}const c=EDC[endless.dice-1];if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.dice++;st.d=endless.dice;rrLeft=st.d>=2?1+relicMods().rr:0;rd=newRd();rdLog=[];resetReels();sfx('reveal');lastLog='주사위가 '+endless.dice+'개가 되었습니다.';renderUI()}
+function eBuyRolls(){if(!endless||endless.rolls>=6)return;if(!eFresh()){sfx('tick',2);lastLog='던지기 횟수는 첫 던지기 전에만 늘릴 수 있습니다.';renderUI();return}const c=ERC[endless.rolls-3];if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.rolls++;st.r=endless.rolls;rollsLeft=st.r;sfx('reveal');lastLog='던지는 횟수가 '+endless.rolls+'회가 되었습니다.';renderUI()}
+function eBuyHero(nm){if(!endless||phase!='prep'||seq)return;const h=heroByName(nm);if(!h)return;const c=h.tier=='S'?6:3;if(usedH.has(nm)||army.some(a=>a.hero&&a.hero.name==nm)){sfx('tick',2);return}if(endless.hb>=3){sfx('tick',2);lastLog='장수는 최대 3명까지 구매할 수 있습니다.';renderUI();return}if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.hb++;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier}});sfx('reveal');lastLog=nm+' 장수를 구매했습니다.';renderUI()}
 // ===== 스테이지 =====
 function startStage(){if(typeof autoRoll!='undefined')autoRoll=false;
  const S0_=endless?ESTAGE:STAGES[Math.min(save.stage,STAGES.length-1)];{const S0=S0_,D=endless?endless.dice:save.dice;st=Object.assign({},S0,{d:D,r:endless?endless.rolls:RBASE+(save.rnd||0)})}{const o_=THM.on;THM.on=false;bg=(window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc)));THM.on=o_}st.tc=endless?'rush':(TCT[save.stage]||tacticOf(st));usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr+(endless?0:save.rr||0):0;rd=newRd();rdLog=[];
  cmdUsed=false;cmdT=0;army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
  enemyP=mkEnemy().filter(q=>!q.wave);banner={t:0,txt:st.k,hold:1,sub:endless?'무제한 런 · 보상 없음':'서기 '+st.yr+'년',sub2:st.ds,sub5:st.ds2,sub3:endless?'사용 가능 공훈 '+endless.left+' / '+endless.bud:(st.gu&&st.gu.length?'특별 출전: '+st.gu.join(' · '):'아군: '+facs(st)),sub4:'적 전술: '+TAC[st.tc].n};
- resetReels();lastLog='주사위 굴리기를 눌러 주사위를 하나씩 던지고 병력을 모으세요.';renderUI()}
+ resetReels();lastLog='주사위 던지기를 눌러 주사위를 하나씩 던지고 병력을 모으세요.';renderUI()}
 const jit=(k,a)=>((Math.sin(save.stage*91.7+k*12.3+a*5.1)*43758.5)%1+1)%1;
 function enemyHero(name,tier){let h=null;for(const f in HEROES)for(const t of['A','S'])for(const e of HEROES[f][t])if(e[0]==name&&!h)h={name:e[0],w:e[1],sk:e[2],val:e[3],desc:e[4],tier};
 return h}
@@ -127,7 +127,7 @@ function mkEnemy(){
  const used=new Set(),key=(c,l)=>c*3+l;
  const nW=st.w||1,wx=(w,c)=>0;
  const hs=(st.h||[]).map(([c,l,f,nm,tr])=>{used.add(key(c,l));const q=mkSquad('e',f,1,st.lv,enemyHero(nm,tr),c,l,wx(nW-1,c),0);q.wave=nW-1;return q});
- // 영웅·부대가 같은 칸에 겹치지 않게 배치: 빈 칸으로 옮기고, 칸이 부족하면 같은 병종끼리 합쳐 승급(단계↑)
+ // 장수·부대가 같은 칸에 겹치지 않게 배치: 빈 칸으로 옮기고, 칸이 부족하면 같은 병사끼리 합쳐 승급(단계↑)
  const sq=[];
  for(const [c0,l0,f,n] of [...st.e].sort((a,b)=>b[3]-a[3])){
   let spot=null;if(!used.has(key(c0,l0)))spot=[c0,l0];
@@ -146,21 +146,21 @@ function freeSpot(x,y,ign){[x,y]=zc(x,y);const ok=(px,py)=>army.every(o=>o===ign
 let lastBS=1e9,autoMerged=0;
 function autoSpot(){let best=null,bs=-1;for(let i=0;i<50;i++){const x=rnd(ZX0,ZX1),y=rnd(ZY0,ZY1);let m=1e9;for(const o of army)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}lastBS=bs;return best}
 function placeNew(e){e.id=++EID;if(e.tier==null)e.tier=0;const p=autoSpot();e.x=p[0];e.y=p[1];army.push(e);if(e.hero){pendingFx.push(e);cxMark('h',e.hero.name)}
- if(!e.hero){let cur=e,o;while(o=army.find(x=>canAbsorb(cur,x))){absorb(cur,o);autoMerged++;cur=o}} // 같은 병종·같은 단계는 뽑는 즉시 합쳐 숙련도 상승
+ if(!e.hero){let cur=e,o;while(o=army.find(x=>canAbsorb(cur,x))){absorb(cur,o);autoMerged++;cur=o}} // 같은 병사·같은 단계는 뽑는 즉시 합쳐 숙련도 상승
  parts.push({ring:1,x:e.x,y:e.y,r:2,dr:70,life:.45,max:.45,col:'#ffffff'});sfx('pop');rebuildPV()}
 window.usedH=new Set();
 function pickHero(f,tier){const list=heroPool(f,tier,st);if(!list.length)return null;let r=Math.random()*list.reduce((a,h)=>a+h[1],0);for(const h of list){if((r-=h[1])<0)return h}return list[0]}
 function addUnits(f){placeNew({f,n:f,tier:0})}
-// ===== 흡수: 같은 병종·같은 단계 2부대 → 한 단계 위 1부대 (천→가죽→구리→철) =====
+// ===== 흡수: 같은 병사·같은 단계 2부대 → 한 단계 위 1부대 (천→가죽→구리→철) =====
 const canAbsorb=(a,b)=>a&&b&&a!==b&&!a.hero&&!b.hero&&a.f==b.f&&(a.tier||0)==(b.tier||0)&&(a.tier||0)<3;
 function absorb(a,b){if(!canAbsorb(a,b))return false;army.splice(army.indexOf(a),1);b.tier=(b.tier||0)+1;if(selE===a||selE===b)selE=null;
  parts.push({ring:1,x:b.x,y:b.y,r:3,dr:90,life:.6,max:.6,col:'#ffe060'});for(let i=0;i<22;i++)parts.push({x:b.x+rnd(-8,8),y:b.y+rnd(-4,4),oy:-6,vx:rnd(-40,40),vy:rnd(-110,-30),g:70,life:.9,max:.9,col:i%3?'#ffe060':'#fff',sz:i%4?1:2});
  parts.push({txt:'숙련 ★',x:b.x,y:b.y,oy:-34,vy:-22,life:1.3,max:1.3,col:'#ffd040',size:10});sfx('reveal');sfx('pop');shk=Math.max(shk,3);rebuildPV();return true}
 function silentAbsorb(){let again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);again=true;break}}}}
 function absorbAll(){uPush();let n=0,again=true;while(again){again=false;for(const a of army){const b=army.find(o=>canAbsorb(a,o));if(b){absorb(a,b);n++;again=true;break}}}
- lastLog=n?`${n}번 합쳤습니다! 부대는 줄고 장비는 좋아집니다.`:'합칠 수 있는 같은 병종·같은 단계 부대가 없습니다.';renderUI();return n}
+ lastLog=n?`${n}번 합쳤습니다! 부대는 줄고 장비는 좋아집니다.`:'합칠 수 있는 같은 병사·같은 단계 부대가 없습니다.';renderUI();return n}
 // ===== 전투 =====
-// ===== 승급 스킬 (병종 고유, 단계 누적: 가죽·구리·철에서 해금) — 자체 설계 =====
+// ===== 승급 스킬 (병사 고유, 단계 누적: 가죽·구리·철에서 해금) — 자체 설계 =====
 const SKN={1:['질풍 돌격','짓밟기','호표의 위압'],2:['갈고리 당기기','철벽','함진 돌파'],3:['방패 숙련','방패 밀치기','방패벽'],4:['속사','관통 쇠뇌','선등 일제'],5:['창벽','급소 찌르기','근위 창진'],6:['불화살','화살비','화룡 일제']};
 const SKD={1:['돌격 피해 +40%, 돌격이 빨라짐','돌격이 주변 적도 타격','돌격 +, 적 사기 -20 / 단점: 받는 피해 +10%'],2:['적중 시 25% 확률로 둔화','받는 피해 -15%','5초마다 회전 베기, 받는 피해 -10% / 단점: 공격 느림'],3:['받는 피해 -10%, 원거리 피해 추가 -15%','피격 시 20% 반격, 받는 피해 -5%','원거리 피해 크게 감소(-35%) / 단점: 공격 느림'],4:['공격 속도 +25%','화살이 뒤의 적도 관통','5초마다 전 부대 일제 사격 / 단점: 받는 피해 +10%'],5:['받는 피해 -10%, 기병에게 -25%','치명타 20% (피해 x2)','주변 아군 받는 피해 -10% / 단점: 공격 느림'],6:['불화살이 화염 피해','6초마다 적에게 화살비','불화살이 폭발 / 단점: 받는 피해 +10%']};
 function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp:0,fear:0,slow:0,crit:0,counter:0,pierce:0,fire:0,burst:0,aura:0,acts:[]};const A=[];
@@ -169,7 +169,7 @@ function mkSk(f,tier){const k={iv:1,take:1,rng:1,anti:1,chgMul:2.2,chgSp:1,stomp
  if(tier>=3)switch(f){case 1:k.fear=20;k.chgMul=3.8;k.take*=1.1;break;case 2:A.push(['spin',5]);k.take*=.9;k.iv*=1.1;break;case 3:k.rng=.65;k.iv*=1.15;break;case 4:A.push(['volley',5]);k.take*=1.1;break;case 5:k.aura=.1;k.iv*=1.1;break;case 6:k.burst=1;k.take*=1.1}
  k.acts=A.map(([id,cd])=>({id,cd,t:cd*(.5+Math.random()*.6)}));return k}
 const dly=[];
-// ---- 지휘(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 영웅은 즉시 필살기 ----
+// ---- 지휘(전투 중 한 번): 전군 사기 회복 + 8초간 공격 +30%, 아군 장수는 즉시 필살기 ----
 function doCommand(){if(phase!='battle'||cmdUsed||result)return;cmdUsed=true;cmdT=8;sfx('horn');shk=Math.max(shk,9);hitStop=Math.max(hitStop,.12);
  for(const q of squads){if(q.side!='p'||q.rout)continue;q.morale=100;const hf=q.figs[0];
   for(const f of q.figs)if(!f.dead&&!f.gone)parts.push({txt:'+',x:f.x,y:f.y,oy:-14,vy:-18,life:.7,max:.7,col:'#ffd040',size:7});
@@ -190,14 +190,14 @@ function castSk(q,id){const es=q.side=='p'?'e':'p',al=q.al,f0=al[0];if(!f0)retur
 // ===== 진영 시너지 =====
 const FACN={H:'한군',C:'반동탁 연합',Y:'원소군',W:'위',S:'촉',O:'오',D:'군웅',N:'남만'};
 function heroFac(name){const h=HLIST.find(x=>x.name==name);if(!h)return null;const al=(st&&st.al)||'';for(const t of h.tags)if(al.includes(t))return t;return h.tags[h.tags.length-1]}
-// ---- 영웅 시너지: 역사 속 인연·전투 기반. who 중 k명(생략 시 전원) 출전하면 발동 ----
+// ---- 장수 시너지: 역사 속 인연·전투 기반. who 중 k명(생략 시 전원) 출전하면 발동 ----
 const HSYN=[
  {n:'도원결의',who:['유비','관우','장비'],atk:.12,hp:.12,h:'복숭아밭에서 의형제를 맺다'},
  {n:'삼고초려',who:['유비','제갈량'],atk:.1,hp:.08,h:'유비가 제갈량을 세 번 찾아가다'},
  {n:'와룡봉추',who:['제갈량','방통'],atk:.12,h:'복룡과 봉추, 천하를 얻는 두 책사'},
  {n:'오호대장군',who:['관우','장비','조운','마초','황충'],k:3,hp:.1,h:'촉한의 다섯 호랑이'},
  {n:'관씨 일가',who:['관우','관평','주창'],hp:.12,h:'관우를 따른 아들과 충신'},
- {n:'장판의 영웅',who:['조운','장비'],atk:.1,h:'장판교에서 유비 가족을 지키다'},
+ {n:'장판의 장수',who:['조운','장비'],atk:.1,h:'장판교에서 유비 가족을 지키다'},
  {n:'정군산의 계책',who:['법정','황충'],atk:.12,h:'법정의 계책으로 하후연을 베다'},
  {n:'스승과 제자',who:['제갈량','강유'],atk:.1,h:'제갈량의 뜻을 잇는 강유'},
  {n:'서량의 마씨',who:['마등','마초','마대'],atk:.12,h:'서량을 호령한 마씨 일가'},
@@ -226,18 +226,18 @@ function synergyOf(names){const cnt={},out=[],ch=[];for(const n of names){const 
 function heroSynergy(mine){const names=mine.filter(q=>q.hero).map(q=>q.hero.name),sy=synergyOf(names);
  if(sy.atk!=1||sy.hp!=1)for(const q of mine){q.dmg*=sy.atk;q.hpMax*=sy.hp;for(const f of q.figs){f.hp*=sy.hp;f.max*=sy.hp}}
  return sy}
-// ---- 병종 시너지: 출전 부대의 병종 조합 보너스 (보물 '병법 죽간'으로 1.5배) ----
-// 병종 시너지 3종(간소화): 집중 · 전후 협동 · 제병 합동. 보물 '병법 죽간'으로 1.5배
+// ---- 병사 시너지: 출전 부대의 병사 조합 보너스 (보물 '병법 죽간'으로 1.5배) ----
+// 병사 시너지 3종(간소화): 집중 · 전후 협동 · 제병 합동. 보물 '병법 죽간'으로 1.5배
 const SYNV={foc:.15,co:.07,all:.1};
-const SYNI=[{n:'병종 집중',t:'같은 병종 3부대 이상: 그 병종 공격 +'+Math.round(SYNV.foc*100)+'%'},{n:'전후 협동',t:'근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전: 전 병종 공격·체력 +'+Math.round(SYNV.co*100)+'%'},{n:'제병 합동',t:'5종 이상 병종 출전: 전 병종 공격·체력 +'+Math.round(SYNV.all*100)+'%'}];
+const SYNI=[{n:'병사 집중',t:'같은 병사 3부대 이상: 그 병사 공격 +'+Math.round(SYNV.foc*100)+'%'},{n:'전후 협동',t:'근접(기병·극병·검병·창병)과 원거리(연노병·궁병)가 함께 출전: 전 병사 공격·체력 +'+Math.round(SYNV.co*100)+'%'},{n:'제병 합동',t:'5종 이상 병사 출전: 전 병사 공격·체력 +'+Math.round(SYNV.all*100)+'%'}];
 function unitSyn(list){const cnt={};for(const q of list)cnt[q.f]=(cnt[q.f]||0)+1;const k=(window.relicMods?1+(relicMods().syn||0):1),mods={},txt=[],names=[],chips=[],kinds=Object.keys(cnt).map(Number);
  const add=(f,t,v)=>{(mods[f]=mods[f]||{atk:0,hp:0})[t]+=v*k},pc=v=>Math.round(v*k*100),push=(n,t)=>{names.push(n);txt.push(t);chips.push({c:n,t})};
- const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병종 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%')}
- if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병종 공격·체력 +'+pc(SYNV.co)+'%')}
- if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병종 공격·체력 +'+pc(SYNV.all)+'%')}
+ const foc=kinds.filter(f=>cnt[f]>=3);if(foc.length){for(const f of foc)add(f,'atk',SYNV.foc);push('병사 집중',foc.map(f=>TYPES[f].n).join('·')+' 공격 +'+pc(SYNV.foc)+'%')}
+ if(kinds.some(f=>TYPES[f].mel)&&kinds.some(f=>!TYPES[f].mel)){for(let f=1;f<=6;f++){add(f,'atk',SYNV.co);add(f,'hp',SYNV.co)}push('전후 협동','전 병사 공격·체력 +'+pc(SYNV.co)+'%')}
+ if(kinds.length>=5){for(let f=1;f<=6;f++){add(f,'atk',SYNV.all);add(f,'hp',SYNV.all)}push('제병 합동','전 병사 공격·체력 +'+pc(SYNV.all)+'%')}
  return{mods,txt,names,chips}}
 window.fmOf=list=>{const mel=s=>!!(TYPES[s.f]&&TYPES[s.f].mel),has=(c,l,r)=>list.some(s=>s.c==c&&s.l==l&&(!r||(r=='M')==mel(s))),ln=l=>list.filter(s=>s.l==l).length,M='M',R='R';
- // 진형은 위치뿐 아니라 그 자리에 맞는 병종(M 근접·R 원거리)이 있어야 성립
+ // 진형은 위치뿐 아니라 그 자리에 맞는 병사(M 근접·R 원거리)이 있어야 성립
  if([0,1,2].every(l=>has(0,l,M)))return'방진';
  if(has(0,1,M)&&has(1,0,M)&&has(1,2,M)&&has(2,1,R)&&!has(1,1)&&!has(2,0)&&!has(2,2)&&!has(0,0)&&!has(0,2))return'원진';
  if(has(0,1,M)&&has(1,1,R)&&has(2,1))return'종대';
@@ -268,7 +268,7 @@ function fight(){
  forms={p:fm(mine),e:fm(en)};if(forms.p)cxMark('f',forms.p);for(const q of en)if(q.hero)cxMark('h',q.hero.name);for(const n of US.names)cxMark('s',n);for(const t of syn.txt)for(const Z of HSYN)if(t.startsWith(Z.n+' '))cxMark('s',Z.n);FR=fvRate(st.tc,forms.p);mine.forEach(q=>q.form=forms.p);en.forEach(q=>q.form=forms.e);
  const nW=st.w||1;wv={q:[],n:1,total:endless?Infinity:nW,pend:0,t0:0,heal:.3+relicMods().heal};if(!endless)for(let w=1;w<nW;w++)wv.q.push(en.filter(q=>q.wave==w));
  squads=[...mine,...en.filter(q=>!q.wave)];heroes=mine.filter(q=>q.hero);projs=[];phase='battle';btime=0;result=null;dly.length=0;
- {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:'전투 시작!',sub:((syn.txt.length||US.txt.length)?[...syn.txt,...US.txt].join(' · ')+' | ':'')+(nW>1?'웨이브 '+nW+'회 · ':'')+(eh.length?'적 영웅 '+eh.join(', ')+' 출현':'')+`${forms.p?' 아군 '+forms.p:''}${forms.p&&forms.e?' /':''}${forms.e?' 적 '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
+ {const eh=en.filter(q=>q.hero).map(q=>q.hero.name);banner={t:0,txt:'전투 시작!',sub:((syn.txt.length||US.txt.length)?[...syn.txt,...US.txt].join(' · ')+' | ':'')+(nW>1?'웨이브 '+nW+'회 · ':'')+(eh.length?'적 장수 '+eh.join(', ')+' 출현':'')+`${forms.p?' 아군 '+forms.p:''}${forms.p&&forms.e?' /':''}${forms.e?' 적 '+forms.e:''}`}};sfx('horn');setTimeout(()=>sfx('drum'),400);shk=6;renderUI()}
 function buildHash(){for(const s of['p','e'])for(const c of HS[s])c.length=0;
  for(const q of squads){if(q.rout)continue;for(const f of q.figs){if(f.dead||f.gone)continue;HS[q.side][clamp(f.y/12|0,0,HR-1)*HC+clamp(f.x/12|0,0,HC-1)].push(f)}}}
 function near(s,x,y,R){let best=null,bd=R*R;const x0=Math.max(0,(x-R)/12|0),x1=Math.min(HC-1,(x+R)/12|0),y0=Math.max(0,(y-R)/12|0),y1=Math.min(HR-1,(y+R)/12|0);
@@ -278,7 +278,7 @@ function dmgFrom(a,v,base){
  if(BEATS[A.f]==V.f)m*=1.5;if(BEATS[V.f]==A.f)m*=.7;curEff=BEATS[A.f]==V.f?1:BEATS[V.f]==A.f?-1:0;if(cmdT>0&&A.side=='p')m*=1.3+CMDX;if(A.side=='p'&&V.hero&&V.side=='e')m*=1+BOSSX;
  m*=V.sk.take*defMul(V);if(A.f==1)m*=V.sk.anti;if(TYPES[A.f].range)m*=V.sk.rng;if(A.sk.crit&&Math.random()<A.sk.crit){m*=2;if(!curTag)curTag='치명타!'}
  for(const h of squads){if(h.sk&&h.sk.aura&&h.side==V.side&&h!==V&&!h.rout&&Math.hypot(h.mx-v.x,h.my-v.y)<70){m*=1-h.sk.aura;break}}
- // 영웅은 진형 효과(상성 배율·진형 보너스)를 받지 않는다
+ // 장수는 진형 효과(상성 배율·진형 보너스)를 받지 않는다
  if(A.side=='p'){if(!A.hero)m*=FR>0?1.35:FR<0?.75:1}else if(!V.hero)m*=FR>0?.78:FR<0?1.3:1;
  {const fa=FL(A),fv=FL(V),ah=!A.hero,vh=!V.hero;if(ah&&A.form=='종대'&&A.l==1)m*=1+.2*fa;if(vh&&V.form=='방진'&&V.c==0)m*=Math.max(.5,1-.2*fv);if(ah&&A.form=='어린진'&&A.c==0&&A.l==1)m*=1+.3*fa;if(ah&&A.form=='안행진'&&TYPES[A.f].range)m*=1+.15*fa;if(vh&&V.form=='장사진'&&V.c>0)m*=Math.max(.6,1-.15*fv);if(vh&&V.form=='원진')m*=Math.max(.6,1-.1*fv)}
  const ax=a.x-v.x;let rear=false;if(v.face*((a.x-v.x)+(a.y-v.y))<-1){m*=A.form=='학익진'&&!A.hero?1.4+.3*FL(A):1.4;if(V.form=='원진'&&!V.hero)m*=Math.max(.6,1-.15*FL(V));rear=true}else if(Math.abs(a.y-v.y)>Math.abs(ax)*1.5)m*=1.2;
@@ -384,7 +384,7 @@ function step(dt){
  separate();for(const q of squads)for(const f of q.figs){if(f.dead||f.gone)continue;if(f.y<150)f.y=150;else if(f.y>H-6)f.y=H-6;if(!q.rout){if(f.x<4)f.x=4;else if(f.x>W-8)f.x=W-8}}updProj(dt);
  if(!result){const live=s=>squads.some(q=>q.side==s&&!q.rout&&q.figs.some(f=>!f.dead&&!f.gone));
   const P=live('p'),E=live('e');
-  if(wv&&wv.pend){}else if(P&&!E&&endless&&endless.w%5==0){endlessPause()}else if(P&&!E&&wv&&wv.n<wv.total){if(endless){squads=squads.filter(q=>q.side=='p'||q.figs.some(f=>!f.dead&&!f.gone));if(endless.w>(save.endBest||0)){save.endBest=endless.w;persist()}endless.w++;wv.q[wv.n-1]=genWave(endless.w)}wv.pend=1;for(const q of squads)if(q.side=='p'&&!q.rout)q.regroup=true;const nx=wv.n+1;banner={t:0,txt:endless?'웨이브 '+endless.w:'웨이브 '+nx+'/'+wv.total,sub:endless?(wv.q[wv.n-1].some(q=>q.hero)?'적 영웅이 나타납니다!':'적이 몰려옵니다!'):nx==wv.total&&(st.h||[]).length?'적 영웅이 나타납니다!':'적이 몰려옵니다!'};sfx('horn');shk=Math.max(shk,4);
+  if(wv&&wv.pend){}else if(P&&!E&&endless&&endless.w%5==0){endlessPause()}else if(P&&!E&&wv&&wv.n<wv.total){if(endless){squads=squads.filter(q=>q.side=='p'||q.figs.some(f=>!f.dead&&!f.gone));if(endless.w>(save.endBest||0)){save.endBest=endless.w;persist()}endless.w++;wv.q[wv.n-1]=genWave(endless.w)}wv.pend=1;for(const q of squads)if(q.side=='p'&&!q.rout)q.regroup=true;const nx=wv.n+1;banner={t:0,txt:endless?'웨이브 '+endless.w:'웨이브 '+nx+'/'+wv.total,sub:endless?(wv.q[wv.n-1].some(q=>q.hero)?'적 장수가 나타납니다!':'적이 몰려옵니다!'):nx==wv.total&&(st.h||[]).length?'적 장수가 나타납니다!':'적이 몰려옵니다!'};sfx('horn');shk=Math.max(shk,4);
    for(const q of squads)if(q.side=='p'&&!q.rout)for(const f of q.figs)if(!f.dead&&!f.gone){f.hp=Math.min(f.max,f.hp+f.max*wv.heal);parts.push({txt:'+',x:f.x,y:f.y,oy:-14,vy:-18,life:.8,max:.8,col:'#60ff80',size:8})}
    for(const q of wv.q[wv.n-1]){q.form=forms.e;q.hold=true;squads.push(q)}wv.n++;
    dly.push({t:3.2,fn:()=>{for(const q of squads){q.regroup=false;q.hold=false}wv.pend=0;wv.t0=btime}})}
@@ -431,7 +431,7 @@ function throwDie(i,isRR){
  if(i==0&&!isRR){rdLog=[];for(const x of reels){x.val=0;x.dx=null}}
  let reach=false,mv=0,tT=0;
  const last=isRR?rd.queue.length==0:i==d-1,oth=reels.filter((x,j)=>j!=i).slice(0,d-1).map(x=>x.val);
- if(last&&d>=2&&oth.every(x=>x&&x==oth[0])){reach=true;mv=oth[0];if(d==2){tT=rnd(1.3,2.3);banner={t:0,txt:'찬스!',sub:'같은 눈이면 영웅!'}}else{tT=rnd(2.2,3.4);banner={t:0,txt:'리치!',sub:'같은 눈이면 영웅!'};sfx('boom')}}
+ if(last&&d>=2&&oth.every(x=>x&&x==oth[0])){reach=true;mv=oth[0];if(d==2){tT=rnd(1.3,2.3);banner={t:0,txt:'찬스!',sub:'같은 눈이면 장수!'}}else{tT=rnd(2.2,3.4);banner={t:0,txt:'리치!',sub:'같은 눈이면 장수!'};sfx('boom')}}
  const tg=SLOTS[d][i];let pi_;do{pi_=Math.floor(Math.random()*PATS.length)}while(pi_==lastPat&&PATS.length>1);lastPat=pi_;if(isRR&&reach)pi_=0;const PT=PATS[pi_];
  const z0=rnd(PT.z0[0],PT.z0[1]),bh=PT.bh,segs=[Math.sqrt(2*z0/GR)];for(const h of bh)segs.push(2*Math.sqrt(2*h/GR));
  const Tf=segs.reduce((a,b)=>a+b,0),ang=rnd(0,PI*2),FX1=FLOOR.x+20,FX2=FLOOR.x+FLOOR.w-20;
@@ -483,27 +483,27 @@ function enterHold(){const d=st.d;
  const c0={};for(let i=0;i<d;i++)c0[reels[i].val]=(c0[reels[i].val]||0)+1;const best0=d>=2?Math.max(...Object.values(c0)):0;
  if(d>=2&&best0>=2&&(best0>=d||rd.rr<=0)){rd.stage='fin';rd.fin=1.5;rd.auto=0;sfx(best0>=3?'reveal':'chime');lastLog=(best0>=3?'트리플':'페어')+' 완성!';return}
  if(d>=2&&rd.rr>0){rd.stage='hold';rd.hold=[];rd.auto=0;const c={};for(let i=0;i<d;i++)c[reels[i].val]=(c[reels[i].val]||0)+1;
-  const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'트리플':'페어')+' 완성! 이대로 확정하세요.':best>=2?'페어! 다른 눈 주사위를 눌러 다시 굴리세요.':'다시 굴릴 주사위를 누르세요.')+'\n다시 굴리기은 스테이지당 1회'}
+  const best=Math.max(...Object.values(c));lastLog=(best>=d?(d>=3?'트리플':'페어')+' 완성! 이대로 확정하세요.':best>=2?'페어! 다른 눈 주사위를 눌러 다시 던지세요.':'다시 던질 주사위를 누르세요.')+'\n다시 던지기는 스테이지당 1회'}
  else endRound()}
 function toggleHold(i){if(rd.stage!='hold'||reels.some(r=>r.sp))return;rd.hold[i]=!rd.hold[i];sfx('tick',6)}
 function doReroll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;
  const ix=[];for(let i=0;i<st.d;i++)if(rd.hold[i])ix.push(i);
- if(!ix.length){sfx('tick',2);lastLog='먼저 다시 굴릴 주사위를 선택하세요.';return}
+ if(!ix.length){sfx('tick',2);lastLog='먼저 다시 던질 주사위를 선택하세요.';return}
  if(rd.rr<=0){sfx('tick',2);return}rd.rr--;rrLeft=rd.rr
  rd.stage='rr';rd.queue=ix;ac();throwDie(rd.queue.shift(),true)}
 function confirmRoll(){if(rd.stage!='hold'||reels.some(r=>r.sp))return;endRound()}
-function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels.slice(0,st.d).map(r=>r.val);rd.stage='done';openModal(['주사위 결과',vals.map(v=>TYPES[v].n).join(' · '),'이 굴림을 어떻게 쓸까요?','강화: 해당 병종 공·방·체 +10% (이번 런)','합류: 해당 병종 부대가 합류'],'병종 강화',()=>{endless.chosen='up';endRound()},'pick','부대 합류',()=>{endless.chosen='join';endRound()});return}
+function endRound(){if(endless&&endless.bonus&&!endless.chosen){const vals=reels.slice(0,st.d).map(r=>r.val);rd.stage='done';openModal(['주사위 결과',vals.map(v=>TYPES[v].n).join(' · '),'이 던지기를 어떻게 쓸까요?','강화: 해당 병사 공·방·체 +10% (이번 런)','합류: 해당 병사 부대가 합류'],'병사 강화',()=>{endless.chosen='up';endRound()},'pick','부대 합류',()=>{endless.chosen='join';endRound()});return}
  endRound0()}
 let PAIRSQ=0;
 function endRound0(){rd.stage='done';const vals=reels.slice(0,st.d).map(r=>r.val);rdLog=[];const pc={};vals.forEach(v=>pc[v]=(pc[v]||0)+1);const pcN=Object.assign({},pc),seen={},skipSq=v=>{if(PAIRSQ==1)return false;if(PAIRSQ==0)return Object.values(pcN).some(c=>c>=2);if(pcN[v]<2)return false;seen[v]=(seen[v]||0)+1;return seen[v]>1};
- for(const v of vals){if(endless&&endless.chosen=='up'){endless.up[v]++;rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 영웅 합류 굴림(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
+ for(const v of vals){if(endless&&endless.chosen=='up'){endless.up[v]++;rdLog.push(`${TYPES[v].n} 강화 +${endless.up[v]}`)}else if(skipSq(v)){save.xp[v]++;rdLog.push(`${TYPES[v].n} 장수 합류 던지기(병사 없음)`)}else{save.xp[v]++;addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}}
  const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);const q=[],fb=[];let nA=army.filter(a=>a.hero&&a.hero.tier=='A'&&!a.hero.guest).length,nB=army.filter(a=>a.hero&&a.hero.tier=='B'&&!a.hero.guest).length;
- for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 영웅 '+hb[0]);continue}}let tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 영웅은 스테이지당 3명까지');fb.push(+v);continue}const h=pickHero(+v,tier);if(!h){rdLog.push('영웅 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);const act=(HLIST.find(x=>x.name==h[0])||{}).st||tier;
-  if(act=='B'){nB++;q.push({f:+v,tier:'B',h,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier:'B'}}});rdLog.push((cnt[v]>=3?'트리플':'페어')+'! B급 영웅 '+h[0]);continue}
+ for(const v in cnt)if(cnt[v]>=2){if(cnt[v]<3&&nB<4&&Math.random()<.4){const hb=pickHero(+v,'B');if(hb){usedH.add(hb[0]);nB++;q.push({f:+v,tier:'B',h:hb,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:hb[0],w:hb[1],sk:hb[2],val:hb[3],desc:hb[4],tier:'B'}}});rdLog.push('페어! B급 장수 '+hb[0]);continue}}let tier=cnt[v]>=3?'S':'A';if(tier=='A'&&nA>=3){rdLog.push('페어 장수는 스테이지당 3명까지');fb.push(+v);continue}const h=pickHero(+v,tier);if(!h){rdLog.push('장수 후보가 모두 출전 중입니다');fb.push(+v);continue}usedH.add(h[0]);const act=(HLIST.find(x=>x.name==h[0])||{}).st||tier;
+  if(act=='B'){nB++;q.push({f:+v,tier:'B',h,tr:false,direct:1,ent:{f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier:'B'}}});rdLog.push((cnt[v]>=3?'트리플':'페어')+'! B급 장수 '+h[0]);continue}
   const trp=act=='S'&&cnt[v]>=3;tier=act;if(tier=='A')nA++;const ent={f:+v,n:1,hero:{name:h[0],w:h[1],sk:h[2],val:h[3],desc:h[4],tier}};
-  q.push({f:+v,tier,h,tr:trp,ent});rdLog.push(`${cnt[v]>=3?'트리플':'페어'}! ${tier}급 영웅 ${h[0]}`)}
+  q.push({f:+v,tier,h,tr:trp,ent});rdLog.push(`${cnt[v]>=3?'트리플':'페어'}! ${tier}급 장수 ${h[0]}`)}
  if(PAIRSQ==0&&!(endless&&endless.chosen=='up'))for(const v of fb)for(let i=0;i<cnt[v];i++){addUnits(v);rdLog.push(`${TYPES[v].n} ${v}기 합류`)}
- if(autoMerged){rdLog.push('같은 병종이 합쳐져 숙련도 ★이 올랐어요'+(autoMerged>1?' ('+autoMerged+'회)':''));autoMerged=0}
+ if(autoMerged){rdLog.push('같은 병사가 합쳐져 숙련도 ★이 올랐어요'+(autoMerged>1?' ('+autoMerged+'회)':''));autoMerged=0}
  lastLog=rdLog.join('\n');persist();
  if(q.length){for(const it of q)if(!it.direct)csPrewarm(it);seq={phase:'hype',pt:0,queue:q};sfx('boom');shk=14;reels.forEach(r=>{if(cnt[r.val]>=2)r.glow=3})}else afterRound()}
 function afterRound(){if(endless)endless.chosen=null;rollsLeft--;rd=newRd();if(rollsLeft<=0)goPlace()}
@@ -546,13 +546,13 @@ function applyForm(name){
  F.cells.forEach((c,i)=>{const e=take(c[2])||(rest.length?rest.shift():null);if(e)cellMem[i].push(e)});
  let guard=0;while(rest.length&&guard++<60){const e=rest.shift(),cap=i=>F.cells[i][3]||4,ok=i=>cellMem[i].length<cap(i),all=F.cells.map((c,i)=>i).filter(ok),pref=all.filter(i=>(F.cells[i][2]=='M')==M(e)||F.cells[i][2]=='A'),pool=pref.length?pref:all;if(!pool.length){const p=freeSpot(rnd(ZX0,ZX1),rnd(ZY0,ZY1),e);e.x=p[0];e.y=p[1];continue}cellMem[pool.sort((a,b)=>cellMem[a].length-cellMem[b].length||a-b)[0]].push(e)}
  F.cells.forEach((c,i)=>{const m=cellMem[i],L=CELLO[Math.min(4,m.length)]||[];m.forEach((e,k)=>{const o=L[k]||[0,0];e.x=clamp(PX[c[0]]+o[0],ZX0,ZX1);e.y=clamp(LY[c[1]]+o[1],ZY0,ZY1)})});
- selE=null;lastLog=(fmOf(army.map(mkMine))==name?'진형 '+name+' 완료. 끌어서 미세 조정하세요.':name+' 배치함 — 근접(M)/원거리(R) 병종이 모자라 진형 효과는 없습니다.');renderUI()}
+ selE=null;lastLog=(fmOf(army.map(mkMine))==name?'진형 '+name+' 완료. 끌어서 미세 조정하세요.':name+' 배치함 — 근접(M)/원거리(R) 병사가 모자라 진형 효과는 없습니다.');renderUI()}
 const BOSS=[3,10,15,22,25],MR=[1,1,1,1,1];
 const FCOST=[3,6,10];
 function resetRun(){chestDry=0;save.dice=1;save.relics=[];save.equip=[]}
 function unlockRelic(id){if(save.relics.includes(id))return false;save.relics.push(id);if(save.equip.length<save.slots)save.equip.push(id);return true}
 let chestDry=0;
-// 상자 등장: 기본 18%, 적 영웅 출현 스테이지 +12%, 4연속 미등장 시 다음 승리에 보장
+// 상자 등장: 기본 18%, 적 장수 출현 스테이지 +12%, 4연속 미등장 시 다음 승리에 보장
 function chestRoll(){const p=.18+((st&&st.h&&st.h.length)?.12:0);const hit=chestDry>=4||Math.random()<p;chestDry=hit?0:chestDry+1;return hit}
 function chestLoot(s){const r=Math.random();let o;
  if(r<.5){const rl=rollRelic(false,[]);if(rl&&!save.relics.includes(rl.id)){unlockRelic(rl.id);o={kind:'relic',id:rl.id,tier:rl.g}}else{const c=1;save.merit+=c;o={kind:'gold',amt:c,dup:rl?rl.n:null,tier:'g'}}}

@@ -1,5 +1,5 @@
-// cutscene.js — 영웅 등장 컷신. 페어(A급)는 짧고 단출하게, 트리플(S급)은 6단계 대형 연출.
-// S급 흐름: 조명 속 실루엣 → 하늘 상승 → 우주 → 병종색 오라 폭발 → 화이트아웃 → 방사 광선 속 영웅 공개
+// cutscene.js — 장수 등장 컷신. 페어(A급)는 짧고 단출하게, 트리플(S급)은 6단계 대형 연출.
+// S급 흐름: 조명 속 실루엣 → 하늘 상승 → 우주 → 병사색 오라 폭발 → 화이트아웃 → 방사 광선 속 장수 공개
 const AURA={1:[255,96,64],2:[196,104,255],3:[255,164,56],4:[80,232,128],5:[72,176,255],6:[255,216,72]};
 const CS_DUR={A:2.6,S:6.8},CS_WHITE=3.9;
 const SILC={};
@@ -94,7 +94,7 @@ function csSpace(c,u,t,B,col){ // 3) 우주 + 행성
  csRays(VW/2,VH*.55,20,VH*1.1,-t*.2,mixw(col,.5),.12+.1*u,.025);
  const sil=csSil(B.S,B.fr,c.f+c.h[0]),y=VH*.74+Math.sin(t*2)*6,z=Math.max(2,Math.round(B.z*(.9+.15*u)));csDrawSil(sil,B.fr,VW/2,y,z,26,rgba(mixw(col,.4),1));csEyes(B.fr,VW/2,y,z,1+u*.8,mixw(col,.6));
  csMotes(t,30,mixw(col,.5),70,0,VH,VW*.8)}
-function csBurst(c,u,t,B,col){ // 4) 병종색 오라 폭발
+function csBurst(c,u,t,B,col){ // 4) 병사색 오라 폭발
  ctx.fillStyle='#060410';ctx.fillRect(0,0,VW,VH);
  const rg=ctx.createRadialGradient(VW/2,VH*.5,0,VW/2,VH*.5,VH*(.6+u*.6));rg.addColorStop(0,rgba(col,.9));rg.addColorStop(.5,rgba(col,.35));rg.addColorStop(1,rgba(col,0));ctx.fillStyle=rg;ctx.fillRect(0,0,VW,VH);
  csRays(VW/2,VH*.52,28,VH*1.3,t*(.5+u*2),col,.34,.04);csRays(VW/2,VH*.52,14,VH*1.3,-t*.8,mixw(col,.6),.25,.03);
@@ -114,7 +114,7 @@ function csReveal(c,u,t,tr,col,B){ // 5) 공개
  if(tr){for(let i=0;i<26;i++){const q=((t*.55+fr_(i,1))%1),x=VW/2+(fr_(i,2)-.5)*VW*.95,y=-10+q*(VH+20);ctx.save();ctx.translate(x,y);ctx.rotate(t*3+i);ctx.fillStyle=['#ff5a50','#ffd850','#58e0ff','#a8ff70','#ff8cf0'][i%5];ctx.fillRect(-3,-2,6,4);ctx.restore()}
   for(let i=0;i<10;i++){const a=t*1.7+i*2.1,r=130+fr_(i,3)*90;csSpark(VW/2+Math.cos(a)*r*1.4,VH*.45+Math.sin(a*1.3)*r*.55,6+fr_(i,4)*9,.5+.5*Math.sin(t*6+i),[255,250,210])}}
  csStars(tr?5:3,VW/2,tr?VH*.1:VH*.17,Math.max(0,u-.12),tr?'#ffd850':'#f0c050',tr?34:30);
- txt((tr?'S':(c.ent&&c.ent.hero&&c.ent.hero.tier)||'A')+'급 영웅 - '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
+ txt((tr?'S':(c.ent&&c.ent.hero&&c.ent.hero.tier)||'A')+'급 장수 - '+TYPES[c.f].n,VW/2,(tr?VH*.1:VH*.17)+(tr?52:44),24,tr?'#fff0a0':'#ffe8a0');
  csPlate(c,Math.max(0,u-.1)*1.4,tr,col);csQuote(c,u,tr,B);
  if(tr){const q=clamp01(u*3);ctx.save();ctx.translate(VW*.12,VH*.2);ctx.rotate(-.18);ctx.scale(overshoot(q),overshoot(q));ctx.fillStyle='#b01818';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#ffd850';ctx.lineWidth=4;ctx.stroke();ctx.font='bold 70px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S',2,26);ctx.fillStyle='#fff0a0';ctx.fillText('S',0,24);ctx.restore()}
  if(u<.25){csFlash((.25-u)*2.4)}}
@@ -145,7 +145,7 @@ function csDescend(c,u,t,B,col){ // 2) 빛기둥 속 강림 (1.5~3.1초)
  const y=VH*(.25+.55*easeOut(clamp01(u*1.15))),sil=csSil(B.S,B.fr,c.f+c.h[0]);csDrawSil(sil,B.fr,VW/2,y,Math.max(2,Math.round(B.z*(.88+.12*u))));csEyes(B.fr,VW/2,y,Math.max(2,Math.round(B.z*.9)),.8+u,[255,255,255]);
  ctx.fillStyle=rgba(mixw(col,.6),.8);for(let i=0;i<22;i++){const q=((t*(.5+fr_(i,1))+fr_(i,2))%1),x=VW/2+(fr_(i,3)-.5)*VW*.3*(.4+q),yy=VH*.82-q*VH*.8;ctx.fillRect(x,yy,2,2+(i%2))}
  if(u>.82)csFlash((u-.82)/.18*.7)}
-function csBurst2(c,u,t,B,col){ // 3) 병종색 폭발 (3.1~3.9초)
+function csBurst2(c,u,t,B,col){ // 3) 병사색 폭발 (3.1~3.9초)
  ctx.fillStyle='#060410';ctx.fillRect(0,0,VW,VH);ctx.save();ctx.globalAlpha=.55+.45*u;ctx.drawImage(csGlowC(col),0,0);ctx.restore();
  csRays(VW/2,VH*.52,16,VH*1.3,t*(.6+u*2),col,.4,.04);
  const sil=csSil(B.S,B.fr,c.f+c.h[0]),z=Math.max(2,Math.round(B.z*(1+u*.15)));csDrawSil(sil,B.fr,VW/2,VH*.8,z);csEyes(B.fr,VW/2,VH*.8,z,2+u*2,[255,255,255]);
@@ -158,7 +158,7 @@ function csRevealS(c,u,t,col,B){ // 4) 공개 (3.9초~)
  const sc=overshoot(u*2.6)*(1+.012*Math.sin(t*3)),z=Math.max(2,B.z*sc),by=VH*.7;csDraw(B.S,B.fr,VW/2,by,Math.round(z*2)/2);if(u<.12)csDraw(B.S,B.fr,VW/2,by,Math.round(z*2)/2,1);
  const pal=['#ff5a50','#ffd850','#58e0ff','#a8ff70','#ff8cf0'];for(let i=0;i<16;i++){const q=((t*.55+fr_(i,1))%1);ctx.fillStyle=pal[i%5];ctx.fillRect(VW/2+(fr_(i,2)-.5)*VW*.95,-10+q*(VH+20),6,4)}
  csStars(5,VW/2,VH*.1,Math.max(0,u-.12),'#ffd850',34);
- txt('S급 영웅 - '+TYPES[c.f].n,VW/2,VH*.1+52,24,'#fff0a0');
+ txt('S급 장수 - '+TYPES[c.f].n,VW/2,VH*.1+52,24,'#fff0a0');
  csPlate(c,Math.max(0,u-.1)*1.4,true,col);csQuote(c,u,true,B);
  {const q=clamp01(u*3);ctx.save();ctx.translate(VW*.12,VH*.2);ctx.rotate(-.18);ctx.scale(overshoot(q),overshoot(q));ctx.fillStyle='#b01818';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#ffd850';ctx.lineWidth=4;ctx.stroke();ctx.font='bold 70px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S',2,26);ctx.fillStyle='#fff0a0';ctx.fillText('S',0,24);ctx.restore()}
  if(u<.25)csFlash((.25-u)*2.4)}
@@ -188,7 +188,7 @@ window.drawHeroSeq=function(s,t){const c=s.cur,tr=c.tr,col=AURA[c.f]||[255,220,1
  csFlash(Math.max(0,.4-Math.abs(pt-stE)*3));
  if(s.wait)csHint(t);ctx.restore()};
 
-// ===== 영웅 추첨 회전판: 후보를 보여 주고 감속하며 돌다가 당첨 =====
+// ===== 장수 추첨 회전판: 후보를 보여 주고 감속하며 돌다가 당첨 =====
 window.csPool=c=>{const had=usedH.delete(c.h[0]);const l=heroPool(c.f,c.tier||(c.tr?'S':'A'),st);if(had)usedH.add(c.h[0]);return l};
 const CS_BEG=2.9,CS_T1=.9,CS_PLEA=['저를 뽑아주십시오!','제가 적임입니다!','충성을 다하겠소!','저요, 저요!','한 번만 기회를!','반드시 이기겠소!','제게 맡겨 주십시오!'];
 window.csStartPick=function(s,c){let list=csPool(c);if(list.length>3){const oth=list.filter(h=>h[0]!=c.h[0]).sort(()=>Math.random()-.5).slice(0,2),me=list.find(h=>h[0]==c.h[0])||c.h;list=[me,...oth].sort(()=>Math.random()-.5)}const N=list.length,target=Math.max(0,list.findIndex(h=>h[0]==c.h[0])),start=(Math.random()*N)|0;
@@ -198,8 +198,8 @@ window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
  ctx.fillStyle=tr?'#14060c':'#0a0a14';ctx.fillRect(0,0,VW,VH);
  const bg=ctx.createRadialGradient(VW/2,VH*.5,10,VW/2,VH*.5,VH*.8);bg.addColorStop(0,tr?'rgba(255,90,50,.35)':'rgba(255,210,90,.3)');bg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,VW,VH);
  csRays(VW/2,VH*.5,18,VH,t*.25,tr?[255,140,90]:[255,220,120],.12,.04);
- txt(tr?'S급 영웅 등장!':'A급 영웅 추첨!',VW/2,56,tr?48:36,tr?'#ff9a60':'#ffe080');
- if(pt<P.landT)txt(TYPES[c.f].n+' 영웅 후보',VW/2,92,18,'#fff');
+ txt(tr?'S급 장수 등장!':'A급 장수 추첨!',VW/2,56,tr?48:36,tr?'#ff9a60':'#ffe080');
+ if(pt<P.landT)txt(TYPES[c.f].n+' 장수 후보',VW/2,92,18,'#fff');
  // 현재 칸
  let k=0;while(k<P.K&&pt>=P.times[k+1])k++;if(pt<P.times[0])k=-1;
  const cur=k<0?-1:(P.start+k)%N,landed=pt>=P.landT;
@@ -225,7 +225,7 @@ window.drawPickSeq=function(s,t){const c=s.cur,P=s.pick,pt=s.pt,tr=c.tr,N=P.N;
  ctx.restore();
  if(landed){const q=clamp01((pt-P.landT)/.5);{const qq=heroQuote(c.h[0],st);if(qq&&pt-P.landT>.5){const wx=x0+P.target*(cw+gap)+cw/2,bwid=Math.min(VW-24,620),byy=y0+ch+22;csBubble(qq,w=>Math.max(12,Math.min(VW-12-w,wx-w/2)),byy,bwid,clamp01((pt-P.landT-.5)*3),{x:wx,y:byy-12,d:'u'})}}
   for(let i=0;i<14;i++){const a=i*.45+t*2,r=40+((pt-P.landT)*180)%160;csSpark(VW/2+Math.cos(a)*r*2.2,y0+ch/2+Math.sin(a)*r*.9,6+fr_(i,2)*8,.7*(1-((pt-P.landT)%1)),[255,240,160])}}
- else{ctx.save();ctx.globalAlpha=.7+.3*Math.sin(t*12);txt(pt<CS_T1?'가려진 영웅들...':pt<P.times[0]?'영웅들이 간청한다!':'누가 나올까...',VW/2,VH-30,24,'#ffe0a0');ctx.restore()}
+ else{ctx.save();ctx.globalAlpha=.7+.3*Math.sin(t*12);txt(pt<CS_T1?'가려진 장수들...':pt<P.times[0]?'장수들이 간청한다!':'누가 나올까...',VW/2,VH-30,24,'#ffe0a0');ctx.restore()}
  if(pt>=CS_T1&&!P.rv){P.rv=1;sfx('reveal');shk=Math.max(shk,6)}if(pt>=CS_T1&&pt<CS_T1+.3)csFlash((CS_T1+.3-pt)*2.2);
  if(pt<.25){csFlash((.25-pt)*3)}if(landed&&pt-P.landT<.3)csFlash((.3-(pt-P.landT))*1.6);if(s.wait)csHint(t)};
 const _csSkip=window.csSkip;

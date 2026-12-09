@@ -1,5 +1,5 @@
-// ===== 영웅 대결 (샘플): 영웅 5 vs 5 대칭 진형전 + 일기토 =====
-// 진형 6종(상성 삼각), 전술 3종, 영웅 시너지(HSYN·진영), 병종 상성, 기력 궁극기, 일기토(강공·기습·방어·필살)
+// ===== 장수 대결 (샘플): 장수 5 vs 5 대칭 진형전 + 일기토 =====
+// 진형 6종(상성 삼각), 전술 3종, 장수 시너지(HSYN·진영), 병사 상성, 기력 궁극기, 일기토(강공·기습·방어·필살)
 const DFORM={
  '방진':{c:[[0,1],[0,0],[0,2],[1,1],[2,1]],d:'전열 3명 받는 피해 -15%',fx:(u,i)=>u.col==0?{tk:.85}:{}},
  '학익진':{c:[[1,1],[0,0],[0,2],[2,0],[2,2]],d:'양 날개 4명 공격 +27%',fx:(u,i)=>i>0?{atk:1.27}:{}},
@@ -20,7 +20,7 @@ const DBASE={S:{hp:3000,atk:116},A:{hp:2100,atk:82},B:{hp:1700,atk:66}};
 const DHM={'여포':[1.2,1.35],'관우':[1.05,1.1],'장비':[1.1,1.05],'조운':[1.02,1.08],'마초':[.95,1.1],'손책':[.95,1.1],'제갈량':[.92,1.06],'사마의':[1.05,1],'장료':[1.04,1.06],'동탁':[1.12,1.02],'황충':[1.02,1.16],'원소':[1.12,1.14],'장각':[1.12,1.14],'유비':[1.08,1.1],'황보숭':[1.1,1.1],'손견':[1.06,1.08],'원담':[1.08,1.08],'주치':[1.06,1.06],'허저':[1.08,.98],'주유':[.92,1.05]}; // 네임드 S급 개별 능력 보정 [체력,공격]
 const DTR={S:0,A:1,B:2},dTn=h=>h.tier=='S'||h.tier=='B'?h.tier:'A';
 const DTB={1:{hp:.92,atk:1.15,spd:1.18},2:{hp:1.14,atk:.9,spd:.88},3:{hp:1,atk:1.05,spd:1},4:{hp:.82,atk:1.1,spd:.95},5:{hp:1.1,atk:.98,spd:.98},6:{hp:.84,atk:1.1,spd:1.02}};
-const DPS={guard:.3,buff:.5,rage:.2,aoe:.3,pierce:.28,first:26}; // 영웅 고유 스킬 계수(대결용)
+const DPS={guard:.3,buff:.5,rage:.2,aoe:.3,pierce:.28,first:26}; // 장수 고유 스킬 계수(대결용)
 const dprim=h=>h.tags[h.tags.length-1];
 function dHS(f,name){const S=heroSprite(f,name);if(!S._l){S._l=1;if(window.lookSprite)for(const k in S.v)lookSprite(S.v[k])}return S}
 const DSCOPE={'전체':null,'위':['W'],'촉':['S'],'오':['O'],'군웅':['Y','D','N','C','H']},DSCN=Object.keys(DSCOPE);
@@ -219,7 +219,7 @@ function drawDuel(dt){const d=ui.duel;if(!d)return;const L=d.L=dLay(),t=d.t+=dt,
  ctx.fillStyle='rgb(14,9,6)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
  if(d.freeze>0)d.freeze-=dt;else if(d.phase=='battle'&&!d.ich){let n=Math.min(40,Math.round(dt*60*d.spd));for(let i=0;i<n&&!d.ich&&d.phase=='battle';i++)dUpdate(1/60)}
  // 머리글
- ctx.fillStyle='#241810';ctx.fillRect(0,0,VW,L.hd);dText('영웅 대결 (샘플)',8,P?12:9,'#ffd040','left',P?2:1);
+ ctx.fillStyle='#241810';ctx.fillRect(0,0,VW,L.hd);dText('장수 대결 (샘플)',8,P?12:9,'#ffd040','left',P?2:1);
  const mu=d.mu,mt=mu>0?'진형 상성 우세':mu<0?'진형 상성 열세':'진형 상성 동등';dText(mt,VW-8,P?14:9,mu>0?'#8af0a0':mu<0?'#ff9a88':'#cdb98f','right',P?2:1);
  dField(d,L,t);
  const sh=d.shake>.3?Math.round((Math.random()-.5)*d.shake):0;d.shake*=.85;ctx.save();ctx.translate(sh,0);
@@ -268,10 +268,10 @@ function dIchi(d,L,dt,sc){const I=d.ich,{W,fy,py,P}=L,fh=P?dBtnTop(L,4)-fy-6:L.f
  ctx.fillStyle='rgba(8,4,2,.8)';ctx.fillRect(0,fy,W,fh);
  const lh=sc==2?25:13;
  if(I.st=='offer'){const b=I.b;txt('적장의 일기토 신청!',cx,fy+fh*.1,P?26:20,'#ff8a70','center');dBigHero(b,cx+W*.2,fy+fh*.72,Math.min(L.z*1.6,P?3.2:2.6),true,d.t,0,0);
-  dText(b.name+'  ('+TYPES[b.f].n+(' · '+b.tier+'급')+')',cx,fy+fh*.2,'#f0e8d0','center',sc);dText('수락하면 아군 영웅 한 명이 나가 겨룹니다. 이기면 사기 상승, 지면 전사할 수 있습니다.',cx,fy+fh*.2+lh+4,'#cdb98f','center',sc);
+  dText(b.name+'  ('+TYPES[b.f].n+(' · '+b.tier+'급')+')',cx,fy+fh*.2,'#f0e8d0','center',sc);dText('수락하면 아군 장수 한 명이 나가 겨룹니다. 이기면 사기 상승, 지면 전사할 수 있습니다.',cx,fy+fh*.2+lh+4,'#cdb98f','center',sc);
   dText('거절하면 아군 기력 -30',cx,fy+fh*.2+lh*2+8,'#ffc080','center',sc);
   dBtn(L,0,2,'수락','#2f7a3c','#58c868','#14481e',true,()=>{I.st='pick'},'duyes');dBtn(L,1,2,'거절','#5a4a40','#8a7a70','#2a1e18',true,()=>{d.ich=null;for(const u of dAl(d.P))u.rage=Math.max(0,u.rage-30);d.log.push('일기토를 거절했다 · 아군 기력 -30');sfx('tick',3)},'duno');return}
- if(I.st=='pick'){const als=dAl(d.P);txt(I.by=='p'?'일기토 — 나갈 영웅을 고르세요':'일기토 수락 — 나갈 영웅을 고르세요',cx,fy+fh*.08,P?22:17,'#ffd040','center');
+ if(I.st=='pick'){const als=dAl(d.P);txt(I.by=='p'?'일기토 — 나갈 장수를 고르세요':'일기토 수락 — 나갈 장수를 고르세요',cx,fy+fh*.08,P?22:17,'#ffd040','center');
   if(I.by=='e')dText('상대: '+I.b.name,cx,fy+fh*.08+(P?34:26),'#ffa090','center',sc);
   const n=als.length,cw=Math.min(P?190:150,(W-16)/n),gx=(W-cw*n)/2,ch=Math.min(fh*.6,P?300:210),cy=fy+fh*.22;
   als.forEach((u,i)=>{const x=gx+i*cw,hf=u.hp/u.hpMax;bev(ctx,Math.round(x+3),Math.round(cy),Math.round(cw-6),Math.round(ch),'#2a1c14','#5a4030','#14100c','#0a0604');
@@ -317,11 +317,11 @@ function dIchiHelp(L,fy,fh,sc,P,I){const W=L.W,lh=sc==2?25:13,px=Math.round(W*.0
  dText('아무 곳이나 누르면 닫힙니다',Math.round(W/2),Math.round(py+ph-lh-2),'#8a7a68','center',sc);
  hit(0,0,VW,VH,()=>{I.help=0;sfx('pop');return true},'duhelpx')}
 
-// ===== 덱 편성: 공훈 예산 안에서 영웅 선택 =====
-let DBUD=30,DCB=6; // 예산(공훈). 영웅 비용은 시뮬(영웅 교체 시 승패 차이)로 산정: A급 기준 4, S급 ×1.45, 병종·스킬 보정
+// ===== 덱 편성: 공훈 예산 안에서 장수 선택 =====
+let DBUD=30,DCB=6; // 예산(공훈). 장수 비용은 시뮬(장수 교체 시 승패 차이)로 산정: A급 기준 4, S급 ×1.45, 병사·스킬 보정
 const DBF={1:1.1,2:1.1,3:1,4:1.03,5:1.05,6:1};
 const DSKM={guard:v=>1.12+.42*v,buff:v=>1+.3*v,aoe:v=>.9+.08*v,first:v=>1+.017*v,rage:v=>1+.04*v,pierce:v=>1+.06*v};
-let DCA=1.5,DCS=1.85,DCBF=.8; // 비용 = 영웅당 기본료 + 능력치 비례(S급 DCS배, B급 DCBF배)
+let DCA=1.5,DCS=1.85,DCBF=.8; // 비용 = 장수당 기본료 + 능력치 비례(S급 DCS배, B급 DCBF배)
 function dCost(h){if(h._c)return h._c;const f=DSKM[h.sk],m=DHM[h.name]||[1,1],M=(DBF[h.f]||1)*(h.tier=='S'?DCS:h.tier=='B'?DCBF:1)*Math.sqrt(m[0]*m[1])*(f?f(+h.val||0):1);return h._c=Math.max(2,Math.round(DCA+(DCB-DCA)*M))}
 const dSkTxt=h=>{const v=+h.val||0,P_=Math.round;switch(h.sk){case'guard':return'아군 전원 받는 피해 -'+(v*DPS.guard*100).toFixed(1).replace('.0','')+'%';case'buff':return TYPES[h.f].n+' 아군 공격 +'+P_(v*DPS.buff*100)+'%';case'first':return'시작 기력 '+Math.min(70,P_(v*DPS.first));
  case'rage':return'체력 낮을수록 공격 최대 +'+P_(v*DPS.rage*100)+'%';case'aoe':return'공격 시 다른 적에게 '+P_(Math.min(.7,v*DPS.aoe)*100)+'% 추가';default:return'공격 시 뒤 열 적에게 '+P_(v*DPS.pierce*100)+'% 관통'}};
@@ -355,7 +355,7 @@ function drawDeckDet(d,L){const{W,H,P}=L,sc=P?2:1,lh=P?25:14,h=d.det;if(!h)retur
  dText('체력 '+stt.hp+' · 공격 '+stt.atk,tx0+(P?tw/2:0),y,'#d8c8a8',P?'center':'left',sc);y+=lh+6;
  dText('고유 스킬',tx0,y,'#ffd040','left',sc);y+=lh;for(const l of dWrap(dSkTxt(h),tw,sc).slice(0,4)){dText(l,tx0,y,'#f0e8d0','left',sc);y+=lh}
  y+=4;dText('궁극기 '+(DUN[h.name]||DSK[h.f]),tx0,y,'#ff9a60','left',sc);y+=lh;
- for(const l of dWrap('분노가 가득 차면 발동. 같은 병종 상성 규칙이 적용돼요.',tw,sc).slice(0,2)){dText(l,tx0,y,'#bca888','left',sc);y+=lh}
+ for(const l of dWrap('분노가 가득 차면 발동. 같은 병사 상성 규칙이 적용돼요.',tw,sc).slice(0,2)){dText(l,tx0,y,'#bca888','left',sc);y+=lh}
  const bw=(pw-30)/2,by=py+ph-(P?58:38),bh=P?48:30;
  btn(px+10,by,bw,bh,inD?'편성 해제':'편성하기',can?(inD?'#6a4a2a':'#2f7a3c'):'#3a3028',can?(inD?'#a07a4a':'#58c868'):'#5a5048','#14100c',can,()=>{if(inD)d.dk.splice(d.dk.indexOf(h),1);else d.dk.push(h);sfx('pop');d.det=null},'dudetok',null,sc);
  btn(px+20+bw,by,bw,bh,'닫기','#5a4a40','#8a7a70','#2a1e18',true,()=>{d.det=null;sfx('pop')},'dudetx',null,sc)}
@@ -373,7 +373,7 @@ function drawDeck(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=
    hit(Math.round(x),sy,Math.round(sw),sh,()=>{d.dk.splice(i,1);sfx('pop');return true},'duds'+i)}
   else dText('빈 자리',Math.round(x+sw/2),Math.round(sy+sh/2-(P?8:4)),'#6a5a48','center',sc)}
  let y=sy+sh+6;const bw=W-12;ctx.fillStyle='#14100c';ctx.fillRect(6,y,bw,P?12:8);ctx.fillStyle=rem<=2?'#e08a40':'#58b8d8';ctx.fillRect(7,y+1,Math.max(0,Math.round((bw-2)*used/DBUD)),P?10:6);y+=(P?12:8)+5;
- {const syn=dSyn(d.dk),tx_=d.dk.length?(syn.list.length?'시너지  '+syn.list.map(z=>z.n+' '+z.t).join(' · '):'발동 시너지 없음')+'   ·   전투력 '+d.dk.reduce((a,h)=>a+dPwH(h),0):'영웅을 눌러 덱에 넣으세요 (최대 5명)';
+ {const syn=dSyn(d.dk),tx_=d.dk.length?(syn.list.length?'시너지  '+syn.list.map(z=>z.n+' '+z.t).join(' · '):'발동 시너지 없음')+'   ·   전투력 '+d.dk.reduce((a,h)=>a+dPwH(h),0):'장수를 눌러 덱에 넣으세요 (최대 5명)';
   for(const l of dWrap(tx_,W-12,sc).slice(0,P?2:1)){dText(l,6,y,syn.list.length?'#ffe890':'#bca888','left',sc);y+=lh}}y+=3;
  // 필터
  const chip=(x,w,h,lb,on,fn,id)=>btn(Math.round(x),Math.round(y),Math.round(w),h,lb,on?'#b88818':'#3a3028',on?'#f8d048':'#6a5a48',on?'#684c08':'#1c1610',true,fn,id,null,sc);
@@ -400,12 +400,12 @@ function drawDeck(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=
  dBtn(L,3,nb,'나가기','#5a4a40','#8a7a70','#2a1e18',true,()=>{ui.duel=null;ui.lobby={t:0}},'dudx');
  drawDeckDet(d,L)}
 
-// ===== 도감(로비): 영웅 대결 능력치 + 스토리 도감 =====
+// ===== 도감(로비): 장수 대결 능력치 + 스토리 도감 =====
 function dexOpen(){const d=dOpen();d.phase='dex';d.dxT=0;d.dxSel=null;cxTab=1;cxSel=null;cxPage=0;return d}
 function drawDex(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6;
  ctx.fillStyle='rgb(20,13,9)';ctx.fillRect(0,0,VW,VH);hit(0,0,VW,VH,()=>true,'dubg');
  ctx.fillStyle='#241810';ctx.fillRect(0,0,W,hd);dText('도감',8,P?12:9,'#ffd040','left',sc);
- {const bw=P?150:100,bh=hd-8,tabs=['영웅 능력치','스토리 도감'];tabs.forEach((n,i)=>{const on=d.dxT==i;btn(Math.round(W-6-(2-i)*(bw+4)+4),4,bw,bh,n,on?'#b88818':'#3a3028',on?'#f8d048':'#6a5a48',on?'#684c08':'#1c1610',true,()=>{d.dxT=i;sfx('pop')},'dudxt'+i,null,P?1:1)})}
+ {const bw=P?150:100,bh=hd-8,tabs=['장수 능력치','스토리 도감'];tabs.forEach((n,i)=>{const on=d.dxT==i;btn(Math.round(W-6-(2-i)*(bw+4)+4),4,bw,bh,n,on?'#b88818':'#3a3028',on?'#f8d048':'#6a5a48',on?'#684c08':'#1c1610',true,()=>{d.dxT=i;sfx('pop')},'dudxt'+i,null,P?1:1)})}
  const ex=()=>{ui.duel=null;ui.lobby={t:0}};
  if(d.dxT==1){const px=6,py=hd+6,pw=W-12,ph=H-hd-12-(L.bh+8);bev(ctx,px,py,pw,ph,'#d8c49a','#eadcb8','#a88c62','#1c120a');drawCodex(px,py,pw,ph,'#3b2414','#f8eed8');dBtn(L,0,1,'나가기','#5a4a40','#8a7a70','#2a1e18',true,ex,'duexit3');return}
  let y=hd+6;const chip=(x,w,h,lb,on,fn,id)=>btn(Math.round(x),Math.round(y),Math.round(w),h,lb,on?'#b88818':'#3a3028',on?'#f8d048':'#6a5a48',on?'#684c08':'#1c1610',true,fn,id,null,sc);
@@ -423,7 +423,7 @@ function drawDex(d,dt){const L=dLay(),{W,H,P}=L,sc=P?2:1,lh=P?25:13,hd=L.hd,gp=6
  {const ny=Math.round(gb+gp),nw=P?130:96;btn(6,ny,nw,nav,'이전',d.dkP>0?'#3a4a50':'#2a2a2a','#5a7078','#1c2a30',d.dkP>0,()=>{d.dkP--;sfx('pop')},'dupg0',null,sc);dText((d.dkP+1)+' / '+pages+'  ('+list.length+'명)',Math.round(W/2),ny+Math.round(nav/2)-(P?10:5),'#cdb98f','center',sc);btn(W-6-nw,ny,nw,nav,'다음','#3a4a50','#5a7078','#1c2a30',d.dkP<pages-1,()=>{d.dkP++;sfx('pop')},'dupg1',null,sc)}
  // 상세
  bev(ctx,6,dy,W-12,detH,'#241810','#5a4030','#14100c','#0a0604');const h=dDeckList(d).find(x=>x.name==d.dxSel)||dAllH().find(x=>x.name==d.dxSel);
- if(!h)dText('영웅을 눌러 대결 능력치를 확인하세요 · 비용은 덱 편성 예산(공훈 '+DBUD+') 기준',Math.round(W/2),Math.round(dy+detH/2-(P?10:5)),'#8a7a68','center',sc);
+ if(!h)dText('장수를 눌러 대결 능력치를 확인하세요 · 비용은 덱 편성 예산(공훈 '+DBUD+') 기준',Math.round(W/2),Math.round(dy+detH/2-(P?10:5)),'#8a7a68','center',sc);
  else{const u=dMk(h,'p'),S=h.tier=='S',fn=[...h.tags].map(t=>FACN[t]).filter(Boolean).join('·'),zs=HSYN.filter(z=>z.who.includes(h.name)).map(z=>z.n);let yy=dy+(P?14:7);const x0=14,mw=W-28;
   const row=(t,c)=>{for(const l of dWrap(t,mw,sc)){if(yy>dy+detH-lh+4)return;dText(l,x0,yy,c||'#e8dcc0','left',sc);yy+=lh}};
   row(h.name+'  ·  '+h.tier+'급'+' '+TYPES[h.f].n+(TYPES[h.f].range?'(원거리)':'(근접)')+(fn?'  ·  '+fn:''),S?'#ffd878':h.tier=='B'?'#a8b8a0':'#f0e8d0');

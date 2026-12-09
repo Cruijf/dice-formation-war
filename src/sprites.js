@@ -38,7 +38,7 @@ function blk(r,x,y,w,h,p){r(x,y,w,h,p[1]);r(x,y,w,1,p[2]);r(x,y,1,h,p[2]);r(x+w-
 function cyl(r,x,y,w,h,p){r(x,y,w,h,p[1]);r(x,y,1,h,p[2]);if(w>2)r(x+w-1,y,1,h,p[0]);if(w>3)r(x+w-2,y,1,h,p[0]);r(x,y,1,Math.min(2,h),p[3])}
 function disc(r,cx,cy,rad,p){for(let dy=-rad;dy<=rad;dy++){const hw=Math.round(Math.sqrt(rad*rad-dy*dy+rad*.4));r(cx-hw,cy+dy,hw*2+1,1,p[1])}
  for(let dy=-rad;dy<=rad;dy++){const hw=Math.round(Math.sqrt(rad*rad-dy*dy+rad*.4));r(cx-hw,cy+dy,1,1,dy<0?p[2]:p[1]);r(cx+hw,cy+dy,1,1,p[0])}r(cx-1,cy-rad,2,1,p[3])}
-// ---------- 영웅 전용 장식 ----------
+// ---------- 장수 전용 장식 ----------
 function faceX(r,o,x,y,w,h,hr){const k=o.skin,bd=k.beard,bc=k.bcol||hr;
  if(bd=='long'){r(x+w-6,y+h-3,6,3,bc[1]);r(x+w-5,y+h,5,4,bc[1]);r(x+w-4,y+h+3,3,3,bc[0]);r(x+w-6,y+h-3,1,3,bc[2]);r(x+w-5,y+h,1,3,bc[2])}
  if(bd=='short'){r(x+w-5,y+h-3,5,3,bc[1]);r(x+w-4,y+h,3,1,bc[0]);r(x+w-5,y+h-3,1,2,bc[2]);r(x+w-6,y+h-4,6,1,bc[0])}
@@ -107,7 +107,7 @@ function weapon(r,o,fx,ty,hx,hy){const P=PROP[o.prop],K=(o.K||MATS[o.mat]),T=(o.
  if(o.type==6){const bx=fx+(P.tw>>1)+3,by=ty+2,N=[9,10,11,12][LD.ext(o)];for(let tt=-N;tt<=N;tt++){const x=bx+Math.round(3-tt*tt/(3*N));r(x,by+tt,2,1,t==0?RAMP.wood[1]:t==1?RAMP.leather[2]:K.ramp[2])}
   line(r,bx,by-N,bx-3,by,'#fff4d8');line(r,bx,by+N,bx-3,by,'#fff4d8');r(bx-3,by,11,1,'#e8e0c8');r(bx+8,by-1,3,3,bl[2]);r(bx-4,by-1,2,3,T[2]);
   cyl(r,fx-(P.tw>>1)-3,ty-3,3,10,RAMP.leather);r(fx-(P.tw>>1)-2,ty-5,1,3,'#e8e0c8');r(fx-(P.tw>>1),ty-4,1,2,'#e8e0c8')}}
-// ---------- 영웅 전용 무기 (인물 상징물) ----------
+// ---------- 장수 전용 무기 (인물 상징물) ----------
 function hpole(r,bx,by,tx,ty,c0,c1){line(r,bx,by,tx,ty,c0,2);line(r,bx,by,tx,ty,c1,1)}
 function tassel(r,x,y,c){r(x,y,2,2,c[2]);r(x,y+2,2,3,c[1]);r(x+1,y+3,1,3,c[0])}
 function sword(r,bx,by,len,bl,tc){line(r,bx,by,bx+Math.round(len*.28),by-len,bl[1],2);line(r,bx+1,by,bx+Math.round(len*.28)+1,by-len,bl[3],1);r(bx-2,by-1,6,2,RAMP.gold[2]);r(bx-1,by+1,2,3,RAMP.wood[0]);r(bx+len*.28-.5,by-len-2,2,2,bl[3]);if(tc)tassel(r,bx+2,by+2,tc)}
@@ -161,7 +161,7 @@ function ride(o){const P=PROP[o.prop],g=o.g,r=R(g),K=(o.K||MATS[o.mat]),T=(o.T||
  const oo=Object.assign({},o);body(r,oo,rx,ty);LD.body(r,oo,rx,ty);const hx=rx-(P.hw>>1)+1,hy=ty-P.hh+2;head(r,oo,hx,hy);LD.head(r,oo,hx,hy,P.hw,P.hh);
  const hh=[rx+(tw>>1)+2+(pz.hx||0),ty+th-2+(pz.hy||0)];if(o.hw){heroWeapon(r,o,hh[0]-2,hh[1]+5,hh[0]+4,hh[1]-14,K);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore();return}line(r,hh[0]-3,hh[1]+7,hh[0]+8,hh[1]-24,RAMP.wood[1],2);line(r,hh[0]-3,hh[1]+7,hh[0]+7,hh[1]-24,RAMP.wood[2],1);line(r,hh[0]+8,hh[1]-24,hh[0]+10,hh[1]-30,K.blade[1],3);r(hh[0]+9,hh[1]-32,2,3,K.blade[3]);r(hh[0]+5,hh[1]-22,5,2,T[2]);r(hh[0]+6,hh[1]-20,3,4,T[0]);LD.lance(r,o,hh);r(hh[0]-1,hh[1]-1,3,3,RAMP.skin[2]);g.restore()}
 
-// ---------- 병종 계열: 승급 단계별 외형 변화(TLINE) ----------
+// ---------- 병사 계열: 승급 단계별 외형 변화(TLINE) ----------
 window.TLINE=window.TLINE===undefined?!/[?&]tline=0/.test(location.search):window.TLINE;
 const LD={
  on:o=>window.TLINE&&!o.hw&&!o.skin,
@@ -225,7 +225,7 @@ window.buildSprites=function(mat){const out={};
  return out};
 RAMP.black=['#0c0c14','#24243a','#464664','#8484a8'];RAMP.white=['#9aa4b8','#d0d8e8','#f0f4fc','#ffffff'];RAMP.blue=['#1c3a88','#2c58c8','#4a86f4','#a8ccff'];
 RAMP.purple=['#3c1c58','#6a38a0','#9a64d0','#cca8f4'];RAMP.orange=['#7a3010','#d06020','#f89038','#ffd098'];RAMP.pink=['#7a1c48','#c83c78','#f070a4','#ffb4d0'];
-const HK={ // 영웅 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염색, 장식]
+const HK={ // 장수 개인 스킨: [갑옷, 망토, 머리, 깃, 수염, 수염색, 장식]
  '마대':['bronze','red','hair2','red','','','headband'],'방덕':['black','red','hair','white','short','','headband'],'한수':['iron','purple','hair','purple','long','white',''],
  '마초':['white','red','hair2','red','','','lion'],'공손찬':['white','white','hair','white','short','',''],
  '전위':['black','black','hair','red','short','',''],'태사자':['blue','blue','hair','blue','','',''],'감녕':['red','red','hair2','red','','','headband'],
@@ -240,7 +240,7 @@ const HFC={'사마의':['#6a6a78','#9a9aa8','#c4c4d0','#e8e8f0'],'방통':['#8a7
 const HHORSE={'여포':['#6a1810','#a82a1c','#d85a3a','#f08a60'],'마초':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'공손찬':['#8c8c9c','#c4c4d4','#e8e8f4','#ffffff'],'마대':null};
 const HFACE={'관우':['#8a2418','#c04030','#e06048','#f09080'],'장비':['#4a2c20','#6a4030','#8a5a44','#a87458']};
 
-// ---------- S급 영웅 추가 디테일(크기·비율 유지): 등기·가슴 보석·견갑 장식·무기 광채·발밑 기운 ----------
+// ---------- S급 장수 추가 디테일(크기·비율 유지): 등기·가슴 보석·견갑 장식·무기 광채·발밑 기운 ----------
 const SMOT={'제갈량':'halo','순욱':'halo','강유':'halo','유비':'halo','손책':'sun','조창':'sun','원소':'sun','조조':'crown','손권':'crown','사마의':'wisp','가후':'wisp','사마소':'wisp','종회':'wisp','육손':'wisp','황충':'quiver','하후연':'quiver','마초':'scarf','조운':'scarf','공손찬':'scarf','여몽':'scarf','주유':'scarf','장료':'scarf','등애':'scarf','위연':'horns','손견':'horns','허저':'horns','여포':'wisp','장비':'wisp','관우':'scarf','서황':'scarf'};
 function sdetPre(g,o,D,f,i,pal,name){const r=R(g),P=PROP.S,fx=D.fx,fy=D.fy,sw=[0,1,2,1,0][i%5];
  const rider=f==1,ty=rider?fy-25:fy-P.lh-P.th,cx=rider?fx-2:fx;
@@ -271,7 +271,7 @@ function sdetPost(g,c,o,D,f,i,pal,name){const r=R(g),fx=D.fx,fy=D.fy,k=(i%4)/4;
  // 무기 광채: 손 위쪽 반짝임
  const rider=f==1,hxp=(rider?fx+4:fx+6),hyp=rider?fy-48:fy-34;
  for(let n=0;n<4;n++){const ph=(i*3+n*5)%9,x=hxp+((n*7)%7)-2,y=hyp-((n*5)%12)+ (ph>4?1:0);if(ph<6){r(x,y,1,1,pal[3]);if(ph<3){r(x-1,y,3,1,pal[2]);r(x,y-1,1,3,pal[2])}}}
- // 발밑 기운: 영웅 색 원형 광채(윤곽선 뒤, 맥동)
+ // 발밑 기운: 장수 색 원형 광채(윤곽선 뒤, 맥동)
  g.save();g.globalCompositeOperation='destination-over';
  const rx=rider?24:16,ry=rider?6:5,pu=Math.sin(i/4*Math.PI*2)*1.2;
  for(let yy=-ry;yy<=ry;yy++){const hw=Math.round(Math.sqrt(1-(yy/ry)**2)*(rx+pu));const edge=Math.abs(yy)>=ry-1;g.globalAlpha=edge?.9:.38;r(fx-hw,fy-2+yy,hw*2+1,1,edge?pal[2]:pal[1])}

@@ -1,6 +1,6 @@
 // ===== UX: 탭 단계적 공개 · 상황 팁 · 패배 요약 =====
 const UXN={SHOP:'강화',RELIC:'보물',STAGE:'기록',FORM:'진형',CODEX:'도감'};
-const UXD={SHOP:'공훈으로 병종을 강화해요',RELIC:'보물을 장착해 능력을 높여요',STAGE:'원정 기록과 보스 지름길',FORM:'진형 효과와 적 전술을 봐요',CODEX:'만난 영웅·보물이 기록돼요'};
+const UXD={SHOP:'공훈으로 병사를 강화해요',RELIC:'보물을 장착해 능력을 높여요',STAGE:'원정 기록과 보스 지름길',FORM:'진형 효과와 적 전술을 봐요',CODEX:'만난 장수·보물이 기록돼요'};
 function uxInit(){if(save.tutP==null)save.tutP=save.tut?3:0;if(!save.ux){const old=save.best||save.runs||save.merit||save.unlock||(save.relics&&save.relics.length)||save.tut;save.ux=old?{all:1,nw:{}}:{nw:{}}}if(!save.ux.nw)save.ux.nw={}}
 const tabOn=id=>id=='UNIT'||endless||!save.ux||!!save.ux.all||!!save.ux[id];
 let uxToast=null;
@@ -37,9 +37,9 @@ function defeatTips(){const T=['이런 방향은 어떨까요?'];
  const mc={};for(const a of army)if(!a.hero)mc[a.f]=(mc[a.f]||0)+a.n;let top=0,tm=0;for(const f in mc)if(mc[f]>tm){tm=mc[f];top=+f}
  const mer=save.merit;
  if(save.dice<3&&mer>=DICEC[Math.max(0,save.dice-1)])T.push('· 공훈 '+mer+': 주사위 늘리기');
- else if((save.rnd||0)<RCOST.length&&mer>=RCOST[save.rnd||0])T.push('· 공훈 '+mer+': 굴리는 횟수 늘리기');
+ else if((save.rnd||0)<RCOST.length&&mer>=RCOST[save.rnd||0])T.push('· 공훈 '+mer+': 던지는 횟수 늘리기');
  else if(top&&save.up.atk[top]<UPMAX&&mer>=1+(save.up.atk[top]>>2))T.push('· 공훈 '+mer+': '+tnm(top,evoOf(top))+' 강화');
- else T.push(mer>0?'· 공훈이 더 모이면 병종 강화하기':'· 보스를 쓰러뜨려 공훈 모으기');
+ else T.push(mer>0?'· 공훈이 더 모이면 병사 강화하기':'· 보스를 쓰러뜨려 공훈 모으기');
  return T.slice(0,4)}
 
 // 아군 칸에 장착한 보물 효과 칩
