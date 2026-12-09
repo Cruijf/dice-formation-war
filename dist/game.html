@@ -3162,7 +3162,7 @@ const TABG={UNIT:['부대 탭','현재 가진 병사·장수 부대를 모아 �
  FORM:['진형 탭','진형은 부대를 어떤 모양으로 세울지 정하는 전술이에요.\n진형마다 효과가 다르고, 적의 전술에 따라 잘 맞는 진형이 달라요.\n카드를 눌러 자세히 보세요.'],
  CODEX:['도감 탭','만난 장수·보물·진형·시너지가 기록돼요.\n처음 발견할 때마다 모은 만큼 공훈 보상을 받아요.'],
  RELIC:['보물 탭','보스와 상자에서 얻은 보물을 장착해 능력을 높여요.\n슬롯 수만큼만 장착할 수 있고, 슬롯은 공훈으로 늘릴 수 있어요.'],
- STAGE:['기록 탭','지금까지의 진행과 보스 지름길을 볼 수 있어요.\n무제한 모드도 여기서 시작해요.'],
+ STAGE:['기록 탭','지금까지의 진행과 보스 지름길을 볼 수 있어요.'],
  SHOP:['강화 탭','공훈으로 병사를 강화해요. 한 번에 공격·방어·체력이 함께 올라요.\n강화 Lv3·6·9에서 병사가 승급해 모습과 스킬이 바뀌어요.\n주사위·던지기 횟수도 여기서 늘려요(원정 시작 전에만).']};
 function tabGuide(){const id=ui.tab;if(!id||!TABG[id]||save.gdSkip||endless||!save.tg||save.tg[id]||ui.modal||ui.coach||ui.relic||ui.chest||ui.lobby||ui.help||ui.set||ui.conf||ui.duel||seq||ui.promo)return;
  save.tg[id]=1;try{persist()}catch(_){}const g=TABG[id];openModal([g[0]+' 안내',...g[1].split('\n')],'확인',()=>{},'win')}
