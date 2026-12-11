@@ -14,7 +14,10 @@ const RP={
  red:['#5c0c14','#a01c24','#e03c34','#ff9a80'],crimson:['#3c0810','#7a1420','#b8283a','#f07070'],
  black:['#100c18','#262236','#423e58','#7a7894'],orange:['#7a3010','#d06020','#f89038','#ffd098'],
  rhorse:['#4a0c08','#8a2014','#c43c22','#f07a48'],rhorse_d:['#2a0604','#5a140c','#8a2416','#b04a2c'],mane:['#1a0a0a','#3a1410','#5a2418','#8a3c28'],
- pheas:['#4a2a0c','#9a6418','#e0b048','#fff0b0']};
+ pheas:['#4a2a0c','#9a6418','#e0b048','#fff0b0'],
+ tp:['#1c3a88','#2c58c8','#4a86f4','#a8ccff'],te:['#6c1426','#b02a3a','#e84e4e','#ffa090'],
+ dull:['#3a3632','#6a625a','#9a9088','#c8bcb0'],str:['#9c7a30','#d4b050','#ecd078','#fff0a8'],sstr:['#a89c88','#d8d0c0','#f0e8dc','#ffffff'],
+ horse:['#5a3418','#8a5428','#b87c48','#dca470'],horse_d:['#3a200c','#5e3818','#80542c','#a07448'],mane2:['#2c160a','#4a2810','#6a3c1c','#8a5a2c']};
 const INK='#1a1020',WHITE='#ffffff',BLUSH='#f08a7a';
 const OLC=[22,14,34];
 
@@ -99,7 +102,7 @@ const HEROES={
 
 // ---------- 공통 몸(장비 단계 레이어) ----------
 function bodyLayers(L,h,t){const A=h.tiers[t];
- L.push({z:0,o:[3,31],mask:CAPE,r:h.cloth,cape:1});
+ if(!h.cape0||t>=h.cape0)L.push({z:0,o:[3,31],mask:CAPE,r:h.cloth,cape:1});
  L.push({z:10,o:[11,42],mask:LEGS,r:'black'});
  L.push({z:11,o:[11,45],pix:BOOTS,r:'leather'});
  L.push({z:15,o:[9,39],mask:SKIRT,r:h.cloth});
@@ -127,7 +130,7 @@ function shadeMask(m){ // 파츠별 자동 음영: 광원(좌상) 쪽 거리 / �
 function resolve(ch,r,h){
  if(ch>='0'&&ch<='3')return[r,+ch];
  const g=(s,rp)=>s.includes(ch)?[rp,s.indexOf(ch)]:null;
- return g('ABCD',RP[h.acc])||g('QRST',RP.gold)||g('MNOP',RP.blade)||g('WXYZ',RP.wood)||(ch=='k'?['INK',0]:ch=='e'?['WHITE',0]:ch=='r'?['BLUSH',0]:null)}
+ return g('ABCD',RP[h.acc])||g('QRST',RP.gold)||g('MNOP',RP[h.bl||'blade'])||g('WXYZ',RP.wood)||(ch=='k'?['INK',0]:ch=='e'?['WHITE',0]:ch=='r'?['BLUSH',0]:ch=='s'?[RP.str,2]:null)}
 
 function compose(L,W,H,h,opt){const N=W*H,buf=new Array(N).fill(null);
  L.sort((a,b)=>a.z-b.z).forEach((ly,li)=>{const r=RP[ly.r]||RP.iron,[ox,oy]=ly.o;
@@ -152,34 +155,100 @@ function ring(c){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageDat
  g.putImageData(new ImageData(o,w,h),0,0)}
 
 // 레이어 목록 생성(프레임 i: 대기 숨쉬기·망토 흔들림)
-function layers(name,t,i){const h=HEROES[name],L=[];bodyLayers(L,h,t);h.build(L,t);
+function layers(name,t,i){const h=typeof name=='string'?HEROES[name]:name,L=[];(h.body||bodyLayers)(L,h,t);h.build(L,t);
  const bob=[0,0,1,1][i%4],wave=[0,1,1,0][i%4];
  for(const ly of L){if(ly.z>=15&&!(ly.r=='black'&&ly.z==10)&&ly.z!=11)ly.o=[ly.o[0],ly.o[1]+bob];if(ly.cape)ly.o=[ly.o[0]-wave,ly.o[1]+bob]}
  // 칼날·투구 장식의 흔들림 방지: 무기는 손과 함께 bob(위에서 처리됨)
  if(h.f==1)mount(L,h,t,i);return L}
 // 기병: 다리·치마 레이어를 앉은 다리로 교체하고 기수 전체를 말 위로 이동 + 말 레이어 추가
 function mount(L,h,t,i){const rm=L.filter(l=>l.z==10||l.z==11||l.z==15||l.z==18);rm.forEach(l=>L.splice(L.indexOf(l),1));
- const dx=3,dy=-1;for(const l of L)l.o=[l.o[0]+dx,l.o[1]+dy+ (l.cape?-2:0)];
+ const dx=3,dy=h.sb?2:-1;for(const l of L)l.o=[l.o[0]+dx,l.o[1]+dy+ (l.cape?-2:0)];
  const n0=L.length;const A=h.tiers[t],ld=[[0,0,0,0],[0,1,0,1],[0,0,0,0],[1,0,1,0]][i%4],hb=[0,0,1,1][i%4];
- L.push({z:-6,o:[11,49+ld[0]],mask:H_LEG,r:'rhorse_d'},{z:-6,o:[30,49+ld[1]],mask:H_LEG,r:'rhorse_d'});
- L.push({z:-4,o:[0,41+hb],pix:H_TAIL,r:'mane'});
- L.push({z:-3,o:[6,40+hb],mask:H_BODY,r:'rhorse'});
- L.push({z:-2,o:[27,31+hb],mask:H_NECK,r:'rhorse'});
- L.push({z:-1,o:[33,26+hb],mask:H_HEAD,r:'rhorse'});
- L.push({z:0,o:[28,29+hb],pix:H_MANE,r:'mane'});
+ L.push({z:-6,o:[11,49+ld[0]],mask:H_LEG,r:h.hd||'rhorse_d'},{z:-6,o:[30,49+ld[1]],mask:H_LEG,r:h.hd||'rhorse_d'});
+ L.push({z:-4,o:[0,41+hb],pix:H_TAIL,r:h.mn||'mane'});
+ L.push({z:-3,o:[6,40+hb],mask:H_BODY,r:h.hr||'rhorse'});
+ L.push({z:-2,o:[27,31+hb],mask:H_NECK,r:h.hr||'rhorse'});
+ L.push({z:-1,o:[33,26+hb],mask:H_HEAD,r:h.hr||'rhorse'});
+ L.push({z:0,o:[28,29+hb],pix:H_MANE,r:h.mn||'mane'});
  L.push({z:1,o:[37,30+hb],pix:H_EYE,r:'mane'});
- L.push({z:2,o:[8,49+ld[2]],mask:H_LEG,r:'rhorse'},{z:2,o:[27,49+ld[3]],mask:H_LEG,r:'rhorse'});
+ L.push({z:2,o:[8,49+ld[2]],mask:H_LEG,r:h.hr||'rhorse'},{z:2,o:[27,49+ld[3]],mask:H_LEG,r:h.hr||'rhorse'});
  if(t>=1)L.push({z:5,o:[14,40+hb],mask:H_BARD,r:t==1?'leather':h.acc});
  if(t>=2)L.push({z:6,o:[35,28+hb],mask:["..##",".###","####","###."],r:A});
  if(t>=3)L.push({z:7,o:[14,43+hb],pix:["Q.Q.Q.Q.Q"],r:'gold'});
- L.push({z:12,o:[16,38+hb],mask:["####","####","###.","##.."],r:'black'});
- L.push({z:13,o:[16,42+hb],pix:["0110","1220"],r:'leather'});
+ if(h.sb){L.push({z:12,o:[17,37+hb],mask:["#####","#####","####.","###.."],r:'black'});L.push({z:13,o:[17,41+hb],pix:["01110","12221"],r:'leather'})}
+ else{L.push({z:12,o:[16,38+hb],mask:["####","####","###.","##.."],r:'black'});L.push({z:13,o:[16,42+hb],pix:["0110","1220"],r:'leather'})}
  for(let k=n0;k<L.length;k++)if(L[k].z<12)L[k].horse=1;
  // 기수도 말과 함께 들썩임
  for(const l of L)if(l.z>=12||l.cape)l.o=[l.o[0],l.o[1]+hb]}
 
+// ---------- 병사 6종 ----------
+// 병사 전용 큰 머리·굵은 몸(전장 0.75배 축소 후에도 읽히도록). 팀색=옷·강조색, 단계=갑옷·칼날 팔레트.
+const MAT=['cloth','leather','bronze','iron'],BL=['dull','blade','bronze','blade'];
+const SB={
+ head:["....######....","..##########..",".############.","##############","##############","##############","##############","##############","##############",".############.",".############.","..##########..","....######...."],
+ face:["..............","..............","..............","..............","..............","..............","........k..k..","........k..k..","..............",".......r....r.","..........k...","..............",".............."],
+ hair:[".....00000......","...0011111100...","..011222221110..",".01122222222110.",".0122232222221..",".01222.12.12.1..",".0121...........",".011............",".011............","..01............"],
+ torso:[".##########.","############","############","############","############","############","############","############",".##########."],
+ chest:["###......###","####....####","############","############","############","############"],
+ skirt:["##############","##############",".############.",".###.####.###."],
+ tasset:["#####.#####...","#####.#####...","####..####...."],
+ legs:["####..####","####..####","####..####"],boots:["01110.01110","012221.012221","000000.000000"],
+ arm:["###","###","###","###"],hand:["322","221"],paul:[".###.","#####","#####",".###."],paul2:["..###.",".#####","######","#####.",".###.."],
+ cape:["......#####",".....######","....#######","...########","...########","..#########","..#########",".##########",".##########","###########","##########.","##.##.##..."]};
+function sbBody(L,h,t){const A=MAT[t];
+ if(t>=3)L.push({z:0,o:[1,30],mask:SB.cape,r:h.cloth,cape:1});
+ L.push({z:10,o:[9,41],mask:SB.legs,r:'black'});
+ L.push({z:11,o:[8,44],pix:SB.boots,r:'leather'});
+ L.push({z:15,o:[7,38],mask:SB.skirt,r:h.cloth});
+ if(t>=1)L.push({z:18,o:[7,38],mask:SB.tasset,r:A});
+ L.push({z:20,o:[8,30],mask:SB.torso,r:h.cloth});
+ if(t>=1)L.push({z:25,o:[8,30],mask:SB.chest,r:A});
+ if(t>=2)L.push({z:26,o:[12,32],pix:["Q..Q",".RS.","QSTQ",".RS."],r:'gold'});
+ L.push({z:27,o:[8,37],pix:[t>=2?"1111QS111111":"1111RS111111"],r:'leather'});
+ L.push({z:30,o:[7,18],mask:SB.head,r:h.skin});
+ L.push({z:31,o:[7,18],pix:SB.face,r:h.skin,noSh:1});
+ if(t>=1)L.push({z:45,o:[16,29],mask:t>=3?SB.paul2:SB.paul,r:A});
+ if(t>=3)L.push({z:46,o:[18,29],pix:["QR","RS"],r:'gold'});
+ L.push({z:44,o:[18,32],mask:SB.arm,r:h.cloth});
+ L.push({z:48,o:[19,35],pix:SB.hand,r:h.skin})}
+function headgear(L,t,team,archer){
+ if(archer){L.push({z:35,o:[3,14],mask:["........####........","......########......","....############....","..################..","####################"],r:'str'});
+  L.push({z:36,o:[7,17],pix:[t>=2?"AAAAAAAAAAAAAA":t==1?"11111111111111":"22222222222222"],r:t==0?'str':'leather'});
+  if(t>=3)L.push({z:34,o:[12,8],pix:[".A.","ABA","ABC","ABC",".B."],r:team});return}
+ if(t==0){L.push({z:35,o:[7,21],mask:["##############","##############"],r:team});L.push({z:35,o:[3,22],pix:["ABB.","BAA.",".B.."],r:team});return}
+ if(t==1){L.push({z:35,o:[6,15],mask:["....########....","..############..",".##############.","################","##............##","##..............","##.............."],r:'leather'});return}
+ L.push({z:35,o:[6,14],mask:["......####......","....########....","..############..",".##############.","################","################","####........####","###.............","###.............","##.............."],r:t==2?'bronze':'iron'});
+ L.push({z:36,o:[6,19],pix:["Q..Q..Q..Q..Q..Q"],r:'gold'});
+ if(t==3)L.push({z:34,o:[11,7],pix:["..AB..",".ABC..",".ABCD.","..BCD.","..BC..","..B..."],r:team});}
+function bowPix(){const g=[];for(let y=0;y<23;y++){const x=1+Math.round(5*Math.sin(Math.PI*y/22));const r='s'.padEnd(9,'.').split('');
+  if(x<=2){r[1]='W';r[2]='X'}else{r[x]='W';r[x+1]='X'}if(y<1||y>21)r[0]='.';g.push(r.join(''))}return g}
+function soldierDef(f,team){const tr=team=='e'?'te':'tp';
+ const h={f,sb:1,body:sbBody,skin:'skin',hair:'hair',cloth:tr,acc:tr,tiers:MAT,hr:'horse',hd:'horse_d',mn:'mane2',build(L,t){
+  L.push({z:32,o:[6,17],pix:SB.hair,r:'hair'});headgear(L,t,tr,f==6);h.bl=BL[t];
+  const shaft=n=>Array(n).fill("...YX....");
+  if(f==1||f==5)L.push({z:40,o:[18,8],pix:["....M....","...MNO...","...MOP...","...MOP...","...NOP...","...NOP...","..QRST...","..ABCB...",".ABBCBA..",".ABA.BA..",".A.YX.A..",...shaft(f==1?24:26),"...WX...."]});
+  if(f==2)L.push({z:40,o:[18,8],pix:["....M....","...MNO...","...MOP...","...NOP...","...NOPNM.","...NOOOOP","...NOP.NP","...NOP...","..QRST...","...AB....",...shaft(26),"...WX...."]});
+  if(f==3){L.push({z:42,o:[19,24],pix:[".......MP","......MOP",".....MOP.","....MOP..","...MOP...","..MOP....","QRMP.....",".QRS.....","..WX.....",".WX......"]});
+   L.push({z:47,o:[5,31],pix:["...1111...",".11222211.","1222AA2221","12AABBAA21","12ABBQBA21","12ABQTQA21","12ABBQBA21","12AABBAA21","1222AA2221",".11222211.","...1111..."],r:t==0?'wood':MAT[t]})}
+  if(f==4)L.push({z:47,o:[8,29],pix:["...............MN","...............MN","..............WXN","..............WXN","WWXXXXXXXXXXXXXXOP","WXXYYYYYYYYYYYXXOP","WXXXXXXXXXXXXXXXN.","WX..WX.........WXN","W....WX........WXN","...............MN","...............MN"]});
+  if(f==6){L.push({z:5,o:[3,28],pix:[".B.B.",".ABAB","12221","12221","12221","12221","12221","12221","11111"],r:'leather'});
+   const b=bowPix();b[11]='YYYYYYYMP';L.push({z:47,o:[20,25],pix:b});L.push({z:46,o:[14,36],pix:["ABAYYY"]})}}};
+ return h}
+// 외곽선을 지키며 축소(게임 sprites.js 의 shrink 와 같은 규칙)
+function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h*k),o=document.createElement('canvas');o.width=ow;o.height=oh;const sg=c.getContext('2d').getImageData(0,0,w,h).data,og=o.getContext('2d'),od=og.createImageData(ow,oh);
+ const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h?sg[(y*w+x)*4+3]:0;
+ for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const x0=Math.floor(x/k),x1=Math.max(x0,Math.ceil((x+1)/k)-1),y0=Math.floor(y/k),y1=Math.max(y0,Math.ceil((y+1)/k)-1);
+  let n=0,tot=0,dark=0,best=-1,bd=1e9;const cx=(x+.5)/k,cy=(y+.5)/k;
+  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){tot++;if(A(xx,yy)>40){n++;const i=(yy*w+xx)*4;if(sg[i]+sg[i+1]+sg[i+2]<150)dark++;const d=(xx+.5-cx)**2+(yy+.5-cy)**2;if(d<bd){bd=d;best=i}}}
+  if(n/tot<.45)continue;let i=best;if(dark>=2){for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const j=(yy*w+xx)*4;if(sg[j+3]>40&&sg[j]+sg[j+1]+sg[j+2]<150){i=j;yy=y1+1;break}}}
+  const q=(y*ow+x)*4;od.data[q]=sg[i];od.data[q+1]=sg[i+1];od.data[q+2]=sg[i+2];od.data[q+3]=255}
+ og.putImageData(od,0,0);return o}
+
 const SIZE={foot:[40,50],mount:[52,62]};
-window.LAYERED={HEROES,RP,
+window.LAYERED={HEROES,RP,shrink,
+ soldier(f,team,t,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=soldierDef(f,team),[W,H]=f==1?SIZE.mount:SIZE.foot;const L=layers(h,t,i);return compose(L,W,H,h,o)},
+ soldierParts(f,team,t){const h=soldierDef(f,team),L=layers(h,t,0),[W,H]=f==1?SIZE.mount:SIZE.foot,grp=[['말',l=>l.horse],['몸·옷',l=>[0,5,10,11,12,13,15,20,44,48].includes(l.z)&&!l.horse],['갑옷',l=>[18,25,26,27,45,46].includes(l.z)&&!l.horse],['머리',l=>l.z>=30&&l.z<40&&!l.horse],['무기·방패',l=>[40,42,47].includes(l.z)||(l.z==46&&f==6)]];
+  return grp.filter(([n,fn])=>L.some(fn)).map(([n,fn])=>[n,compose(L.filter(fn).map(l=>Object.assign({},l)),W,H,h,{shade:1,contact:0,selout:0,outline:1})])},
  render(name,t,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=HEROES[name],[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(name,t,i),W,H,h,o)},
  // 분해도: 레이어를 그룹별로 따로 그림
  parts(name,t){const h=HEROES[name],L=layers(name,t,0),[W,H]=h.f==1?SIZE.mount:SIZE.foot,grp=[['말',l=>l.horse],['망토',l=>l.cape&&!l.horse],['몸·옷',l=>[10,11,12,13,15,20,44,48].includes(l.z)&&!l.horse],['갑옷',l=>[18,25,26,27,45,46].includes(l.z)&&!l.horse],['머리',l=>(l.z>=30&&l.z<40||l.z==3)&&!l.horse],['무기',l=>l.z==40]];
