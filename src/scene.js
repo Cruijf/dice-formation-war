@@ -51,20 +51,9 @@ window.mkScene=function(W,H,d,seed,scn){
  // [부드러운 하늘] 7단 띠 대신 줄마다 색을 보간하고 4×4 디더로 이어 붙여 경계가 보이지 않게
  for(let y=0;y<=HZ+1;y++){const f=clamp(y/HZ,0,1)*(sky.length-1),k=Math.min(sky.length-2,Math.floor(f)),u=f-k;for(let x=0;x<W;x++){const v=u*3,lo=Math.floor(v),fr=v-lo,a=mixc(sky[k],sky[k+1],lo/3),b=mixc(sky[k],sky[k+1],Math.min(1,(lo+1)/3));px(x,y,1,1,css(bay(x,y)<fr?b:a))}}
  if(T.stars!==0&&night){for(let i=0;i<150;i++){const x=R()*W,y=R()*HZ*.8,k=R();px(x,y,1,1,k<.7?'#c8d0f0':'#fff');if(k>.93){px(x-1,y,3,1,'#fff');px(x,y-1,1,3,'#fff')}}}
- // 해/달 + 후광
- if(T.sun){const[sx,sy,sc]=T.sun,X=ri(W*sx),Y=ri(HZ*(sy>.5?sy:sy*1.6));const rad=night?7:(sy>.5?13:9);
-  for(let r=7;r>=1;r--){g.globalAlpha=.07;g.fillStyle=sc;g.beginPath();g.arc(X,Y,rad+r*6,0,7);g.fill()}g.globalAlpha=1;
-  blob(X,Y,rad+1,rad+1,night?'#a8b0d8':'#ffd890');blob(X,Y,rad,rad,sc);if(night){blob(X+3,Y-2,rad-2,rad-2,'#dce0f8');blob(X-4,Y+2,2,2,'#c4c8e4');blob(X+2,Y+4,3,2,'#c4c8e4')}}
- // 구름: 덩어리+아랫면 음영+하이라이트+가는 권운
- const cloud=(cx,cy,sc)=>{const P=[[0,0,15,6],[-13,3,10,4],[13,3,11,4],[-5,-4,10,6],[7,-3,9,5],[-20,5,6,3],[20,5,6,3]];
-  for(const[dx,dy,rx,ry]of P)blob(cx+dx*sc,cy+dy*sc+3*sc,rx*sc,ry*sc,css(CL[0]));
-  for(const[dx,dy,rx,ry]of P)blob(cx+dx*sc,cy+dy*sc+1.5*sc,rx*sc,ry*sc,css(CL[1]));
-  for(const[dx,dy,rx,ry]of P)blob(cx+dx*sc,cy+dy*sc,rx*sc,ry*sc,css(CL[2]));
-  for(const[dx,dy,rx,ry]of P.slice(0,5))blob(cx+(dx-2)*sc,cy+(dy-2)*sc,rx*sc*.62,ry*sc*.55,css(CL[CL.length-1]));
-  px(cx-22*sc,cy+9*sc,44*sc,1,css(CL[0]))};
- CL.reverse();cloud(W*.17,H*.13,1.25);cloud(W*.45,H*.075,.95);cloud(W*.76,H*.15,1.45);cloud(W*.93,H*.07,.8);cloud(W*.31,H*.245,.7);cloud(W*.62,H*.225,.62);CL.reverse();
- for(let i=0;i<14;i++){const x=R()*W,y=R()*HZ*.55+8,w=20+R()*60;g.globalAlpha=.35;px(x,y,w,1,css(CL[2]));px(x+8,y+2,w*.6,1,css(CL[2]));g.globalAlpha=1}
- if(!night&&!O||(O&&O.base==0)){for(let i=0;i<5;i++){const x=W*.12+R()*W*.5,y=HZ*.35+R()*30;px(x,y,2,1,'#2a2a38');px(x+2,y-1,2,1,'#2a2a38');px(x+4,y,2,1,'#2a2a38');px(x+6,y-1,2,1,'#2a2a38');px(x+8,y,2,1,'#2a2a38')}}
+ for(let i=0;i<14;i++){R();R();R()}if(!night&&!O||(O&&O.base==0))for(let i=0;i<5;i++){R();R()} // 기존 배치(바위·덤불 위치) 유지용 난수 소비
+ const SKYSNAP=g.getImageData(0,0,W,HZ+8);
+
  // ================= 원산: 능선 노이즈 + 빛 방향 음영 + 안개 =================
  const hazeCol=mixc(hazeC,[255,255,255],night?0:.1);
  const mount=(base,amp,fq,col1,col2,seedo,fog,snow)=>{const hs=[];for(let x=0;x<W;x++){const n=fbm(x*fq,seedo,S+seedo*7,4),r=Math.abs(n-.5)*2;hs.push(base-amp*(clamp((n-.22)/.56,0,1.2)*.9+(1-r)*.35))}
@@ -178,6 +167,8 @@ window.mkScene=function(W,H,d,seed,scn){
  if(!SPECIAL){fence(ri(W*.33),ri(W*.43),HZ+13);fence(ri(W*.57),ri(W*.67),HZ+12)}
  for(let i=0;i<8;i++)bush(R()*W,GY+30+R()*(H-GY-50),.55+R()*.5);
  stake(W-26,GY+50);stake(W-14,GY+86);stake(22,GY+92);
+ {const cur=g.getImageData(0,0,W,HZ+8).data,sn=SKYSNAP.data,M=new Uint8Array(W*(HZ+8));for(let k=0;k<M.length;k++){const q=k*4;M[k]=Math.abs(cur[q]-sn[q])+Math.abs(cur[q+1]-sn[q+1])+Math.abs(cur[q+2]-sn[q+2])<6?1:0}
+  window.__SKY={mask:M,HZ,W,H,sky,CL:CL.slice().sort((p,q)=>lum(p)-lum(q)),sun:T.sun,night,base:O?O.base:(d-1)%3,haze:hazeCol,tint:T.tint,sc:scn}}
  // 구름 그림자/빛 번짐/비네팅
  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const e=Math.min(x+24,W-x+24,(H-y)*1.4)/46;if(e<1&&bay(x,y)>e&&y>HZ){g.globalAlpha=.3;px(x,y,2,2,'#04060a');g.globalAlpha=1}}
  if(T.tint){g.fillStyle=T.tint;g.fillRect(0,0,W,H)}

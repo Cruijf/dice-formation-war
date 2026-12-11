@@ -51,6 +51,7 @@ window.mkScene3=function(W,H,d,seed,scn){
  // [부드러운 하늘] 7단 띠 대신 줄마다 색을 보간하고 4×4 디더로 이어 붙여 경계가 보이지 않게
  for(let y=0;y<=HZ+1;y++){const f=clamp(y/HZ,0,1)*(sky.length-1),k=Math.min(sky.length-2,Math.floor(f)),u=f-k;for(let x=0;x<W;x++){const v=u*3,lo=Math.floor(v),fr=v-lo,a=mixc(sky[k],sky[k+1],lo/3),b=mixc(sky[k],sky[k+1],Math.min(1,(lo+1)/3));px(x,y,1,1,css(bay(x,y)<fr?b:a))}}
  if(T.stars!==0&&night){for(let i=0;i<150;i++){const x=R()*W,y=R()*HZ*.8,k=R();px(x,y,1,1,k<.7?'#c8d0f0':'#fff');if(k>.93){px(x-1,y,3,1,'#fff');px(x,y-1,1,3,'#fff')}}}
+ for(let i=0;i<14;i++){R();R();R()}if(!night&&!O||(O&&O.base==0))for(let i=0;i<5;i++){R();R()} // 기존 배치(바위·덤불 위치) 유지용 난수 소비
  const SKYSNAP=g.getImageData(0,0,W,HZ+8);
 
  // ================= 원산: 능선 노이즈 + 빛 방향 음영 + 안개 =================
