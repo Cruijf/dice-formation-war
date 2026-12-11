@@ -81,24 +81,25 @@ window.mkScene2=function(W,H,d,seed,scn){
  // 원경 소나무 점묘
  for(let i=0;i<70;i++){const x=R()*W,y=HZ-2+R()*7,k=R();const c=TR[k<.5?0:1];px(x,y-3,1,1,css(mixc(c,hazeCol,.1)));px(x-1,y-2,3,1,css(c));px(x-1,y-1,3,1,css(c));px(x,y,1,1,css(TR[0]))}
  // ================= 지면: 노이즈·디더 ·가장자리 =================
- const G0=HZ-2,gh=H-G0,id=g.createImageData(W,gh),pd=id.data,mask=new Uint8Array(W*gh);
+ const G0=HZ-2,gh=H-G0,id=g.createImageData(W,gh),pd=id.data,mask=new Uint8Array(W*gh),DV=new Float32Array(W*gh);
  const fog=mixc(hazeC,GR[2],.45),litCol=night?[.62,.68,.9]:[1,1,1];
  for(let y=G0;y<H;y++){const t=clamp((y-HZ)/(H-HZ),0,1);
   for(let x=0;x<W;x++){const cxw=1-clamp(Math.abs(x/W-.5)*1.45,0,1),n1=fbm(x/85,y/50,S+11,3),b=bay(x,y);
    let dv=.26+.68*cxw*clamp(t*2.2,0,1)+(n1-.5)*.7;if(t<.1)dv-=.5;
-   const isD=dv>.52+(b-.5)*.2;mask[(y-G0)*W+x]=isD?1:0}}
+   const isD=dv>.52;mask[(y-G0)*W+x]=isD?1:0;DV[(y-G0)*W+x]=dv}}
  for(let y=G0;y<H;y++){const t=clamp((y-HZ)/(H-HZ),0,1);
   for(let x=0;x<W;x++){const m=(y-G0)*W+x,isD=mask[m];
    const n2=fbm(x/12,y/7,S+23,2),n3=hash(x,y,S+5),b=bay(x,y);
    let rp=isD?DT:GR,v=n2*.9+(b-.5)*.17+.07;const lg=fbm(x/90,y/45,S+41,2);if(lg<.36)v-=.22;else if(lg>.68)v+=.14;
    if(t>.9)v-=.12;
    let ci=clamp(Math.floor(v*4),0,3),c=rp[ci];
-   if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(nb)c=mixc(DT[0],[40,24,12],.5)
+   if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(nb)c=mixc(c,DT[0],.35)
     else if(n3<.012)c=DT[3];else if(n3>.992)c=mixc(DT[0],[0,0,0],.25);
     else if(Math.abs(fbm(x/14,y/9,S+77,2)-.5)<.012)c=mixc(c,[0,0,0],.28)}
-   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(nbD)c=mixc(GR[1],GR[2],.2);
+   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(0);
     else if(n3<.05)c=GR[3];else if(n3>.97)c=GR[0]}
-   if(t<.34){const k=(1-t/.34)*.6;if(b<k)c=mixc(c,fog,.5)}
+   {const e=DV[m]-.52,Z=.09;if(!isD&&e>-Z)c=mixc(c,DT[ci],(e+Z)/Z*.5);else if(isD&&e<Z)c=mixc(c,GR[ci],(Z-e)/Z*.5)} // 풀↔흙 경계를 띠 없이 섞음
+   if(t<.34){const k=(1-t/.34)*.6;c=mixc(c,fog,.5*k)}
    const o=((y-G0)*W+x)*4;pd[o]=c[0];pd[o+1]=c[1];pd[o+2]=c[2];pd[o+3]=255}}
  g.putImageData(id,0,G0);
  // ----- 지면 장식(그림자 있는 도트 소품) -----
