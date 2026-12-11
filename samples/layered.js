@@ -120,7 +120,7 @@ function bodyLayers(L,h,t){const A=h.tiers[t];
 
 // ---------- 합성 엔진 ----------
 function shadeMask(m,flat){ // 파츠별 자동 음영: 광원(좌상) 쪽 거리 / 그림자 쪽 거리
- const H=m.length,W=m[0].length,In=(x,y)=>y>=0&&y<H&&x>=0&&x<W&&m[y][x]=='#';
+ const H=m.length,W=Math.max(...m.map(r=>r.length)),In=(x,y)=>y>=0&&y<H&&x>=0&&x<W&&m[y][x]=='#';
  const out=[];for(let y=0;y<H;y++){out.push([]);for(let x=0;x<W;x++){if(!In(x,y)){out[y].push(-1);continue}
   let dl=0;while(In(x-dl-1,y-dl-1)&&In(x-dl-1,y)&&In(x,y-dl-1))dl++;
   let ds=0;while(In(x+ds+1,y+ds+1)&&In(x+ds+1,y)&&In(x,y+ds+1))ds++;
@@ -234,6 +234,71 @@ function soldierDef(f,team){const tr=team=='e'?'te':'tp';
   if(f==6){L.push({z:5,o:[3,28],pix:[".B.B.",".ABAB","12221","12221","12221","12221","12221","12221","11111"],r:'leather'});
    const b=bowPix();b[11]='YYYYYYYMP';L.push({z:47,o:[20,25],pix:b});L.push({z:46,o:[14,36],pix:["ABAYYY"]})}}};
  return h}
+// ---------- 장수 2차(고증): 병사와 같은 몸(SB)·레고 눈, 인물별 관모·수염·무기·복식 ----------
+Object.assign(RP,{tan:['#7a4a30','#a86a48','#c88a62','#e0aa80'],navy:['#141c34','#24305a','#3a4a80','#6a7cb0'],robeY:['#5a4a18','#8a7428','#b89c40','#e0c870'],
+ purple:['#3c1c58','#6a38a0','#9a64d0','#cca8f4'],whorse:['#7c7c8c','#b4b4c4','#e0e0ec','#ffffff'],whorse_d:['#5a5a68','#8a8a98','#aeaebc','#d0d0dc'],gmane:['#6a6a78','#9a9aa8','#c4c4d0','#e8e8f0']});
+const ROBE=["##############","##############","##############","###############","###############","################","################","################"];
+function hBody(L,h){const A=h.armor;
+ if(h.cape)L.push({z:0,o:[1,30],mask:SB.cape,r:h.cape,cape:1});
+ L.push({z:10,o:[9,41],mask:SB.legs,r:'black'});
+ L.push({z:11,o:[8,44],pix:SB.boots,r:'leather'});
+ if(h.robe)L.push({z:15,o:[6,38],mask:ROBE,r:h.robe});else L.push({z:15,o:[7,38],mask:SB.skirt,r:h.cloth});
+ if(!h.robe&&A)L.push({z:18,o:[7,38],mask:SB.tasset,r:A});
+ L.push({z:20,o:[8,30],mask:SB.torso,r:h.robe||h.cloth});
+ if(h.trim)L.push({z:21,o:[6,30],pix:["..00........","..00........",...Array(6).fill("......00......"),"..................","..................","..................","..................",".................",".................","0000000000000000"],r:h.trim});
+ if(A)L.push({z:25,o:[8,30],mask:SB.chest,r:A});
+ if(A)L.push({z:26,o:[12,32],pix:["Q..Q",".RS.","QSTQ",".RS."],r:'gold'});
+ L.push({z:27,o:[8,37],pix:["1111QS111111"],r:h.belt||'leather'});
+ L.push({z:30,o:[7,18],mask:SB.head,r:h.skin,flat:1});
+ L.push({z:31,o:[7,18],pix:SB.face,r:h.skin,noSh:1});
+ if(A){L.push({z:45,o:[16,29],mask:SB.paul2,r:A});L.push({z:46,o:[18,29],pix:["QR","RS"],r:'gold'})}
+ L.push({z:44,o:[18,32],mask:SB.arm,r:h.robe||h.cloth});
+ L.push({z:48,o:[19,35],pix:SB.hand,r:h.skin})}
+const HAIR=o=>({z:32,o:[6,17],pix:SB.hair,r:'hair'});
+const HELM=["......####......","....########....","..############..",".##############.","################","################","####........####","###.............","###.............","##.............."];
+const shaftN=(n,p)=>Array(n).fill(p||"...YX....");
+const H2={
+ '관우':{f:2,skin:'red_face',cloth:'green',robe:'green',armor:'jade',acc:'green',bl:'blade',note:'녹건(초록 두건)·녹포·대춧빛 얼굴·가슴까지 내려오는 긴 수염(미염공)·청룡언월도',
+  build(L){L.push(HAIR());
+   L.push({z:35,o:[6,14],mask:["....########....","..############..",".##############.","################","################","################","##............##","##..............","##.............."],r:'green'});
+   L.push({z:3,o:[2,19],mask:["##..","###.",".###","..##","..##","...#"],r:'green'});
+   L.push({z:47,o:[11,26],pix:["1.......1","12.....21","122222221",".1222221.",".1223221.",".1222221.","..12321..","..12221..","..1221...","...121...","...12....","...11....","....1...."],r:'hair'});
+   L.push({z:40,o:[19,3],pix:["MN........",".MNO......","..NOP.....","..MNOP....","..MNOOP...","..MNOOOP..","M.MNOOOP..","MMMNOOOOP.","..MNOOOOP.","..MNNOOOP.","..MN.NOOP.","..MNR.NOP.","..ABQRSP..","..ABQR....",".QRSST....",...shaftN(26,"..YX......"),"..WX......","..QR......"]})}},
+ '장비':{f:5,skin:'tan',cloth:'black',armor:'black',acc:'red',bl:'blade',note:'검은 갑옷·검은 얼굴·범 수염(사방으로 뻗친 수염)·뱀처럼 굽은 장팔사모',
+  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'black'});L.push({z:36,o:[6,19],pix:["Q..Q..Q..Q..Q..Q"],r:'gold'});L.push({z:34,o:[12,9],pix:["..A..",".ABA.",".ABC.","..B.."],r:'red'});
+   L.push({z:47,o:[7,25],pix:["1.............1.",".1...........1..","121.........121.",".1222222222221..","11222222222211..",".122222222221...","1.12222222221.1.","..1.1222221.1...","....1.1.1.1....."],r:'hair'});
+   L.push({z:40,o:[18,6],pix:["....M....","....NO...","...MO....","...NO....","....NO...","....MO...","...MN....","...NO....","....NO...","..QRST...","...AB....","..ABBA...",...shaftN(27),"...WX...."]})}},
+ '조운':{f:5,skin:'skin',cloth:'white',armor:'white',acc:'red',bl:'blade',note:'백포은갑(흰 전포·은빛 갑옷)·은 투구에 붉은 술·젊은 얼굴(수염 없음)·애각창',
+  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'white'});L.push({z:36,o:[6,19],pix:["Q..Q..Q..Q..Q..Q"],r:'gold'});
+   L.push({z:34,o:[10,6],pix:["...AB...","..ABCB..","..ABCD..",".ABCDC..",".ABCC...","..BCB...","...B...."],r:'red'});
+   L.push({z:40,o:[18,6],pix:["....M....","...MNO...","...MOP...","...MOP...","...NOP...","...NOP...","...NOP...","..QRST...","..ABCB...",".ABBCBA..",".ABA.BA..",".A.YX.A..",...shaftN(27),"...WX...."]})}},
+ '유비':{f:3,skin:'skin',cloth:'robeY',robe:'robeY',armor:null,acc:'green',bl:'blade',note:'관(상투관)·누런 도포·가는 콧수염과 턱수염·쌍고검(두 자루 검)',
+  build(L){L.push(HAIR());L.push({z:36,o:[11,11],pix:["...00...","..0110..","..0120..","QRSSSSRQ","..0110..",".001100."],r:'black'});
+   L.push({z:47,o:[13,27],pix:["11.11","..1..","..1.."],r:'hair'});
+   L.push({z:42,o:[19,29],pix:[".......MP","......MOP",".....MOP.","....MOP..","...MOP...","..MOP....","QRMP.....",".QRS.....","..WX.....",".WX......"]});
+   L.push({z:5,o:[1,29],pix:["PM.......","POM......",".POM.....","..POM....","...POM...","....POM..",".....PMRQ","......SRQ","......XW.",".......XW"]})}},
+ '조조':{f:3,skin:'skin',cloth:'black',robe:'black',armor:'black',acc:'purple',bl:'blade',belt:'purple',note:'높은 검은 관(진현관)·검은 도포에 갑옷·짧은 수염·의천검',
+  build(L){L.push(HAIR());L.push({z:36,o:[10,9],pix:[".....00..","....0110.","...01210.","..012210.",".0122210.","QRRRRRRRQ"],r:'black'});
+   L.push({z:47,o:[12,27],pix:["11..11.","..111..","..121..","...1..."],r:'hair'});
+   L.push({z:42,o:[19,28],pix:[".......MP","......MOP",".....MOP.","....MOP..","...MOP...","..MOP....","..OP.....","QRAS.....",".QRS.....","..WX.....",".WX......"]})}},
+ '제갈량':{f:4,skin:'skin',cloth:'white',robe:'white',trim:'navy',armor:null,acc:'navy',bl:'blade',note:'윤건(검푸른 선비 두건)·흰 학창의에 검은 단·가는 긴 수염·백우선(흰 깃털 부채)',
+  build(L){L.push(HAIR());L.push({z:35,o:[7,14],mask:["...######.....","..########....",".##########...","##############","##############","#............."],r:'navy'});
+   L.push({z:3,o:[3,19],mask:["##.","###",".##",".##","..#"],r:'navy'});
+   L.push({z:47,o:[13,27],pix:["11.11","..1..","..1..","..1..","..1.."],r:'hair'});
+   L.push({z:49,o:[18,30],pix:["..3333.",".333332","3333322","333322.",".3222..","..QR...","..WX...","...W..."],r:'white'})}},
+ '손권':{f:1,skin:'skin',cloth:'red',armor:'bronze',acc:'red',bl:'blade',hr:'horse',hd:'horse_d',mn:'mane2',note:'오의 붉은 전포·황금 관·자줏빛 수염(자염)·검, 갈색 말',
+  build(L){L.push(HAIR());L.push({z:36,o:[9,14],pix:["..Q.RS.Q..",".QRRSTRRQ.","QRSSTTSSRQ","QRRRRRRRRQ"],r:'gold'});
+   L.push({z:47,o:[12,26],pix:["1....1.","12..21.",".1221..",".121...","..1...."],r:'purple'});
+   L.push({z:42,o:[19,29],pix:[".......MP","......MOP",".....MOP.","....MOP..","...MOP...","..MOP....","QRMP.....",".QRS.....","..WX.....",".WX......"]})}},
+ '마초':{f:1,skin:'skin',cloth:'white',armor:'white',acc:'red',bl:'blade',hr:'whorse',hd:'whorse_d',mn:'gmane',note:'금마초: 사자 장식 은 투구·백포은갑·창, 흰 말',
+  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'white'});L.push({z:36,o:[14,12],pix:["..QQQ..",".QRRRQ.","QRkRkRQ","QRRSRRQ",".QSTSQ.","..QQQ.."],r:'gold'});
+   L.push({z:40,o:[18,6],pix:["....M....","...MNO...","...MOP...","...MOP...","...NOP...","...NOP...","..QRST...","..ABCB...",".ABBCBA..",".ABA.BA..",...shaftN(27),"...WX...."]})}},
+ '여포':{f:1,skin:'skin',cloth:'black',armor:'crimson',acc:'red',bl:'blade',hr:'rhorse',hd:'rhorse_d',mn:'mane',note:'자금관과 두 가닥 꿩깃·붉은 갑옷·방천화극, 적토마 (1차 시안 유지)',
+  build(L){L.push(HAIR());L.push({z:35,o:[7,18],mask:["##############","##############"],r:'gold'});L.push({z:36,o:[9,14],pix:["..Q.RS.Q..",".QRRSTRRQ.","QRSSTTSSRQ","QRRRRRRRRQ"],r:'gold'});
+   feather(L,[13,15],[15,-1],[0,-2]);feather(L,[16,15],[22,-5],[5,-6]);
+   L.push({z:40,o:[17,2],pix:["....M.....","...MNO....","...MOP....","...NOP....","MN.NOP.NM.","MNNOOPONP.","MNOOOOOOP.",".MNOOOONP.","..MNQRNP..","....QR....","...ABC....","..ABCB....","..AB.BA...","..A.YX....",...shaftN(30,"....YX...."),"....WX...."]})}}};
+function heroDef2(name){const d=H2[name];return Object.assign({sb:1,body:hBody,tiers:['','','',''],build:d.build},d)}
+
 // 외곽선을 지키며 축소(게임 sprites.js 의 shrink 와 같은 규칙)
 function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h*k),o=document.createElement('canvas');o.width=ow;o.height=oh;const sg=c.getContext('2d').getImageData(0,0,w,h).data,og=o.getContext('2d'),od=og.createImageData(ow,oh);
  const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h?sg[(y*w+x)*4+3]:0;
@@ -245,7 +310,8 @@ function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h
  og.putImageData(od,0,0);return o}
 
 const SIZE={foot:[40,50],mount:[52,62]};
-window.LAYERED={HEROES,RP,shrink,
+window.LAYERED={HEROES,RP,shrink,H2,
+ hero2(name,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=heroDef2(name),[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(h,3,i),W,H,h,o)},
  soldier(f,team,t,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=soldierDef(f,team),[W,H]=f==1?SIZE.mount:SIZE.foot;const L=layers(h,t,i);return compose(L,W,H,h,o)},
  soldierParts(f,team,t){const h=soldierDef(f,team),L=layers(h,t,0),[W,H]=f==1?SIZE.mount:SIZE.foot,grp=[['말',l=>l.horse],['몸·옷',l=>[0,5,10,11,12,13,15,20,44,48].includes(l.z)&&!l.horse],['갑옷',l=>[18,25,26,27,45,46].includes(l.z)&&!l.horse],['머리',l=>l.z>=30&&l.z<40&&!l.horse],['무기·방패',l=>[40,42,47].includes(l.z)||(l.z==46&&f==6)]];
   return grp.filter(([n,fn])=>L.some(fn)).map(([n,fn])=>[n,compose(L.filter(fn).map(l=>Object.assign({},l)),W,H,h,{shade:1,contact:0,selout:0,outline:1})])},
