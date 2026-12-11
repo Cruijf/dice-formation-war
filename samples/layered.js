@@ -417,10 +417,10 @@ function genBody(L,h){const g=h.g,A=h.metal,robe=h.ex=='robe'||h.civ,bare=h.ex==
  if(!robe&&!bare&&!fur&&g!='B'){L.push({z:45,o:[16,29],mask:g=='S'?SB.paul2:SB.paul,r:A});if(g=='S')L.push({z:46,o:[18,29],pix:["QR","RS"],r:'gold'})}
  L.push({z:44,o:[18,32],mask:SB.arm,r:bare?h.sk:robe?h.robeR:h.cloth,flat:bare?1:0});
  L.push({z:48,o:[19,35],pix:SB.hand,r:h.sk})}
-function genHead(L,h){const g=h.g,c=h.cloth;
- if(h.hg=='hairF'){L.push({z:3,o:[5,22],mask:["###","####","####","###.","###.","##..","##.."],r:'hair'});L.push({z:32,o:[6,17],pix:SB.hair,r:'hair'});
+function genHead(L,h){const g=h.g,c=h.cloth,HR=h.bc=='white'?'white':h.bc=='gray'?'gray':'hair';
+ if(h.hg=='hairF'){L.push({z:3,o:[5,22],mask:["###","####","####","###.","###.","##..","##.."],r:'hair'});L.push({z:32,o:[6,17],pix:SB.hair,r:HR});
   L.push({z:35,o:[8,11],mask:["..####..",".######.","########",".######."],r:'hair'});L.push({z:36,o:[15,12],pix:["QRST","..A."],r:'gold'});return}
- L.push({z:32,o:[6,17],pix:SB.hair,r:'hair'});
+ L.push({z:32,o:[6,17],pix:SB.hair,r:HR});
  const helm=(r)=>{L.push({z:35,o:[6,14],mask:HELM,r});if(g!='B')L.push({z:36,o:[6,19],pix:[g=='S'?"Q..Q..Q..Q..Q..Q":"1..1..1..1..1..1"],r:g=='S'?'gold':r})};
  switch(h.hg){
   case 'band':L.push({z:35,o:[7,21],mask:["##############","##############"],r:c});L.push({z:35,o:[3,22],pix:["ABB.","BAA.",".B.."],r:c});break;
