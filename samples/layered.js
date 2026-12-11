@@ -461,6 +461,47 @@ function heroAll(n,i=0){if(n=='여포')return null;const o={shade:1,contact:1,se
  if(H2[n]){const h=heroDef2(n),[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(h,3,i),W,H,h,o)}
  const h=heroDefAll(n),[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(h,GT[h.g],i),W,H,h,o)}
 
+// ---------- 장수 동작(대기·걷기·공격·질주) ----------
+// 무기 레이어를 손 기준으로 회전·이동하고, 걷기는 다리를 좌우로 나눠 엇갈리게 움직인다.
+const isWpn=l=>l.pix&&!l.horse&&![11,26,27,28,48].includes(l.z)&&/[MNOPWXY]/.test(l.pix.join(''));
+function rotLayer(l,px,py,deg){const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),G=l.pix||l.mask,gw=Math.max(...G.map(r=>r.length)),gh=G.length,[ox,oy]=l.o;
+ const cs=[[ox,oy],[ox+gw,oy],[ox,oy+gh],[ox+gw,oy+gh]].map(([x,y])=>[px+(x-px)*c-(y-py)*s,py+(x-px)*s+(y-py)*c]);
+ const x0=Math.floor(Math.min(...cs.map(p=>p[0])))-1,x1=Math.ceil(Math.max(...cs.map(p=>p[0])))+1,y0=Math.floor(Math.min(...cs.map(p=>p[1])))-1,y1=Math.ceil(Math.max(...cs.map(p=>p[1])))+1;
+ const out=[];for(let Y=y0;Y<=y1;Y++){let row='';for(let X=x0;X<=x1;X++){const dx=X+.5-px,dy=Y+.5-py,sx=px+dx*c+dy*s,sy=py-dx*s+dy*c,gx=Math.floor(sx-ox),gy=Math.floor(sy-oy);
+  const ch=gy>=0&&gy<gh&&gx>=0&&G[gy]?G[gy][gx]:undefined;row+=ch&&ch!='.'?ch:'.'}out.push(row)}
+ const n=Object.assign({},l,{o:[x0,y0]});if(l.pix)n.pix=out;else n.mask=out;return n}
+function wpnKind(h){const w=h.wp||({'관우':'glaive','장비':'snake','조운':'spear','유비':'sword','조조':'sword','제갈량':'fan','손권':'sword','마초':'spear','여포':'halberd'})[h.name]||'spear';
+ return['bow','crossbow'].includes(w)?'shoot':['spear','snake'].includes(w)?'thrust':['fan','scroll','staff'].includes(w)?'wave':'swing'}
+const ATKP={thrust:{a:[-8,-14,62,70,30],d:[-2,-3,3,4,1]},swing:{a:[-28,-45,70,100,35],d:[-1,-2,2,2,1]},wave:{a:[-12,-25,25,40,10],d:[0,-1,1,1,0]},shoot:{a:[0,0,0,0,0],d:[0,-1,-2,1,0]}};
+function animLayers(h,t,nm,i){const mounted=h.f==1;let L=layers(h,t,nm=='idle'?i:mounted?i:0);
+ const shift=(f,dx,dy)=>{for(const l of L)if(f(l))l.o=[l.o[0]+dx,l.o[1]+dy]};
+ if(nm=='walk'&&!mounted){const s=[-1,0,1,0][i],bob=i%2?0:1;
+  const lg=L.find(l=>l.z==10),bt=L.find(l=>l.z==11);
+  if(lg){const half=(G,left)=>G.map(r=>r.split('').map((ch,x)=>(left?x<(r.length>>1):x>=(r.length>>1))?ch:'.').join(''));
+   const mk=(l,left,dx,dy)=>Object.assign({},l,l.mask?{mask:half(l.mask,left)}:{pix:half(l.pix,left)},{o:[l.o[0]+dx,l.o[1]+dy]});
+   L.splice(L.indexOf(lg),1);L.push(mk(lg,1,s,s<0?-1:0),mk(lg,0,-s,s>0?-1:0));
+   if(bt){L.splice(L.indexOf(bt),1);L.push(mk(bt,1,s,s<0?-1:0),mk(bt,0,-s,s>0?-1:0))}}
+  shift(l=>l.z>=12,0,-bob)}
+ if(nm=='gal'&&mounted){const b=[0,1,2,1][i];shift(()=>true,0,-b+1)}
+ if(nm=='atk'){const P=ATKP[wpnKind(h)],hand=L.find(l=>l.z==48&&l.o[0]>=12),px=hand?hand.o[0]+1.5:20,py=hand?hand.o[1]+1:36;
+  const lean=i>=2&&i<=3?1:0;shift(l=>l.z>=12&&!l.horse&&!isWpn(l),lean,0);
+  for(let k=0;k<L.length;k++){const l=L[k];if(!isWpn(l))continue;
+   if(l.o[0]<8){L[k]=Object.assign({},l,{o:[l.o[0]+P.d[i],l.o[1]]});continue}
+   let n=Object.assign({},l,{o:[l.o[0]+P.d[i]+lean,l.o[1]]});if(P.a[i])n=rotLayer(n,px+P.d[i]+lean,py,P.a[i]);L[k]=n}
+  if(hand){hand.o=[hand.o[0]+P.d[i],hand.o[1]];const arm=L.find(l=>l.z==44);if(arm)arm.o=[arm.o[0]+Math.round(P.d[i]/2),arm.o[1]]}}
+ return L}
+function heroDefAny(n){if(n=='여포'){const h=HEROES['여포'];return Object.assign({name:'여포',tier:3},h)}return H2[n]?Object.assign(heroDef2(n),{name:n}):heroDefAll(n)}
+// 게임용 시트: {v:{h},a:{idle,walk,atk,gal}} 프레임=[sx,sy,w,h,ax,ay]
+function heroAnim(n){const h=heroDefAny(n),t=n=='여포'||H2[n]?3:GT[h.g],[W0,H0]=h.f==1?SIZE.mount:SIZE.foot,PL=8,PR=30,PT=10,PB=2,W=W0+PL+PR,H=H0+PT+PB;
+ const o={shade:1,contact:1,selout:1,outline:1},AN={idle:4,walk:4,atk:5,gal:4},names=Object.keys(AN);
+ const at=document.createElement('canvas');at.width=W*5;at.height=H*names.length;const ag=at.getContext('2d');const A={};let anc=null;
+ names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<AN[nm];i++){const L=animLayers(h,t,nm=='gal'&&h.f!=1?'walk':nm,i);for(const l of L)l.o=[l.o[0]+PL,l.o[1]+PT];
+  const c=compose(L,W,H,h,o);
+  if(!anc){const d=c.getContext('2d').getImageData(0,0,W,H).data;let yb=0;for(let y=H-1;y>=0&&!yb;y--)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){yb=y;break}
+   let sx=0,cn=0;for(let y=yb-2;y<=yb;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){sx+=x;cn++}anc=[Math.round(sx/Math.max(1,cn))+.5,yb+1]}
+  ag.drawImage(c,i*W,row*H);A[nm].push([i*W,row*H,W,H,anc[0],anc[1]])}});
+ return{v:{h:at},a:A,anc,W,H}}
+
 // 외곽선을 지키며 축소(게임 sprites.js 의 shrink 와 같은 규칙)
 function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h*k),o=document.createElement('canvas');o.width=ow;o.height=oh;const sg=c.getContext('2d').getImageData(0,0,w,h).data,og=o.getContext('2d'),od=og.createImageData(ow,oh);
  const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h?sg[(y*w+x)*4+3]:0;
@@ -472,7 +513,7 @@ function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h
  og.putImageData(od,0,0);return o}
 
 const SIZE={foot:[40,50],mount:[52,62]};
-window.LAYERED={HEROES,RP,shrink,H2,heroAll,heroSpec,SPEC,
+window.LAYERED={HEROES,RP,shrink,H2,heroAll,heroSpec,SPEC,heroAnim,
  hero2(name,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=heroDef2(name),[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(h,3,i),W,H,h,o)},
  soldier(f,team,t,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=soldierDef(f,team),[W,H]=f==1?SIZE.mount:SIZE.foot;const L=layers(h,t,i);return compose(L,W,H,h,o)},
  soldierParts(f,team,t){const h=soldierDef(f,team),L=layers(h,t,0),[W,H]=f==1?SIZE.mount:SIZE.foot,grp=[['말',l=>l.horse],['몸·옷',l=>[0,5,10,11,12,13,15,20,44,48].includes(l.z)&&!l.horse],['갑옷',l=>[18,25,26,27,45,46].includes(l.z)&&!l.horse],['머리',l=>l.z>=30&&l.z<40&&!l.horse],['무기·방패',l=>[40,42,47].includes(l.z)||(l.z==46&&f==6)]];
