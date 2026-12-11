@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레이어 합성 도트 시안</title>
+<meta name="claude:search" content="삼국지풍 도트 장수 스프라이트를 파츠별 레이어로 그려 합성하는 기법의 시안 페이지. 관우·조운·여포를 기존 코드 도트와 나란히 비교하고, 장비 단계별 외형 변화와 레이어 분해도, 합성 효과 토글을 볼 수 있다. 레트로 SNES풍 픽셀 아트, 페이퍼돌 방식 캐릭터 조합.">
+<style>
+/* VOICE: 게임 개발 시안 보드, 짧고 담백하게
+   IDEA: 도트 작업대 — 파츠를 겹쳐 한 장수를 완성하는 과정
+   PICTURE: 큰 배율의 현재 vs 레이어 합성 장수, 움직이는 대기 동작
+   COLOUR and TYPE: 게임과 같은 짙은 청록 바탕 + 금색 포인트, Galmuri 대신 시스템 고딕
+   LAYOUT: 장수 탭 → 비교 → 장비 단계 → 분해도 → 합성 효과 토글 */
+:root{color-scheme:dark;--bg:#16232a;--pn:#1f3038;--ln:#3a5058;--ink:#f4e6cc;--sub:#b8c8cc;--gold:#f8d070}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px;color:var(--gold)}
+p{margin:4px 0;color:var(--sub);max-width:70ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.tabs button:focus-visible,label:focus-within{outline:3px solid #8ad0ff;outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.cell{background:linear-gradient(#6f9fd0 0 46%,#7aa858 46% 100%);border:2px solid #0b1216;border-radius:12px;padding:8px 6px 4px;text-align:center}
+.cell canvas{image-rendering:pixelated;display:block;margin:0 auto}
+.cell small{display:block;color:#fff;text-shadow:1px 1px #000;font-size:13px;margin-top:2px}
+.cell.big small{font-size:15px;font-weight:700}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+.cmp .cell{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px}
+.parts .cell{background:#24363e;}
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--pn);border:2px solid var(--ln);cursor:pointer}
+.toggles input{width:20px;height:20px;accent-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.notes div{background:var(--pn);border-radius:12px;padding:14px 16px}
+.notes b{color:var(--gold)}
+.notes ul{margin:6px 0 0;padding-left:18px;color:var(--sub)}
+@media(max-width:600px){.cmp .cell{min-height:220px}}
+</style></head><body>
+<div class="band">
+<h1>레이어 합성 도트: 적용 가능합니다</h1>
+<p>장수를 망토·다리·옷·갑옷·머리·투구·무기·말 같은 파츠 레이어로 따로 그리고, 합성할 때 음영·접촉 그림자·파츠 경계선·외곽선을 한 번에 입히는 방식입니다. 이미지 파일 없이 전부 Canvas 코드 도트이고, 캔버스 크기와 발밑 기준점은 지금 게임과 같습니다.</p>
+<div class="tabs" id="tabs"></div>
+
+<h2>현재 vs 레이어 합성 (철 단계, 대기 동작)</h2>
+<div class="cmp"><div class="cell big" id="cur"></div><div class="cell big" id="neo"></div></div>
+<p>현재 장수에 붙어 있는 S급 연출(등기·발밑 기운·반짝임)은 시안에 넣지 않았습니다. 이 연출도 레이어 하나로 그대로 얹을 수 있습니다.</p>
+
+<h2>장비 단계: 천 → 가죽 → 구리 → 철</h2>
+<div class="row" id="tiers"></div>
+<p>갑옷 레이어의 팔레트만 바꾸고(천·가죽·구리·장수 고유색), 단계가 오르면 장식 레이어(금장 가슴판, 큰 견갑, 투구, 마갑)를 추가합니다. 장수 고유 파츠(관우 두건·수염, 여포 자금관·꿩깃)는 단계와 무관하게 유지됩니다.</p>
+
+<h2>레이어 분해도</h2>
+<div class="row parts" id="parts"></div>
+
+<h2>합성 효과 켜고 끄기</h2>
+<div class="toggles" id="tg"></div>
+<div class="row" id="fx"></div>
+
+<h2>판단</h2>
+<div class="notes">
+<div><b>장점</b><ul><li>파츠 교체만으로 장비 단계·승급 외형 변화를 만들 수 있음</li><li>장수 수가 늘어도 몸·갑옷은 공유하고 고유 파츠(투구·수염·무기)만 추가</li><li>파츠마다 음영이 따로 계산돼 입체감이 커짐(로맨싱사가풍)</li><li>팔레트 교체로 적·아군 색, 등급 색 변형이 쉬움</li></ul></div>
+<div><b>주의할 점</b><ul><li>지금 장수는 약간 더 크고 굵어서, 같은 크기로 키우려면 머리·몸 파츠를 한 번 더 그려야 함</li><li>공격·걷기 동작은 파츠별 위치값을 프레임마다 정해야 함(이번 시안은 대기 4프레임만)</li><li>합성은 장수당 첫 로딩 때 1회만 하고 저장해 두면 전투 성능 영향 없음</li></ul></div>
+</div>
+</div>
+<script>window.OLV="D3"</script><script src="../src/roster.js"></script><script src="../src/herofx.js"></script><script src="../src/sprites.js"></script><script src="layered.js"></script>
+<script>{
+const HS=[['관우',2],['조운',5],['여포',1]],TN=['천','가죽','구리','철'];let cur='관우',fr=0;
+const opt={shade:1,contact:1,selout:1,outline:1},OPN={shade:'파츠별 자동 음영',contact:'접촉 그림자',selout:'파츠 경계선',outline:'외곽선'};
+const big=(c,z)=>{const d=document.createElement('canvas');d.width=c.width*z;d.height=c.height*z;d.style.width=d.width+'px';const g=d.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,d.width,d.height);return d};
+const Z=()=>innerWidth<600?3:5;
+function cell(c,label,z){const d=document.createElement('div');d.className='cell';d.appendChild(big(c,z));const s=document.createElement('small');s.textContent=label;d.appendChild(s);return d}
+function oldFrame(n,f,i){const s=heroSprite(f,n),a=s.a.idle[i%s.a.idle.length],c=document.createElement('canvas');c.width=a[2];c.height=a[3];c.getContext('2d').drawImage(s.v.h,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c}
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=HS.map(([n])=>`<button type="button" data-n="${n}" aria-pressed="${n==cur}">${n}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.n;for(const x of tabs.children)x.setAttribute('aria-pressed',x.dataset.n==cur);draw()});
+const tg=document.getElementById('tg');
+tg.innerHTML=Object.keys(OPN).map(k=>`<label><input type="checkbox" id="o-${k}" checked>${OPN[k]}</label>`).join('');
+tg.addEventListener('change',e=>{const k=e.target.id.slice(2);opt[k]=e.target.checked?1:0;drawFx()});
+function anim(){const f=HS.find(h=>h[0]==cur)[1],z=Z();
+ const a=document.getElementById('cur'),b=document.getElementById('neo');
+ a.replaceChildren(big(oldFrame(cur,f,fr),z));a.insertAdjacentHTML('beforeend','<small>현재</small>');
+ b.replaceChildren(big(LAYERED.render(cur,3,fr),z));b.insertAdjacentHTML('beforeend','<small>레이어 합성</small>')}
+function drawFx(){const el=document.getElementById('fx');el.replaceChildren(cell(LAYERED.render(cur,3,0,opt),'적용 결과',Z()),cell(LAYERED.render(cur,3,0,{shade:0,contact:0,selout:0,outline:0}),'모두 끔(원본 파츠)',Z()))}
+function draw(){const z=Z();
+ document.getElementById('tiers').replaceChildren(...TN.map((t,i)=>cell(LAYERED.render(cur,i,0),t,z>3?4:2)));
+ document.getElementById('parts').replaceChildren(...LAYERED.parts(cur,3).filter(p=>p[1]).map(([n,c])=>cell(c,n,z>3?3:2)));
+ drawFx();anim()}
+draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{fr=(fr+1)%4;anim()},260);
+addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,200)});
+}</script></body></html>

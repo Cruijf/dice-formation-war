@@ -1,0 +1,187 @@
+// layered.js — 레이어 합성 도트(파츠 스프라이트) 시안. 이미지 파일 없음, 전부 코드 도트.
+// 파츠(망토·다리·몸·갑옷·머리·두발·투구·무기·팔…)를 각자 레이어로 그린 뒤 z순서로 합성하고,
+// 합성 단계에서 ①파츠별 자동 음영 ②윗레이어가 아랫레이어에 드리우는 접촉 그림자 ③파츠 경계 셀아웃 ④외곽선(D3)을 일괄 처리.
+// 장비 단계(천→가죽→구리→철)는 갑옷 레이어의 팔레트 교체 + 장식 레이어 추가로 표현.
+(()=>{
+const RP={
+ skin:['#b87450','#e0a07a','#ffd0a4','#fff0d4'],red_face:['#7a2418','#b04030','#d86048','#f09078'],
+ cloth:['#9c9068','#cfc29a','#ece0bc','#fffadc'],leather:['#43240e','#744420','#a8683a','#d8a068'],
+ bronze:['#64380c','#a4601a','#d89a40','#fcd478'],iron:['#38425c','#667490','#a8b4cc','#f0f6ff'],
+ gold:['#7a4a08','#c88c18','#f4c838','#fff4a8'],wood:['#4a2a12','#7a4a22','#a8743c','#d0a060'],
+ blade:['#3a4258','#8a96b0','#d4dcec','#ffffff'],hair:['#140c14','#2a1c26','#46303c','#6c4c58'],
+ green:['#0e4424','#20783c','#3cb058','#9ce8a0'],jade:['#164030','#2a7050','#4aa078','#a0e0c0'],
+ white:['#7884a0','#b8c4d8','#e4ecf8','#ffffff'],blue:['#18306c','#2850a8','#4a80e0','#a8ccff'],
+ red:['#5c0c14','#a01c24','#e03c34','#ff9a80'],crimson:['#3c0810','#7a1420','#b8283a','#f07070'],
+ black:['#100c18','#262236','#423e58','#7a7894'],orange:['#7a3010','#d06020','#f89038','#ffd098'],
+ rhorse:['#4a0c08','#8a2014','#c43c22','#f07a48'],rhorse_d:['#2a0604','#5a140c','#8a2416','#b04a2c'],mane:['#1a0a0a','#3a1410','#5a2418','#8a3c28'],
+ pheas:['#4a2a0c','#9a6418','#e0b048','#fff0b0']};
+const INK='#1a1020',WHITE='#ffffff',BLUSH='#f08a7a';
+const OLC=[22,14,34];
+
+// ---------- 레이어 원본(파츠) ----------
+// pix: 문자 그리드. 0~3=레이어 램프, A~D=강조색(acc), Q~T=금, M~P=칼날, W~Z=나무, k=먹선, e=흰, r=볼터치, .=투명
+// mask: '#'=칠할 영역 → 파츠 단위 자동 음영(좌상단 광원)
+const HEAD=["...######...",".##########.","############","############","############","############","############",".##########.",".##########.","..########..","....####...."];
+const FACE=["............","............","............","............","......k..k..","......k..k..",".....r....r.","............","........k...","............","............"];
+const TORSO=[".#######.","#########","#########","#########","#########","#########","#########",".#######."];
+const CHEST=["##.....##","###...###","#########","#########","#########","#########"];
+const CHEST_PLATE=["....","....","..#.","..#."];
+const SKIRT=["###########","###########",".#########.",".##.###.##."];
+const TASSET=["####.####..","####.####..","###..###...",".#....#...."];
+const LEGS=["###.###.","###.###.","###.###."];
+const BOOTS=["0110.0110.","01220.01220"];
+const BELT=["111S11111"];
+const PAUL_F=[".##.","####","####",".##."];
+const PAUL_F2=["..##.",".####","#####","####.",".##.."];
+const ARM_F=["##","##","##","#."];
+const HAND=["21","32"];
+const CAPE=[".....####","....#####","....#####","...######","...######","..#######","..#######",".########",".########","#########","########.","##.##.#.."];
+
+// 장수별 머리 장식(신분 고유 파츠, 단계와 무관하게 유지)
+const HAIR_YOUNG=["....0000......","..00111100....",".0112221110...","011222222110..","0122223222210.","01121.21.21...","0111..........","011...........","011...........",".01...........",".00..........."];
+const HAIR_LONG=["....0000......","..00111100....",".0112221110...","011222222110..","0122223221110.","01121.1.......","0111..........","0111..........","0111..........","0111..........","011...........","011...........",".01..........."];
+const KW_HOOD=["....######....","..##########..",".############.","##############","###.........##","##............","##............","###...........","###...........",".##...........",".#............"];
+const KW_BEARD=["1......1.","12....21.","122...221",".1222221.",".1223221.","..12321..","..12221..","..1221...","...121...","...12....","...11....","....1...."];
+const ZY_HELM=["......QR......","....##QR##....","..##########..",".############.","##############","#############.","Q###.....###..","###...........","##............"];
+const ZY_CREST=["..AB..","..AB..",".ABC..",".ABC..","ABCD..","ABCD..","ABC...","AB....","A....."];
+const LB_CROWN=["..Q.RS.Q..",".QRRSTRRQ.","QRSSTTSSRQ","QRRRRRRRRQ"];
+const LB_FEATHER=["...........01","..........012","........0122.",".......0122..",".....00122...","....0122.....","...0122......","..012........",".012.........","012..........","01...........","0............"];
+const LB_BAND=["############","############"];
+
+// 꿩깃(여포 자금관): 베지어 곡선으로 생성한 2px 깃털 레이어
+function feather(L,a,c,b){const pts=new Map();for(let k=0;k<=60;k++){const t=k/60,x=Math.round((1-t)**2*a[0]+2*(1-t)*t*c[0]+t*t*b[0]),y=Math.round((1-t)**2*a[1]+2*(1-t)*t*c[1]+t*t*b[1]);
+ pts.set(x+','+y,t<.12?1:t>.9?3:2);pts.set(x+','+(y+1),t<.12?0:1);if(k%9==4)pts.set((x+1)+','+(y+1),0)}
+ let mx=1e9,my=1e9,Mx=-1e9,My=-1e9;for(const k of pts.keys()){const[x,y]=k.split(',').map(Number);mx=Math.min(mx,x);my=Math.min(my,y);Mx=Math.max(Mx,x);My=Math.max(My,y)}
+ const g=[];for(let y=my;y<=My;y++){let r='';for(let x=mx;x<=Mx;x++){const v=pts.get(x+','+y);r+=v===undefined?'.':v}g.push(r)}
+ L.push({z:3,o:[mx,my],pix:g,r:'pheas'})}
+// ---------- 무기 ----------
+function wpnGuandao(L,x,y){ // 청룡언월도: 자루(나무) + 초승달 칼날 + 금장식
+ L.push({z:40,o:[x,y-34],pix:[
+ "MN........",".MNO......","..NOP.....","..MNOP....","..MNOOP...","..MNOOOP..","M.MNOOOP..","MMMNOOOOP.","..MNOOOOP.","..MNNOOOP.","..MN.NOOP.","..MNR.NOP.","..ABQRSP..","..ABQR....",".QRSST....","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..YX......","..WX......","..QR......"]})}
+function wpnSpear(L,x,y){ // 용담창: 긴 창날 + 붉은 술
+ L.push({z:40,o:[x,y-28],pix:[
+ "...M......","..MNO.....","..MOP.....","..MOP.....","..NOP.....","..NOP.....",".QRST.....",".ABCB.....","ABBCBA....","ABA.BA....","A..YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...YX.....","...WX.....","...QR....."]})}
+function wpnHalberd(L,x,y){ // 방천화극: 창날 + 양쪽 초승달 날
+ L.push({z:40,o:[x,y-32],pix:[
+ "....M.....","...MNO....","...MOP....","...NOP....","MN.NOP.NM.","MNNOOPONP.","MNOOOOOOP.",".MNOOOONP.","..MNQRNP..","....QR....","...ABC....","..ABCB....","..AB.BA...","..A.YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....YX....","....WX....","....QR...."]})}
+
+// ---------- 말(레이어 분할: 먼쪽 다리/몸통/목/머리/가까운 다리/갈기/꼬리/마갑) ----------
+const H_BODY=["........############......","....##################....","..######################..",".########################.","##########################","##########################","##########################",".########################.","..######################..","....######.....######....."];
+const H_NECK=["....#####","...######","..#######","..#######",".#######.",".#######.","########.","#######..","#######..","######...","#####...."];
+const H_HEAD=[".#.#.......",".####......","#######....","#########..","##########.","###########",".##########","..####.####","...##...##."];
+const H_LEG=["####","####","###.","###.","##..","###.","###.","kkk."];
+const H_TAIL=["....000","..0111.",".0122..","0122...","012....","012....","01.....","01.....","0......"];
+const H_MANE=["....00","...011","..0121",".0121.","0121..","121...","21....","1....."];
+const H_EYE=["kk","k."];
+const H_BARD=["#########","#########","#########",".#######."];
+const H_BARD2=[".#####.","#######","#######","######."];
+
+// ---------- 장수 정의 ----------
+// tiers: 갑옷 램프 [천, 가죽, 구리, 철]  acc: 강조색  cloth: 옷·망토
+const HEROES={
+ '관우':{f:2,skin:'red_face',hair:'hair',cloth:'green',acc:'green',tiers:['cloth','leather','bronze','jade'],build:(L,t)=>{
+   L.push({z:32,o:[8,19],pix:HAIR_LONG,r:'hair'});
+   L.push({z:35,o:[8,18],mask:KW_HOOD,r:'green'});
+   L.push({z:36,o:[11,29],pix:KW_BEARD,r:'hair'});
+   wpnGuandao(L,20,40)}},
+ '조운':{f:5,skin:'skin',hair:'hair',cloth:'white',acc:'blue',tiers:['cloth','leather','bronze','white'],build:(L,t)=>{
+   L.push({z:32,o:[8,19],pix:HAIR_YOUNG,r:'hair'});
+   if(t>=2){L.push({z:35,o:[8,16],mask:ZY_HELM,r:t>=3?'white':'bronze'});if(t>=3)L.push({z:34,o:[6,9],pix:ZY_CREST,r:'blue'})}
+   else if(t==1)L.push({z:35,o:[8,18],mask:["...######...",".##########.","############","##........##"],r:'leather'});
+   else L.push({z:35,o:[8,22],mask:["##############","#............."],r:'blue'});
+   wpnSpear(L,19,40)}},
+ '여포':{f:1,skin:'skin',hair:'hair',cloth:'black',acc:'red',tiers:['cloth','leather','bronze','crimson'],build:(L,t)=>{
+   L.push({z:32,o:[8,19],pix:HAIR_YOUNG,r:'hair'});
+   L.push({z:35,o:[8,21],mask:LB_BAND,r:t>=2?'gold':'red'});
+   L.push({z:36,o:[9,17],pix:LB_CROWN,r:'gold'});
+   feather(L,[13,18],[15,2],[0,1]);feather(L,[16,18],[22,-2],[5,-3]);
+   wpnHalberd(L,19,40)}}};
+
+// ---------- 공통 몸(장비 단계 레이어) ----------
+function bodyLayers(L,h,t){const A=h.tiers[t];
+ L.push({z:0,o:[3,31],mask:CAPE,r:h.cloth,cape:1});
+ L.push({z:10,o:[11,42],mask:LEGS,r:'black'});
+ L.push({z:11,o:[11,45],pix:BOOTS,r:'leather'});
+ L.push({z:15,o:[9,39],mask:SKIRT,r:h.cloth});
+ if(t>=1)L.push({z:18,o:[9,39],mask:TASSET,r:A});
+ L.push({z:20,o:[10,31],mask:TORSO,r:h.cloth});
+ L.push({z:25,o:[10,32],mask:t==0?["##.....##","###...###"]:CHEST,r:A});
+ if(t>=2)L.push({z:26,o:[13,34],pix:["Q..Q",".RS.","QSTQ",".RS."],r:'gold'});
+ L.push({z:27,o:[10,38],pix:t>=2?["111QS1111"]:["111RS1111"],r:'leather'});
+ L.push({z:30,o:[9,21],mask:HEAD,r:h.skin});
+ L.push({z:31,o:[9,21],pix:FACE,r:h.skin,noSh:1});
+ if(t>=1)L.push({z:45,o:[17,32],mask:t>=3?PAUL_F2:PAUL_F,r:A});
+ if(t>=3)L.push({z:46,o:[18,32],pix:["QR","RS"],r:'gold'});
+ L.push({z:44,o:[19,34],mask:ARM_F,r:h.cloth});
+ L.push({z:48,o:[19,37],pix:HAND,r:h.skin})}
+
+// ---------- 합성 엔진 ----------
+function shadeMask(m){ // 파츠별 자동 음영: 광원(좌상) 쪽 거리 / 그림자 쪽 거리
+ const H=m.length,W=m[0].length,In=(x,y)=>y>=0&&y<H&&x>=0&&x<W&&m[y][x]=='#';
+ const out=[];for(let y=0;y<H;y++){out.push([]);for(let x=0;x<W;x++){if(!In(x,y)){out[y].push(-1);continue}
+  let dl=0;while(In(x-dl-1,y-dl-1)&&In(x-dl-1,y)&&In(x,y-dl-1))dl++;
+  let ds=0;while(In(x+ds+1,y+ds+1)&&In(x+ds+1,y)&&In(x,y+ds+1))ds++;
+  let dlh=0;while(In(x-dlh-1,y))dlh++;let dsh=0;while(In(x+dsh+1,y))dsh++;
+  let i;if(dl==0&&(!In(x,y-1)||!In(x-1,y)))i=3;else if(ds==0&&(!In(x+1,y)||!In(x,y+1)))i=0;else{const tt=(dl+dlh*.6)/(dl+ds+(dlh+dsh)*.6+.01);i=tt<.42?2:1}
+  out[y].push(i)}}return out}
+function resolve(ch,r,h){
+ if(ch>='0'&&ch<='3')return[r,+ch];
+ const g=(s,rp)=>s.includes(ch)?[rp,s.indexOf(ch)]:null;
+ return g('ABCD',RP[h.acc])||g('QRST',RP.gold)||g('MNOP',RP.blade)||g('WXYZ',RP.wood)||(ch=='k'?['INK',0]:ch=='e'?['WHITE',0]:ch=='r'?['BLUSH',0]:null)}
+
+function compose(L,W,H,h,opt){const N=W*H,buf=new Array(N).fill(null);
+ L.sort((a,b)=>a.z-b.z).forEach((ly,li)=>{const r=RP[ly.r]||RP.iron,[ox,oy]=ly.o;
+  const put=(x,y,v)=>{x+=ox;y+=oy;if(x<0||y<0||x>=W||y>=H)return;buf[y*W+x]={z:ly.z,li,R:v[0],i:v[1],noSh:ly.noSh}};
+  if(ly.mask){const s=opt.shade?shadeMask(ly.mask):null;ly.mask.forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]=='#')put(x,y,[r,s?s[y][x]:1])})}
+  else ly.pix.forEach((row,y)=>{for(let x=0;x<row.length;x++){if(row[x]=='.')continue;const v=resolve(row[x],r,h);if(v)put(x,y,v)}})});
+ const at=(x,y)=>x<0||y<0||x>=W||y>=H?null:buf[y*W+x];
+ if(opt.contact){const sh=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=at(x,y);if(!p||typeof p.R=='string'||p.noSh)continue;
+  const q=at(x-1,y-1),q2=at(x,y-1);if((q&&q.z>p.z&&q.li!==p.li)||(q2&&q2.z>p.z&&q2.li!==p.li))sh.push(p)}
+  sh.forEach(p=>p.i=Math.max(0,p.i-1))}
+ if(opt.selout){const so=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=at(x,y);if(!p||typeof p.R=='string'||p.noSh)continue;
+  for(const[dx,dy]of[[1,0],[0,1]]){const q=at(x+dx,y+dy);if(q&&q.z<p.z-1&&q.li!==p.li){so.push(p);break}}}
+  so.forEach(p=>p.i=0)}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),d=g.createImageData(W,H);
+ const hex=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+ for(let k=0;k<N;k++){const p=buf[k];if(!p)continue;const col=p.R=='INK'?INK:p.R=='WHITE'?WHITE:p.R=='BLUSH'?BLUSH:p.R[p.i];const v=hex(col);d.data.set([v[0],v[1],v[2],255],k*4)}
+ g.putImageData(d,0,0);if(opt.outline)ring(c);return c}
+function ring(c){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h),o=new Uint8ClampedArray(d.data),A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d.data[(y*w+x)*4+3]>40;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;
+  if(A(x,y)&&!A(x,y-1)&&d.data[i]+d.data[i+1]+d.data[i+2]>=200){o[i]=Math.min(255,d.data[i]*1.16+8);o[i+1]=Math.min(255,d.data[i+1]*1.16+8);o[i+2]=Math.min(255,d.data[i+2]*1.12+10)}
+  if(!A(x,y)&&(A(x-1,y)||A(x+1,y)||A(x,y-1)||A(x,y+1))){o[i]=OLC[0];o[i+1]=OLC[1];o[i+2]=OLC[2];o[i+3]=255}}
+ g.putImageData(new ImageData(o,w,h),0,0)}
+
+// 레이어 목록 생성(프레임 i: 대기 숨쉬기·망토 흔들림)
+function layers(name,t,i){const h=HEROES[name],L=[];bodyLayers(L,h,t);h.build(L,t);
+ const bob=[0,0,1,1][i%4],wave=[0,1,1,0][i%4];
+ for(const ly of L){if(ly.z>=15&&!(ly.r=='black'&&ly.z==10)&&ly.z!=11)ly.o=[ly.o[0],ly.o[1]+bob];if(ly.cape)ly.o=[ly.o[0]-wave,ly.o[1]+bob]}
+ // 칼날·투구 장식의 흔들림 방지: 무기는 손과 함께 bob(위에서 처리됨)
+ if(h.f==1)mount(L,h,t,i);return L}
+// 기병: 다리·치마 레이어를 앉은 다리로 교체하고 기수 전체를 말 위로 이동 + 말 레이어 추가
+function mount(L,h,t,i){const rm=L.filter(l=>l.z==10||l.z==11||l.z==15||l.z==18);rm.forEach(l=>L.splice(L.indexOf(l),1));
+ const dx=3,dy=-1;for(const l of L)l.o=[l.o[0]+dx,l.o[1]+dy+ (l.cape?-2:0)];
+ const n0=L.length;const A=h.tiers[t],ld=[[0,0,0,0],[0,1,0,1],[0,0,0,0],[1,0,1,0]][i%4],hb=[0,0,1,1][i%4];
+ L.push({z:-6,o:[11,49+ld[0]],mask:H_LEG,r:'rhorse_d'},{z:-6,o:[30,49+ld[1]],mask:H_LEG,r:'rhorse_d'});
+ L.push({z:-4,o:[0,41+hb],pix:H_TAIL,r:'mane'});
+ L.push({z:-3,o:[6,40+hb],mask:H_BODY,r:'rhorse'});
+ L.push({z:-2,o:[27,31+hb],mask:H_NECK,r:'rhorse'});
+ L.push({z:-1,o:[33,26+hb],mask:H_HEAD,r:'rhorse'});
+ L.push({z:0,o:[28,29+hb],pix:H_MANE,r:'mane'});
+ L.push({z:1,o:[37,30+hb],pix:H_EYE,r:'mane'});
+ L.push({z:2,o:[8,49+ld[2]],mask:H_LEG,r:'rhorse'},{z:2,o:[27,49+ld[3]],mask:H_LEG,r:'rhorse'});
+ if(t>=1)L.push({z:5,o:[14,40+hb],mask:H_BARD,r:t==1?'leather':h.acc});
+ if(t>=2)L.push({z:6,o:[35,28+hb],mask:["..##",".###","####","###."],r:A});
+ if(t>=3)L.push({z:7,o:[14,43+hb],pix:["Q.Q.Q.Q.Q"],r:'gold'});
+ L.push({z:12,o:[16,38+hb],mask:["####","####","###.","##.."],r:'black'});
+ L.push({z:13,o:[16,42+hb],pix:["0110","1220"],r:'leather'});
+ for(let k=n0;k<L.length;k++)if(L[k].z<12)L[k].horse=1;
+ // 기수도 말과 함께 들썩임
+ for(const l of L)if(l.z>=12||l.cape)l.o=[l.o[0],l.o[1]+hb]}
+
+const SIZE={foot:[40,50],mount:[52,62]};
+window.LAYERED={HEROES,RP,
+ render(name,t,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=HEROES[name],[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(name,t,i),W,H,h,o)},
+ // 분해도: 레이어를 그룹별로 따로 그림
+ parts(name,t){const h=HEROES[name],L=layers(name,t,0),[W,H]=h.f==1?SIZE.mount:SIZE.foot,grp=[['말',l=>l.horse],['망토',l=>l.cape&&!l.horse],['몸·옷',l=>[10,11,12,13,15,20,44,48].includes(l.z)&&!l.horse],['갑옷',l=>[18,25,26,27,45,46].includes(l.z)&&!l.horse],['머리',l=>(l.z>=30&&l.z<40||l.z==3)&&!l.horse],['무기',l=>l.z==40]];
+  return grp.filter(([nm,f])=>L.some(f)).map(([nm,f])=>[nm,compose(L.filter(f).map(l=>Object.assign({},l)),W,H,h,{shade:1,contact:0,selout:0,outline:1})])}};
+})();
