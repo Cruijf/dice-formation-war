@@ -265,14 +265,19 @@ const H2={
    L.push({z:3,o:[0,19],mask:["..###",".###.","###..","##...","##...","###..",".##..","..#..","..##.","...#."],r:'green'});
    L.push({z:47,o:[14,28],pix:[".11.11.","1222221","1222221","1223221",".12221.",".12321.",".12221.","..121..","..121..","..12...","...1..."],r:'hair'});
    L.push({z:40,o:[19,3],pix:["MN........",".MNO......","..NOP.....","..MNOP....","..MNOOP...","..MNOOOP..","M.MNOOOP..","MMMNOOOOP.","..MNOOOOP.","..MNNOOOP.","..MN.NOOP.","..MNR.NOP.","..ABQRSP..","..ABQR....",".QRSST....",...shaftN(26,"..YX......"),"..WX......","..QR......"]})}},
- '장비':{f:5,skin:'tan',cloth:'black',armor:'black',acc:'red',bl:'blade',note:'검은 갑옷·검은 얼굴·범 수염(사방으로 뻗친 수염)·뱀처럼 굽은 장팔사모',
-  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'black'});L.push({z:36,o:[6,19],pix:["Q..Q..Q..Q..Q..Q"],r:'gold'});L.push({z:34,o:[12,9],pix:["..A..",".ABA.",".ABC.","..B.."],r:'red'});
-   L.push({z:47,o:[11,28],pix:["1.11....11.1",".1122222211.","112222222211",".1222222221.","1.12222221.1","..1.1221.1..","....1..1...."],r:'hair'});
-   L.push({z:40,o:[18,6],pix:["....M....","....NO...","...MO....","...NO....","....NO...","....MO...","...MN....","...NO....","....NO...","..QRST...","...AB....","..ABBA...",...shaftN(27),"...WX...."]})}},
- '조운':{f:5,skin:'skin',cloth:'white',armor:'white',acc:'red',bl:'blade',note:'백포은갑(흰 전포·은빛 갑옷)·은 투구에 붉은 술·젊은 얼굴(수염 없음)·애각창',
-  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'white'});L.push({z:36,o:[6,19],pix:["Q..Q..Q..Q..Q..Q"],r:'gold'});
-   L.push({z:34,o:[10,6],pix:["...AB...","..ABCB..","..ABCD..",".ABCDC..",".ABCC...","..BCB...","...B...."],r:'red'});
-   L.push({z:40,o:[18,6],pix:["....M....","...MNO...","...MOP...","...MOP...","...NOP...","...NOP...","...NOP...","..QRST...","..ABCB...",".ABBCBA..",".ABA.BA..",".A.YX.A..",...shaftN(27),"...WX...."]})}},
+ '장비':{f:5,skin:'tan',cloth:'black',armor:'black',cape:'red',acc:'red',bl:'blade',note:'표두환안(표범 머리·고리눈)·범 수염·검은 갑옷에 붉은 망토·뱀처럼 굽은 장팔사모',
+  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'black'});L.push({z:36,o:[6,19],pix:["Q..Q..Q..Q..Q..Q"],r:'gold'});
+   L.push({z:36,o:[6,11],pix:["11..........11..","121........121..","1221......1221..",".QQ........QQ..."],r:'black'});
+   L.push({z:37,o:[11,15],pix:["..Q..Q..",".QRSSRQ.","QRSTTSRQ","..Q..Q.."],r:'gold'});
+   L.push({z:34,o:[11,8],pix:["..AB...",".ABCB..",".ABCDB.","ABCDCB.",".ABCC..","..BB..."],r:'red'});
+   L.push({z:37,o:[14,22],pix:["k....k",".kkkk."]});L.push({z:37,o:[14,24],pix:["e..e"]});
+   L.push({z:47,o:[10,28],pix:["1..11....11..1","11.11222211.11",".112222222211.","11222222222211",".122222222221.","1.1222222221.1","..1.122221.1..","....1.11.1...."],r:'hair'});
+   L.push({z:40,o:[18,2],pix:["....M....","....NO...","...MO....","...NO....","....NO...","....MO...","...MN....","...NO....","....NO...","...MO....","..QRST...","..ABCB...",".ABCDCBA.",".ABCBCBA.","..A.YXA..","....YX...",...shaftN(26),"...WX...."]})}},
+ '조운':{f:5,skin:'skin',cloth:'white',armor:'white',cape:'green',acc:'red',bl:'blade',note:'백포은갑(흰 전포·은빛 갑옷)·은 투구에 큰 붉은 술·촉 녹색 망토·젊은 얼굴·용 장식 애각창',
+  build(L){L.push(HAIR());L.push({z:35,o:[6,14],mask:HELM,r:'white'});L.push({z:36,o:[6,19],pix:["QRQRQRQRQRQRQRQR"],r:'gold'});
+   L.push({z:37,o:[11,13],pix:["...QQ...","..QRSQ..",".QRSTSQ.","QRS..SRQ"],r:'gold'});
+   L.push({z:34,o:[9,4],pix:["....AB...","...ABCB..","..ABCDCB.","..ABCDDB.",".ABCDDCB.",".ABCDCB..","..ABCCB..","..ABCB...","...BCB...","...BB....","....B...."],r:'red'});
+   L.push({z:40,o:[17,2],pix:[".....M....","....MNO...","....MOP...","...MNOP...","...MNOP...","....NOP...","....NOP...","....NOP...",".QQRSTQQ..","..QRSTQ...","...ABCB...","..ABCDCBA.",".ABCDDCBA.",".ABCB.BCA.",".AB.YX.BA.","..A.YX..A.","....YX....",...shaftN(24,"....YX...."),"....WX...."]})}},
  '유비':{f:3,skin:'skin',cloth:'robeY',robe:'robeY',armor:null,acc:'green',bl:'blade',note:'관(상투관)·누런 도포·큰 귀(정사: 귀가 어깨까지)·가는 수염·쌍고검(두 자루 검)',
   build(L){L.push(HAIR());L.push({z:36,o:[11,11],pix:["...00...","..0110..","..0120..","QRSSSSRQ","..0110..",".001100."],r:'black'});
    L.push({z:47,o:[14,28],pix:[".111.","1...1","..1..","..1.."],r:'hair'});L.push({z:33,o:[9,22],pix:["11","12","22","12","12","1."],r:'skin'});
