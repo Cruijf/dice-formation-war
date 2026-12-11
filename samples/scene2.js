@@ -36,6 +36,7 @@ const css=c=>'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
 window.OSC=+(new URLSearchParams(location.search).get("osc"))||1.5;
 window.mkScene2=function(W,H,d,seed,scn){
  const O=OV[SCN[scn]]||null,T=Object.assign({},TH[O?O.base:(d-1)%3],O||{});
+ if(window.PAL2){const k=SCN[scn]||'',bi=O?O.base:(d-1)%3,P=PAL2[k]||PAL2['b'+bi];if(P)Object.assign(T,P)}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;let g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  let s=seed*977+13;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},S=seed|0;
  const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ri(x),ri(y),w,h)};
