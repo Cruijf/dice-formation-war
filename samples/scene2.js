@@ -48,7 +48,8 @@ window.mkScene2=function(W,H,d,seed,scn){
  const hazeC=mixc(sky[sky.length-2],sky[sky.length-1],.5);
  const night=(O?O.base:(d-1)%3)==2;
  // ================= 하늘 =================
- const bh=HZ/sky.length;for(let i=0;i<sky.length;i++){px(0,i*bh,W,Math.ceil(bh)+1,css(sky[i]));if(i>0){const a=css(sky[i-1]),yy=ri(i*bh);for(let x=0;x<W;x++){if(((x+yy)&1)==0)px(x,yy,1,1,a);if(x%4==0)px(x,yy+1,2,1,a);if(x%4==2)px(x,yy-1,2,1,css(sky[i]))}}}
+ // [부드러운 하늘] 7단 띠 대신 줄마다 색을 보간하고 4×4 디더로 이어 붙여 경계가 보이지 않게
+ for(let y=0;y<=HZ+1;y++){const f=clamp(y/HZ,0,1)*(sky.length-1),k=Math.min(sky.length-2,Math.floor(f)),u=f-k;for(let x=0;x<W;x++){const v=u*3,lo=Math.floor(v),fr=v-lo,a=mixc(sky[k],sky[k+1],lo/3),b=mixc(sky[k],sky[k+1],Math.min(1,(lo+1)/3));px(x,y,1,1,css(bay(x,y)<fr?b:a))}}
  if(T.stars!==0&&night){for(let i=0;i<150;i++){const x=R()*W,y=R()*HZ*.8,k=R();px(x,y,1,1,k<.7?'#c8d0f0':'#fff');if(k>.93){px(x-1,y,3,1,'#fff');px(x,y-1,1,3,'#fff')}}}
  // 해/달 + 후광
  if(T.sun){const[sx,sy,sc]=T.sun,X=ri(W*sx),Y=ri(HZ*(sy>.5?sy:sy*1.6));const rad=night?7:(sy>.5?13:9);

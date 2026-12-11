@@ -39,7 +39,7 @@ p{margin:4px 0;color:var(--sub);max-width:70ch}
 </style></head><body>
 <div class="band">
 <h1>전장 개선 시안</h1>
-<p>3차: 전투가 주인공이라는 원칙에 맞춰 기존 팔레트와 색 보정을 그대로 두고, 바닥 디테일만 은은하게 더했습니다. 모든 추가 요소는 새 색을 쓰지 않고 그 자리 바닥색의 밝기만 10~18% 바꾸며 윤곽선이 없어서 병사보다 튀지 않습니다. 흙길에는 작은 자갈·발자국·마른 균열을, 풀밭에는 같은 계열의 잔풀 결을, 양 끝에는 바닥색에 녹아드는 부러진 화살·창대를 넣었고, 병사 발밑에는 옅은 그림자를 깔았습니다. 빛줄기·구름 그림자·어두운 전경·새 팔레트는 뺐습니다. 비교를 공정하게 하려고 양쪽 모두 현재 게임 병사를 세웠습니다.</p>
+<p>4차: 하늘의 색 띠를 없앴습니다. 7단으로 끊어 칠하던 하늘을 줄마다 색을 섞어 4×4 디더로 이어 붙였고, 색 보정의 색 수를 40색에서 96색으로 늘려 중간색이 살아남게 했습니다. 팔레트와 톤은 그대로입니다. 전투가 주인공이라는 원칙에 맞춰 기존 팔레트와 색 보정을 그대로 두고, 바닥 디테일만 은은하게 더했습니다. 모든 추가 요소는 새 색을 쓰지 않고 그 자리 바닥색의 밝기만 10~18% 바꾸며 윤곽선이 없어서 병사보다 튀지 않습니다. 흙길에는 작은 자갈·발자국·마른 균열을, 풀밭에는 같은 계열의 잔풀 결을, 양 끝에는 바닥색에 녹아드는 부러진 화살·창대를 넣었고, 병사 발밑에는 옅은 그림자를 깔았습니다. 빛줄기·구름 그림자·어두운 전경·새 팔레트는 뺐습니다. 비교를 공정하게 하려고 양쪽 모두 현재 게임 병사를 세웠습니다.</p>
 <div class="tabs" id="stg"></div>
 <div class="toggles" id="tg" hidden></div>
 <div class="cap">현재</div><canvas class="fld" id="a"></canvas>
@@ -50,7 +50,7 @@ p{margin:4px 0;color:var(--sub);max-width:70ch}
 <div><b>조절 가능</b><ul><li>디테일 밀도(지금은 낮음)</li><li>병사 발밑 그림자 진하기</li><li>본편 반영은 확인해 주시면 진행합니다</li></ul></div>
 </div>
 </div>
-<script>window.OLV="D3"</script><script src="../src/theme.js"></script><script src="../src/sprites.js"></script><script src="../src/scene.js"></script><script src="../src/look.js"></script><script src="scene2.js"></script><script src="fielddetail.js"></script><script src="layered.js"></script>
+<script>window.OLV="D3"</script><script src="../src/theme.js"></script><script src="../src/sprites.js"></script><script src="../src/scene.js"></script><script src="../src/look.js"></script><script src="look_smooth.js"></script><script src="scene2.js"></script><script src="fielddetail.js"></script><script src="layered.js"></script>
 <script>{
 const W=596,H=356,PX=[228,148,68],EX=[368,448,528],LY=[188,248,308],MAT=['cloth','leather','bronze','iron'];
 const ST=[['광종 전투','yel',1],['호뢰관','gate2',2],['하비 전투','river',2],['적벽대전','chibi',3],['야영지 밤','camp',3]];
@@ -63,7 +63,7 @@ stg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 const ca=document.getElementById('a'),cb=document.getElementById('b');for(const c of[ca,cb]){c.width=W;c.height=H}
 let BG=[null,null];const OLD={};const oldS=t=>OLD[t]||(OLD[t]=buildSprites(MAT[t]));
 const NEW={};function newF(f,team,t,i){const k=f+team+t+i;return NEW[k]||(NEW[k]=LAYERED.shrink(LAYERED.soldier(f,team,t,i),.75))}
-function build(){const[n,sc,d]=ST[si];const o=THM.on;THM.on=false;BG[0]=lookBg(THM.soften(mkScene(W,H,d,7,sc)));BG[1]=fieldDetail(lookBg(THM.soften(mkScene2(W,H,d,7,sc))),si+3);THM.on=o;mkFx()}
+function build(){const[n,sc,d]=ST[si];const o=THM.on;THM.on=false;BG[0]=lookBg(THM.soften(mkScene(W,H,d,7,sc)));BG[1]=fieldDetail(lookBgS(THM.soften(mkScene2(W,H,d,7,sc))),si+3);THM.on=o;mkFx()}
 // 효과용 미리 만든 도트 패턴
 let CS,LS;function mkFx(){CS=document.createElement('canvas');CS.width=220;CS.height=70;const g=CS.getContext('2d');
  const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0;y<70;y++)for(let x=0;x<220;x++){const d=((x-110)/110)**2+((y-35)/35)**2;if(d<1&&B[(y&3)*4+(x&3)]/16<(1-d)*.9){g.fillStyle='rgba(8,14,30,.28)';g.fillRect(x,y,1,1)}}
