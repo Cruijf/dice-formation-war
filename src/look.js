@@ -1,7 +1,7 @@
 // look.js — 시안용 룩 통일 후처리(?look=A|B|C). 기본은 꺼짐. 배경·병사에 같은 색 보정(그레이드)을 적용한다.
 (()=>{
 const m=/[?&]look=([0ABCD])/.exec(location.search);const L=m?(m[1]=='0'?null:m[1]):'B';window.LOOK=L;if(!L)return;
-const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:40,mode:1},C:{ds:.66,tn:.38,q:26,mode:1},D:{ds:.82,tn:.22,q:40,mode:1,ol:1}}[L];
+const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:96,mode:1},C:{ds:.66,tn:.38,q:26,mode:1},D:{ds:.82,tn:.22,q:96,mode:1,ol:1}}[L];
 const SH=[28,26,44],HI=[255,236,200]; // 공통 그림자(남보라)·하이라이트(따뜻한 크림)
 const clamp=v=>v<0?0:v>255?255:v;
 function grade(d,p){for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;let r=d[i],g=d[i+1],b=d[i+2];const l=(r*.3+g*.59+b*.11);

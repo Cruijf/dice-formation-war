@@ -548,7 +548,8 @@ window.mkScene=function(W,H,d,seed,scn){
  const hazeC=mixc(sky[sky.length-2],sky[sky.length-1],.5);
  const night=(O?O.base:(d-1)%3)==2;
  // ================= 하늘 =================
- const bh=HZ/sky.length;for(let i=0;i<sky.length;i++){px(0,i*bh,W,Math.ceil(bh)+1,css(sky[i]));if(i>0){const a=css(sky[i-1]),yy=ri(i*bh);for(let x=0;x<W;x++){if(((x+yy)&1)==0)px(x,yy,1,1,a);if(x%4==0)px(x,yy+1,2,1,a);if(x%4==2)px(x,yy-1,2,1,css(sky[i]))}}}
+ // [부드러운 하늘] 7단 띠 대신 줄마다 색을 보간하고 4×4 디더로 이어 붙여 경계가 보이지 않게
+ for(let y=0;y<=HZ+1;y++){const f=clamp(y/HZ,0,1)*(sky.length-1),k=Math.min(sky.length-2,Math.floor(f)),u=f-k;for(let x=0;x<W;x++){const v=u*3,lo=Math.floor(v),fr=v-lo,a=mixc(sky[k],sky[k+1],lo/3),b=mixc(sky[k],sky[k+1],Math.min(1,(lo+1)/3));px(x,y,1,1,css(bay(x,y)<fr?b:a))}}
  if(T.stars!==0&&night){for(let i=0;i<150;i++){const x=R()*W,y=R()*HZ*.8,k=R();px(x,y,1,1,k<.7?'#c8d0f0':'#fff');if(k>.93){px(x-1,y,3,1,'#fff');px(x,y-1,1,3,'#fff')}}}
  // 해/달 + 후광
  if(T.sun){const[sx,sy,sc]=T.sun,X=ri(W*sx),Y=ri(HZ*(sy>.5?sy:sy*1.6));const rad=night?7:(sy>.5?13:9);
@@ -580,24 +581,25 @@ window.mkScene=function(W,H,d,seed,scn){
  // 원경 소나무 점묘
  for(let i=0;i<70;i++){const x=R()*W,y=HZ-2+R()*7,k=R();const c=TR[k<.5?0:1];px(x,y-3,1,1,css(mixc(c,hazeCol,.1)));px(x-1,y-2,3,1,css(c));px(x-1,y-1,3,1,css(c));px(x,y,1,1,css(TR[0]))}
  // ================= 지면: 노이즈·디더 ·가장자리 =================
- const G0=HZ-2,gh=H-G0,id=g.createImageData(W,gh),pd=id.data,mask=new Uint8Array(W*gh);
+ const G0=HZ-2,gh=H-G0,id=g.createImageData(W,gh),pd=id.data,mask=new Uint8Array(W*gh),DV=new Float32Array(W*gh);
  const fog=mixc(hazeC,GR[2],.45),litCol=night?[.62,.68,.9]:[1,1,1];
  for(let y=G0;y<H;y++){const t=clamp((y-HZ)/(H-HZ),0,1);
   for(let x=0;x<W;x++){const cxw=1-clamp(Math.abs(x/W-.5)*1.45,0,1),n1=fbm(x/85,y/50,S+11,3),b=bay(x,y);
    let dv=.26+.68*cxw*clamp(t*2.2,0,1)+(n1-.5)*.7;if(t<.1)dv-=.5;
-   const isD=dv>.52+(b-.5)*.2;mask[(y-G0)*W+x]=isD?1:0}}
+   const isD=dv>.52;mask[(y-G0)*W+x]=isD?1:0;DV[(y-G0)*W+x]=dv}}
  for(let y=G0;y<H;y++){const t=clamp((y-HZ)/(H-HZ),0,1);
   for(let x=0;x<W;x++){const m=(y-G0)*W+x,isD=mask[m];
    const n2=fbm(x/12,y/7,S+23,2),n3=hash(x,y,S+5),b=bay(x,y);
    let rp=isD?DT:GR,v=n2*.9+(b-.5)*.17+.07;const lg=fbm(x/90,y/45,S+41,2);if(lg<.36)v-=.22;else if(lg>.68)v+=.14;
    if(t>.9)v-=.12;
    let ci=clamp(Math.floor(v*4),0,3),c=rp[ci];
-   if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(nb)c=mixc(DT[0],[40,24,12],.5)
+   if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(0)c=c
     else if(n3<.012)c=DT[3];else if(n3>.992)c=mixc(DT[0],[0,0,0],.25);
     else if(Math.abs(fbm(x/14,y/9,S+77,2)-.5)<.012)c=mixc(c,[0,0,0],.28)}
-   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(nbD)c=mixc(GR[1],GR[2],.2);
+   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(0);
     else if(n3<.05)c=GR[3];else if(n3>.97)c=GR[0]}
-   if(t<.34){const k=(1-t/.34)*.6;if(b<k)c=mixc(c,fog,.5)}
+   {let dd=9;for(let r=1;r<=3&&dd>8;r++)for(let k=-r;k<=r;k++){const pts=[[x+k,y-r],[x+k,y+r],[x-r,y+k],[x+r,y+k]];for(const[qx,qy]of pts){if(qx<0||qx>=W||qy<G0||qy>=H)continue;if(mask[(qy-G0)*W+qx]!=isD){dd=r;break}}if(dd<9)break}if(dd<9){if(isD)c=mixc(c,mixc(DT[0],[40,24,12],.3),.5*(1-(dd-1)/3));else if(dd==1)c=mixc(c,DT[1],.3)}} // 풀↔흙 경계 4px 안에서만 섞음(띠 없이, 길 윤곽은 유지) // 풀↔흙 경계를 띠 없이 섞음
+   if(t<.34){const k=(1-t/.34)*.6;c=mixc(c,fog,.5*k)}
    const o=((y-G0)*W+x)*4;pd[o]=c[0];pd[o+1]=c[1];pd[o+2]=c[2];pd[o+3]=255}}
  g.putImageData(id,0,G0);
  // ----- 지면 장식(그림자 있는 도트 소품) -----
@@ -681,6 +683,28 @@ window.mkScene=function(W,H,d,seed,scn){
  if(T.tint){g.fillStyle=T.tint;g.fillRect(0,0,W,H)}
  return cv};
 })();
+
+</script>
+<script>
+// fielddetail.js — 색 보정(LOOK B)이 끝난 배경 위에 '그 자리 바닥색'을 기준으로 밝기만 ±10~18% 바꾼 은은한 디테일을 얹는다.
+// 새 색을 쓰지 않으므로 팔레트·톤이 그대로 유지되고, 윤곽선이 없어 병사보다 튀지 않는다.
+window.fieldDetail=function(cv,seed){const W=cv.width,H=cv.height,g=cv.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data;
+ let s=(seed*7919+17)>>>0;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+ const HZ=Math.round(H*.37),GY=HZ+12,at=(x,y)=>(y*W+x)*4;
+ const kind=(x,y)=>{const i=at(x,y),r=d[i],gg=d[i+1],b=d[i+2];return gg>r*1.02?'g':'d'}; // 풀/흙 판별(초록 우세)
+ const tone=(x,y,k)=>{if(x<0||y<0||x>=W||y>=H)return;const i=at(x,y);d[i]=Math.min(255,d[i]*k);d[i+1]=Math.min(255,d[i+1]*k);d[i+2]=Math.min(255,d[i+2]*k)};
+ const cx0=W*.2,cx1=W*.8;
+ for(let n=0;n<900;n++){const x=R()*W|0,y=GY+(R()*(H-GY-4)|0),k=kind(x,y),edge=x<cx0||x>cx1,r=R();
+  if(k=='d'){ // 흙: 자갈 2×2(윗면 밝게/아랫면 어둡게), 발자국 한 쌍, 마른 금
+   if(r<.45){tone(x,y,1.14);tone(x+1,y,1.14);tone(x,y+1,.84);tone(x+1,y+1,.84)}
+   else if(r<.75){for(const[dx,dy]of[[0,0],[1,0],[4,1],[5,1]])tone(x+dx,y+dy,.88)}
+   else{let px=x,py=y;for(let j=0;j<6;j++){tone(px,py,.86);px++;if(R()<.4)py++}}}
+  else{ // 풀: 같은 색의 결 2px(위 밝게), 밑동 살짝 어둡게
+   if(r<.7){tone(x,y,1.12);tone(x,y+1,1.06);tone(x+1,y+2,.88)}
+   else{tone(x,y,1.1);tone(x+1,y-1,1.1);tone(x+2,y,1.1);tone(x,y+1,.9);tone(x+2,y+1,.9)}}
+  // 양 끝: 부러진 화살·창대(바닥보다 조금 어두운 막대 + 밝은 끝)
+  if(edge&&n%40==0){const dx=R()<.5?.4:-.4,len=5+(R()*3|0);for(let j=0;j<len;j++){tone(Math.round(x+j*dx),y-j,.72);tone(Math.round(x+j*dx)+1,y-j,.85)}tone(Math.round(x+len*dx),y-len,1.25)}}
+ g.putImageData(im,0,0);return cv};
 
 </script>
 <script>
@@ -1621,7 +1645,7 @@ function eBuyRolls(){if(!endless||endless.rolls>=6)return;if(!eFresh()){sfx('tic
 function eBuyHero(nm){if(!endless||phase!='prep'||seq)return;const h=heroByName(nm);if(!h)return;const c=h.tier=='S'?6:3;if(usedH.has(nm)||army.some(a=>a.hero&&a.hero.name==nm)){sfx('tick',2);return}if(endless.hb>=3){sfx('tick',2);lastLog='장수는 최대 3명까지 구매할 수 있습니다.';renderUI();return}if(endless.left<c){sfx('tick',2);lastLog='사용 가능 공훈이 부족합니다.';renderUI();return}endless.left-=c;endless.hb++;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier}});sfx('reveal');lastLog=nm+' 장수를 구매했습니다.';renderUI()}
 // ===== 스테이지 =====
 function startStage(){if(typeof autoRoll!='undefined')autoRoll=false;
- const S0_=endless?ESTAGE:STAGES[Math.min(save.stage,STAGES.length-1)];{const S0=S0_,D=endless?endless.dice:save.dice;st=Object.assign({},S0,{d:D,r:endless?endless.rolls:RBASE+(save.rnd||0)})}{const o_=THM.on;THM.on=false;bg=(window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc)));THM.on=o_}st.tc=endless?'rush':(TCT[save.stage]||tacticOf(st));tutDemo=null;if(!endless&&typeof tutForce!='undefined'&&!tutForce&&(save.tutP|0)==2&&save.stage==2&&heroByName('관우')){tutDemo={realD:st.d};st.d=3;st.gu=(st.gu||[]).filter(n=>n!='관우')} // 3스테이지 안내: 첫 라운드는 트리플로 관우 등장
+ const S0_=endless?ESTAGE:STAGES[Math.min(save.stage,STAGES.length-1)];{const S0=S0_,D=endless?endless.dice:save.dice;st=Object.assign({},S0,{d:D,r:endless?endless.rolls:RBASE+(save.rnd||0)})}{const o_=THM.on;THM.on=false;bg=(window.fieldDetail||(c=>c))((window.lookBg||(c=>c))(THM.soften(mkScene(W,H,S0_.d,save.stage+3,st.sc))),save.stage+3);THM.on=o_}st.tc=endless?'rush':(TCT[save.stage]||tacticOf(st));tutDemo=null;if(!endless&&typeof tutForce!='undefined'&&!tutForce&&(save.tutP|0)==2&&save.stage==2&&heroByName('관우')){tutDemo={realD:st.d};st.d=3;st.gu=(st.gu||[]).filter(n=>n!='관우')} // 3스테이지 안내: 첫 라운드는 트리플로 관우 등장
  usedH=new Set((st.h||[]).map(x=>x[3]));mode='roll';rrLeft=st.d>=2?1+relicMods().rr+(endless?0:save.rr||0):0;rd=newRd();rdLog=[];
  army=[];rollsLeft=st.r;phase='prep';sel=-1;parts=[];projs=[];seq=null;banner=null;result=null;squads=[];heroFx=[];pendingFx=[];tparts=[];
  for(const nm of st.gu||[]){const h=heroByName(nm);if(!h)continue;usedH.add(nm);placeNew({f:h.f,n:1,hero:{name:h.name,w:h.w,sk:h.sk,val:h.val,desc:h.desc,tier:h.tier,guest:true}})}pendingFx=[];
@@ -2480,7 +2504,7 @@ function drawPromo0(M,dt){M.t+=dt;const t=M.t,cx=CX,cy=Math.round(VH*.5),S0=spTi
 // look.js — 시안용 룩 통일 후처리(?look=A|B|C). 기본은 꺼짐. 배경·병사에 같은 색 보정(그레이드)을 적용한다.
 (()=>{
 const m=/[?&]look=([0ABCD])/.exec(location.search);const L=m?(m[1]=='0'?null:m[1]):'B';window.LOOK=L;if(!L)return;
-const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:40,mode:1},C:{ds:.66,tn:.38,q:26,mode:1},D:{ds:.82,tn:.22,q:40,mode:1,ol:1}}[L];
+const P={A:{ds:.82,tn:.22,q:0,mode:0},B:{ds:.82,tn:.22,q:96,mode:1},C:{ds:.66,tn:.38,q:26,mode:1},D:{ds:.82,tn:.22,q:96,mode:1,ol:1}}[L];
 const SH=[28,26,44],HI=[255,236,200]; // 공통 그림자(남보라)·하이라이트(따뜻한 크림)
 const clamp=v=>v<0?0:v>255?255:v;
 function grade(d,p){for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;let r=d[i],g=d[i+1],b=d[i+2];const l=(r*.3+g*.59+b*.11);
