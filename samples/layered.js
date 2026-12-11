@@ -119,13 +119,13 @@ function bodyLayers(L,h,t){const A=h.tiers[t];
  L.push({z:48,o:[19,37],pix:HAND,r:h.skin})}
 
 // ---------- 합성 엔진 ----------
-function shadeMask(m){ // 파츠별 자동 음영: 광원(좌상) 쪽 거리 / 그림자 쪽 거리
+function shadeMask(m,flat){ // 파츠별 자동 음영: 광원(좌상) 쪽 거리 / 그림자 쪽 거리
  const H=m.length,W=m[0].length,In=(x,y)=>y>=0&&y<H&&x>=0&&x<W&&m[y][x]=='#';
  const out=[];for(let y=0;y<H;y++){out.push([]);for(let x=0;x<W;x++){if(!In(x,y)){out[y].push(-1);continue}
   let dl=0;while(In(x-dl-1,y-dl-1)&&In(x-dl-1,y)&&In(x,y-dl-1))dl++;
   let ds=0;while(In(x+ds+1,y+ds+1)&&In(x+ds+1,y)&&In(x,y+ds+1))ds++;
   let dlh=0;while(In(x-dlh-1,y))dlh++;let dsh=0;while(In(x+dsh+1,y))dsh++;
-  let i;if(dl==0&&(!In(x,y-1)||!In(x-1,y)))i=3;else if(ds==0&&(!In(x+1,y)||!In(x,y+1)))i=0;else{const tt=(dl+dlh*.6)/(dl+ds+(dlh+dsh)*.6+.01);i=tt<.42?2:1}
+  let i;if(flat){out[y].push(ds==0&&(!In(x+1,y)||!In(x,y+1))?1:2);continue}if(dl==0&&(!In(x,y-1)||!In(x-1,y)))i=3;else if(ds==0&&(!In(x+1,y)||!In(x,y+1)))i=0;else{const tt=(dl+dlh*.6)/(dl+ds+(dlh+dsh)*.6+.01);i=tt<.42?2:1}
   out[y].push(i)}}return out}
 function resolve(ch,r,h){
  if(ch>='0'&&ch<='3')return[r,+ch];
@@ -135,7 +135,7 @@ function resolve(ch,r,h){
 function compose(L,W,H,h,opt){const N=W*H,buf=new Array(N).fill(null);
  L.sort((a,b)=>a.z-b.z).forEach((ly,li)=>{const r=RP[ly.r]||RP.iron,[ox,oy]=ly.o;
   const put=(x,y,v)=>{x+=ox;y+=oy;if(x<0||y<0||x>=W||y>=H)return;buf[y*W+x]={z:ly.z,li,R:v[0],i:v[1],noSh:ly.noSh}};
-  if(ly.mask){const s=opt.shade?shadeMask(ly.mask):null;ly.mask.forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]=='#')put(x,y,[r,s?s[y][x]:1])})}
+  if(ly.mask){const s=opt.shade?shadeMask(ly.mask,ly.flat):null;ly.mask.forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]=='#')put(x,y,[r,s?s[y][x]:1])})}
   else ly.pix.forEach((row,y)=>{for(let x=0;x<row.length;x++){if(row[x]=='.')continue;const v=resolve(row[x],r,h);if(v)put(x,y,v)}})});
  const at=(x,y)=>x<0||y<0||x>=W||y>=H?null:buf[y*W+x];
  if(opt.contact){const sh=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=at(x,y);if(!p||typeof p.R=='string'||p.noSh)continue;
@@ -186,8 +186,8 @@ function mount(L,h,t,i){const rm=L.filter(l=>l.z==10||l.z==11||l.z==15||l.z==18)
 const MAT=['cloth','leather','bronze','iron'],BL=['dull','blade','bronze','blade'];
 const SB={
  head:["....######....","..##########..",".############.","##############","##############","##############","##############","##############","##############",".############.",".############.","..##########..","....######...."],
- face:["..............","..............","..............","..............","..............","..............","........k..k..","........k..k..","..............",".......r....r.","..........k...","..............",".............."],
- hair:[".....00000......","...0011111100...","..011222221110..",".01122222222110.",".0122232222221..",".01222.12.12.1..",".0121...........",".011............",".011............","..01............"],
+ face:["..............","..............","..............","..............","..............","..............","........k..k..","........k..k..","........k..k..","..............","..............","..............",".............."],
+ hair:[".....00000......","...0011111100...","..011222221110..",".01122222222110.",".01222.1.21.21..",".0121...........",".011............",".011............","..01............"],
  torso:[".##########.","############","############","############","############","############","############","############",".##########."],
  chest:["###......###","####....####","############","############","############","############"],
  skirt:["##############","##############",".############.",".###.####.###."],
@@ -205,7 +205,7 @@ function sbBody(L,h,t){const A=MAT[t];
  if(t>=1)L.push({z:25,o:[8,30],mask:SB.chest,r:A});
  if(t>=2)L.push({z:26,o:[12,32],pix:["Q..Q",".RS.","QSTQ",".RS."],r:'gold'});
  L.push({z:27,o:[8,37],pix:[t>=2?"1111QS111111":"1111RS111111"],r:'leather'});
- L.push({z:30,o:[7,18],mask:SB.head,r:h.skin});
+ L.push({z:30,o:[7,18],mask:SB.head,r:h.skin,flat:1});
  L.push({z:31,o:[7,18],pix:SB.face,r:h.skin,noSh:1});
  if(t>=1)L.push({z:45,o:[16,29],mask:t>=3?SB.paul2:SB.paul,r:A});
  if(t>=3)L.push({z:46,o:[18,29],pix:["QR","RS"],r:'gold'});
