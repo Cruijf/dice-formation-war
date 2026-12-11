@@ -815,7 +815,7 @@ function heroDef2(name){const d=H2[name];return Object.assign({sb:1,body:hBody,t
 
 // ---------- 전체 장수 생성기(등급별 디테일 차등) ----------
 // S=고유 파츠·금장·망토·깃장식, A=진영색 갑옷·술 장식, B=천·가죽 간소 복장. 손으로 그린 9명(H2)·여포(1차)는 그대로 사용.
-Object.assign(RP,{gray:['#3a3640','#6a6670','#a09ca8','#d8d4dc'],ochre:['#5a3c08','#9a6c14','#d0a030','#f4dc80'],bhorse:['#141018','#2c2430','#4a3e4c','#766a78'],bhorse_d:['#0a080c','#1c1620','#2e2632','#4a3e4e'],
+Object.assign(RP,{hairB:['#2a1608','#4a2a12','#6a4020','#8a5a30'],hairG:['#1a1a22','#30303c','#4a4a58','#6a6a7a'],skinD:['#9a5c3c','#c88660','#e8b088','#f8d4b0'],gray:['#3a3640','#6a6670','#a09ca8','#d8d4dc'],ochre:['#5a3c08','#9a6c14','#d0a030','#f4dc80'],bhorse:['#141018','#2c2430','#4a3e4c','#766a78'],bhorse_d:['#0a080c','#1c1620','#2e2632','#4a3e4e'],
  vine:['#3a3010','#6a5a20','#9a8838','#c8b868'],fem:['#c08060','#e8b090','#ffd8bc','#fff4e8']});
 const FAC={W:['blue','iron','위'],S:['green','iron','촉'],O:['red','bronze','오'],Y:['ochre','bronze','원소'],D:['purple','black','군웅'],H:['crimson','iron','한'],C:['orange','iron','반동탁 연합'],N:['orange','leather','남만']};
 const CIVIL=new Set('방통 법정 곽가 가후 사마의 순욱 순유 정욱 서서 진궁 허유 저수 전풍 곽도 노숙 장소 제갈근 마량 장완 비의 손건 간옹 미축 이유 우번 감택 고옹 보즐 육적 여범 마속 황권 등지 유표 유장 도겸 원술 장각 장보 장량 제갈각 동윤 위관'.split(' '));
@@ -905,9 +905,11 @@ const WPN={
 function heroSpec(n){const H=(typeof HLIST!='undefined'?HLIST:[]).concat(typeof XLIST!='undefined'?XLIST:[]).find(x=>x.name==n)||{name:n,f:3,tier:'B',tags:'D'};
  const s=Object.assign({},SPEC[n]||{}),g=H.tier,fk=H.tags.slice(-1),F=FAC[fk]||FAC.D,civ=CIVIL.has(n),fem=s.sk=='fem',r=hsh(n);
  const d={name:n,f:H.f,g,fac:F[2],cloth:F[0],metal:g=='B'?'leather':F[1],civ,fem};
- d.hg=s.hg||(civ?(g=='B'?'hood':'guan'):g=='B'?(r%3?'band':'hood'):'helm');
+ d.hg=s.hg||(civ?(g=='B'?['hood','bun','guan'][r%3]:['guan','tallguan','hood'][r%3]):g=='B'?['band','hood','bun','straw','helmB'][r%5]:'helm');
+ const ALT=['red','blue','green','orange','purple','white','black','ochre','crimson','jade'];
+ d.hv=(r>>3)%4;d.crest=(r>>5)%4;d.hairR=['hair','hair','hairB','hairG'][(r>>7)%4];d.scarf=(r>>11)%3==0?ALT[(r>>19)%10]:null;d.wv=(r>>13)%3;d.alt=ALT[(r>>15)%10];d.fur=(r>>17)%3==0;d.strap=(r>>21)%2;
  d.bd=fem?'none':s.bd||['short','stub','goatee','full','short','none'][r%6];
- d.bc=s.bc||'hair';d.sk=fem?'fem':s.sk||(fk=='N'?'tan':'skin');d.ex=s.ex||(civ?'robe':'');
+ d.bc=s.bc||'hair';d.sk=fem?'fem':s.sk||(fk=='N'?'tan':(r>>9)%3==0?'skinD':'skin');d.ex=s.ex||(civ?'robe':'');
  d.wp=s.wp||(civ?(r%2?'scroll':'fan'):['','spear','halberd','sword','crossbow','spear','bow'][H.f]);
  d.hr=s.hr||(g=='S'?(fk=='W'?'bhorse':'horse'):'horse');
  const WD={spear:'창',halberd:'극',glaive:'대도',bigsword:'대도',axe:'도끼',snake:'사모',sword:'검',whip:'철편',staff:'석장',fan:'부채',scroll:'죽간',knives:'비도',crossbow:'쇠뇌',bow:'활',twinhal:'쌍극'};
@@ -924,23 +926,33 @@ function genBody(L,h){const g=h.g,A=h.metal,robe=h.ex=='robe'||h.civ,bare=h.ex==
  if(robe&&g!='B')L.push({z:21,o:[6,30],pix:["..00........","..00........",...Array(6).fill("......00......"),"","","","","","","0000000000000000"],r:g=='S'?'gold':h.trimR});
  if(!robe&&!bare&&!fur){L.push({z:25,o:[8,30],mask:g=='B'?SB.chest.slice(2):SB.chest,r:A});if(g=='B')L[L.length-1].o=[8,32]}
  if(!robe&&!bare&&!fur&&g=='S')L.push({z:26,o:[12,32],pix:["Q..Q",".RS.","QSTQ",".RS."],r:'gold'});
- L.push({z:27,o:[8,37],pix:[g=='S'?"QRRRQSTQRRRQ":g=='A'?"1111QS111111":"111111111111"],r:h.ex=='bells'?'leather':g=='S'?'gold':'leather'});
+ L.push({z:27,o:[8,37],pix:[g=='S'?"QRRRQSTQRRRQ":g=='A'?"1222QS222221":"111111111111"],r:h.ex=='bells'?'leather':g=='S'?'gold':g=='A'?h.alt:'leather'});
+ if(g=='B'&&h.strap&&!robe&&!bare)L.push({z:26,o:[9,30],pix:["21........","121.......",".121......","..121.....","...121....","....121...",".....12..."],r:'leather'});
  L.push({z:30,o:[7,18],mask:SB.head,r:h.sk,flat:1});
  L.push({z:31,o:[7,18],pix:SB.face,r:h.sk,noSh:1});
- if(!robe&&!bare&&!fur&&g!='B'){L.push({z:45,o:[16,29],mask:g=='S'?SB.paul2:SB.paul,r:A});if(g=='S')L.push({z:46,o:[18,29],pix:["QR","RS"],r:'gold'})}
+ if(!robe&&!bare&&!fur&&g!='B'){L.push({z:45,o:[16,29],mask:g=='S'?SB.paul2:SB.paul,r:g=='A'&&h.fur?'leather':A});if(g=='S')L.push({z:46,o:[18,29],pix:["QR","RS"],r:'gold'})}
  L.push({z:44,o:[18,32],mask:SB.arm,r:bare?h.sk:robe?h.robeR:h.cloth,flat:bare?1:0});
  L.push({z:48,o:[19,35],pix:SB.hand,r:h.sk})}
-function genHead(L,h){const g=h.g,c=h.cloth,HR=h.bc=='white'?'white':h.bc=='gray'?'gray':'hair';
+function genHead(L,h){const g=h.g,c=h.cloth,HR=h.bc=='white'?'white':h.bc=='gray'?'gray':(h.hairR||'hair');
  if(h.hg=='hairF'){L.push({z:3,o:[5,22],mask:["###","####","####","###.","###.","##..","##.."],r:'hair'});L.push({z:32,o:[6,17],pix:SB.hair,r:HR});
   L.push({z:35,o:[8,11],mask:["..####..",".######.","########",".######."],r:'hair'});L.push({z:36,o:[15,12],pix:["QRST","..A."],r:'gold'});return}
  L.push({z:32,o:[6,17],pix:SB.hair,r:HR});
- const helm=(r)=>{L.push({z:35,o:[6,14],mask:HELM,r});if(g!='B')L.push({z:36,o:[6,19],pix:[g=='S'?"Q..Q..Q..Q..Q..Q":"1..1..1..1..1..1"],r:g=='S'?'gold':r})};
+ const helm=(r)=>{L.push({z:35,o:[6,14],mask:HELM,r});
+  if(h.hv==1)L.push({z:35,o:[12,8],mask:["..#..","..#..",".###.",".###.","#####","#####"],r});
+  if(h.hv==2)L.push({z:35,o:[4,20],mask:["###","###","###","###","##."],r});
+  if(h.hv==3)L.push({z:35,o:[4,19],mask:["##################"],r});if(g!='B')L.push({z:36,o:[6,19],pix:[g=='S'?"Q..Q..Q..Q..Q..Q":"1..1..1..1..1..1"],r:g=='S'?'gold':r})};
  switch(h.hg){
-  case 'band':L.push({z:35,o:[7,21],mask:["##############","##############"],r:c});L.push({z:35,o:[3,22],pix:["ABB.","BAA.",".B.."],r:c});break;
+  case 'band':{const bc_=h.wv==1?h.alt:c;L.push({z:35,o:[7,21],mask:["##############","##############"],r:bc_});L.push({z:35,o:[3,22],pix:["0110.","1001.",".1.."],r:bc_});break}
+  case 'bun':L.push({z:35,o:[11,13],mask:[".####.","######","######",".####."],r:HR});L.push({z:36,o:[11,16],pix:["QRRRRQ"],r:'gold'});break;
+  case 'straw':L.push({z:35,o:[3,13],mask:["........####........","......########......","....############....","..################..","####################"],r:'str'});L.push({z:36,o:[7,17],pix:["11111111111111"],r:'leather'});break;
+  case 'helmB':L.push({z:35,o:[6,15],mask:["....########....","..############..",".##############.","################","##............##","##..............","##.............."],r:'leather'});L.push({z:36,o:[6,18],pix:["1.1.1.1.1.1.1.1."],r:'leather'});break;
   case 'hood':L.push({z:35,o:[6,15],mask:["....########....","..############..",".##############.","################","##............##","##..............","##.............."],r:h.civ?'black':c});break;
   case 'redscarf':L.push({z:35,o:[6,15],mask:["....########....","..############..",".##############.","################","##............##","##..............","##.............."],r:'red'});L.push({z:3,o:[1,20],mask:["..###","####.","###..","##...","##...",".#..."],r:'red'});break;
   case 'helm':helm(h.metal=='leather'?'leather':h.metal);
-   if(g=='A')L.push({z:34,o:[12,9],pix:["..A..",".ABA.",".ABC.","..B.."],r:c});
+   if(g=='A'){const C=h.crest,ca=C<2?c:h.alt;if(C==0)L.push({z:34,o:[12,h.hv==1?5:9],pix:["..A..",".ABA.",".ABC.","..B.."],r:ca});
+    if(C==1)L.push({z:34,o:[9,9],pix:["A........A","AB......BA",".AB....BA."],r:ca});
+    if(C==2)L.push({z:34,o:[13,h.hv==1?2:5],pix:["...A","..AB","..AB",".AB.",".AB.","AB..","A..."],r:ca});
+    if(C==3)L.push({z:36,o:[12,12],pix:[".QQ.","QRSQ"],r:'gold'})}
    if(g=='S'){L.push({z:34,o:[10,5],pix:["...AB...","..ABCB..","..ABCD..",".ABCDC..",".ABCC...","..BCB...","...B...."],r:c});L.push({z:36,o:[12,12],pix:[".QQ.","QRSQ"],r:'gold'})}break;
   case 'guan':L.push({z:36,o:[11,11],pix:["...00...","..0110..","..0120..",g=='B'?"11111111":"QRSSSSRQ","..0110..",".001100."],r:'black'});break;
   case 'tallguan':L.push({z:36,o:[10,9],pix:[".....00..","....0110.","...01210.","..012210.",".0122210.",g=='B'?"111111111":"QRRRRRRRQ"],r:'black'});break;
@@ -948,6 +960,7 @@ function genHead(L,h){const g=h.g,c=h.cloth,HR=h.bc=='white'?'white':h.bc=='gray
   case 'turban':L.push({z:35,o:[5,13],mask:["....########....","..############..",".##############.","################","################","################","##..............","##..............","##.............."],r:'str'});L.push({z:36,o:[6,18],pix:["2.2.2.2.2.2.2.2."],r:'str'});break;
   case 'feathers':L.push({z:35,o:[7,20],mask:["##############","##############"],r:'leather'});L.push({z:36,o:[7,20],pix:["Q.R.Q.R.Q.R.Q."],r:'gold'});
    L.push({z:34,o:[8,8],pix:["A...B...A...","AB..BC..AB..","ABA.BCB.ABA.",".ABABCBCABA.",".ABABCBCABA.","..ABBCCBAB..","...ABBBBA..."],r:g=='B'?'leather':'red'});break}
+ if(h.scarf){L.push({z:29,o:[8,30],pix:["0111111111110",".0111111110.."],r:h.scarf});L.push({z:3,o:[3,31],pix:["011.","0111",".011","..01"],r:h.scarf})}
  if(h.ex=='patch'){L.push({z:37,o:[7,22],pix:["kkkkkkkkkkkkk."]});L.push({z:37,o:[17,23],pix:["kkk","kkk","kkk",".k."]})}
  if(h.ex=='scar')L.push({z:37,o:[12,22],pix:["1...",".1..","..1.","...1"],r:'red'});
  if(h.ex=='brow')L.push({z:37,o:[14,22],pix:["eee.eee"]});
@@ -957,7 +970,13 @@ function genWeapon(L,h){const g=h.g;
  if(h.wp=='twinhal'){L.push(WPN.halberd(g));L.push({z:5,o:[0,24],pix:["..MN.",".MOP.","MNOPM","..NOP","..YX.",g=='B'?"..YX.":"..QR.","..YX.","..YX.","..YX.","..WX."]});return}
  if(h.wp=='bow'){const b=bowPix();b[11]='YYYYYYYMP';L.push({z:47,o:[20,25],pix:b});L.push({z:5,o:[3,28],pix:[".B.B.",".ABAB","12221","12221","12221","12221","12221","12221","11111"],r:'leather'});return}
  if(h.wp=='knives')L.push({z:28,o:[9,37],pix:[".MP..MP..MP"]});
- const w=WPN[h.wp](g);L.push(w)}
+ const w=WPN[h.wp](g);
+ if(h.wv&&h.g!='S'){const P=w.pix.slice();
+  if(h.wp=='spear'){const V=h.wv==1?["....M....","...MNO...","..MNOOP..","..MNOOP..","...NOP...","....P...."]:["..M.M.M..","..N.N.N..","..NONON..","...NOP...","...NOP...","...NOP..."];V.forEach((r,k)=>P[k]=r)}
+  if(h.wp=='halberd'){const V=h.wv==1?["....M....","...MNO...","...NOP...","NM.NOPNM.","NOOOOOOOP","NP.NOP.NP","...NOP...","...NOP..."]:["....M....","...MNO...","...MOP...","...NOP...","...NOPNM.","...NOOOOP","...NOOOOP","...NOP.NP"];V.forEach((r,k)=>P[k]=r)}
+  if(h.wp=='sword'&&h.wv==1){[".......MP","......MOP",".....MOOP","....MOOP.","...MOOP..","..MOP....","..OP....."].forEach((r,k)=>P[k]=r)}
+  w.pix=P}
+ L.push(w)}
 function heroDefAll(n){const d=heroSpec(n);
  d.robeR=d.ex=='robe'||d.civ?(d.g=='S'?(d.cloth=='red'||d.cloth=='crimson'?'red':d.cloth=='ochre'?'robeY':d.name=='사마의'||d.name=='가후'?'black':'white'):d.cloth):null;
  d.trimR=d.cloth=='black'?'gold':'black';if(d.name=='장각'||d.name=='장보'||d.name=='장량')d.robeR='robeY';
