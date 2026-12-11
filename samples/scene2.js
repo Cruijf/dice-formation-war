@@ -36,7 +36,6 @@ const css=c=>'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
 window.OSC=+(new URLSearchParams(location.search).get("osc"))||1.5;
 window.mkScene2=function(W,H,d,seed,scn){
  const O=OV[SCN[scn]]||null,T=Object.assign({},TH[O?O.base:(d-1)%3],O||{});
- if(window.PAL2){const k=SCN[scn]||'',bi=O?O.base:(d-1)%3,P=PAL2[k]||PAL2['b'+bi];if(P)Object.assign(T,P)}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;let g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  let s=seed*977+13;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},S=seed|0;
  const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ri(x),ri(y),w,h)};
@@ -96,7 +95,7 @@ window.mkScene2=function(W,H,d,seed,scn){
    if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(nb)c=mixc(DT[0],[40,24,12],.5)
     else if(n3<.012)c=DT[3];else if(n3>.992)c=mixc(DT[0],[0,0,0],.25);
     else if(Math.abs(fbm(x/14,y/9,S+77,2)-.5)<.012)c=mixc(c,[0,0,0],.28)}
-   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(y<H-1&&mask[m+W])c=mixc(GR[3],[255,255,220],.18);else if(nbD)c=mixc(GR[1],GR[2],.2);
+   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(nbD)c=mixc(GR[1],GR[2],.2);
     else if(n3<.05)c=GR[3];else if(n3>.97)c=GR[0]}
    if(t<.34){const k=(1-t/.34)*.6;if(b<k)c=mixc(c,fog,.5)}
    const o=((y-G0)*W+x)*4;pd[o]=c[0];pd[o+1]=c[1];pd[o+2]=c[2];pd[o+3]=255}}
@@ -177,22 +176,6 @@ window.mkScene2=function(W,H,d,seed,scn){
  if(!SPECIAL){fence(ri(W*.33),ri(W*.43),HZ+13);fence(ri(W*.57),ri(W*.67),HZ+12)}
  for(let i=0;i<8;i++)bush(R()*W,GY+30+R()*(H-GY-50),.55+R()*.5);
  stake(W-26,GY+50);stake(W-14,GY+86);stake(22,GY+92);
- // ===== [전장 개선] 전투 흔적·전경 프레임 =====
- const MK=(x,y)=>mask[clamp(ri(y)-G0,0,gh-1)*W+clamp(ri(x),0,W-1)];
- // 땅에 꽂힌 화살·창, 버려진 방패, 부러진 깃발(양 끝 가장자리 위주, 중앙 전투 공간은 비움)
- const arrow=(x,y)=>{x=ri(x);y=ri(y);g.globalAlpha=.35;px(x+1,y,6,1,'#0a0c08');g.globalAlpha=1;line(x,y,x+4,y-11,'#2a1808',3);line(x,y,x+4,y-11,'#c89a60',1);px(x+3,y-14,3,3,'#f4f0e0');px(x+4,y-14,1,3,'#c8c0b0');px(x+2,y-12,2,3,'#d04030')};
- const spearIn=(x,y)=>{x=ri(x);y=ri(y);shadow(x+5,y+1,7,1,.35);grp0(()=>{line(x,y,x-5,y-22,'#8a5a30',2);line(x,y,x-5,y-22,'#c89a60',1);px(x-7,y-27,3,6,'#c8ced8');px(x-7,y-27,1,6,'#ffffff');px(x-6,y-21,3,2,'#b82828')})};
- const shieldDown=(x,y)=>{x=ri(x);y=ri(y);shadow(x+1,y+3,8,2,.35);grp0(()=>{blob(x,y,7,4,'#5a3418');blob(x,y-1,6,3,'#8a5a2c');blob(x,y-1,3,2,'#b02a3a');px(x-1,y-2,2,1,'#f4cc4c')})};
- const flagDown=(x,y,c)=>{x=ri(x);y=ri(y);shadow(x+4,y+1,9,2,.3);grp0(()=>{line(x,y,x+3,y-26,'#4a2e18',2);for(let i=0;i<9;i++){const w=10-(i>6?(i-6)*2:0);px(x+4+Math.round(Math.sin(i*.7)*1.5),y-25+i,w,1,i<1?'#fff4c0':i%4==3?'#7a1420':c)}})};
- const side=k=>k<.5?R()*W*.2:W*.8+R()*W*.2;
- for(let i=0;i<12;i++){const x=side(R()),y=GY+20+R()*(H-GY-30);arrow(x,y)}
- for(let i=0;i<6;i++){const x=W*.25+R()*W*.5,y=GY+20+R()*(H-GY-30);if(R()<.6)arrow(x,y)}
- spearIn(W*.06,H-34);spearIn(W*.95,GY+44);shieldDown(W*.12,H-22);shieldDown(W*.9,H-40);
- if(!SPECIAL){flagDown(W*.03,GY+40,'#b02a3a');flagDown(W*.93,GY+24,'#2c58c8')}
- // 전경 프레임: 화면 아래 모서리에 어두운 큰 풀·바위 실루엣(깊이감)
- grp0(()=>{const dk=css(mixc(GR[0],[8,10,6],.55)),dm=css(mixc(GR[0],[8,10,6],.3)),hi=css(GR[1]);
-  for(const[cx,dir]of[[0,1],[W,-1]]){for(let i=0;i<9;i++){const bx=cx+dir*(4+i*6),hh=10+((i*37)%11)-i;for(let k=0;k<hh;k++){const w=Math.max(1,ri(3-k*2/hh));px(bx+dir*ri(k*k/(hh*2)),H-1-k,w,1,k>hh-3?hi:dk)}}
-   blob(cx+dir*10,H-2,18,7,dk);blob(cx+dir*9,H-4,14,5,dm)}});
  // 구름 그림자/빛 번짐/비네팅
  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const e=Math.min(x+24,W-x+24,(H-y)*1.4)/46;if(e<1&&bay(x,y)>e&&y>HZ){g.globalAlpha=.3;px(x,y,2,2,'#04060a');g.globalAlpha=1}}
  if(T.tint){g.fillStyle=T.tint;g.fillRect(0,0,W,H)}
