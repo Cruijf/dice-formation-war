@@ -220,6 +220,10 @@ function buildOne(f,team,mat){const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1
   if(f==1)ride(o);else foot(o);outline(c);const sc=shrink(c,SHR);finS(sc);ag.drawImage(sc,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,(D.fx+.5)*SHR,(D.fy+1)*SHR])}});
  return{at,A}}
 window.buildSprites=function(mat){const out={};
+ if(window.LAYERED&&LAYERED.soldierAnim&&!window.OLDSOL){const t=Math.max(0,['cloth','leather','bronze','iron'].indexOf(mat||'leather'));
+  for(let f=1;f<=6;f++){const v={};let A;for(const tm of['p','e']){const o=LAYERED.soldierAnim(f,tm,t);v[tm]=o.at;A=o.A}
+   const w=mk(v.p.width,v.p.height),g=w.getContext('2d');g.drawImage(v.p,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);v.w=w;out[f]={v,a:A}}
+  return out}
  for(let f=1;f<=6;f++){const v={};let A;for(const t of['p','e']){const o=buildOne(f,t,mat);v[t]=o.at;A=o.A}
   const w=mk(v.p.width,v.p.height),g=w.getContext('2d');g.drawImage(v.p,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);v.w=w;out[f]={v,a:A}}
  return out};

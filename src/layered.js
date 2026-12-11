@@ -502,6 +502,19 @@ function heroAnim(n){const h=heroDefAny(n),t=n=='여포'||H2[n]?3:GT[h.g],[W0,H0
   ag.drawImage(c,i*W,row*H);A[nm].push([i*W,row*H,W,H,anc[0],anc[1]])}});
  return{v:{h:at},a:A,anc,W,H}}
 
+
+// 게임용 병사 시트(0.75배 축소): soldierAnim(f,'p'|'e',t)
+function soldierAnim(f,team,t){const h=soldierDef(f,team);h.wp=['','spear','halberd','sword','crossbow','spear','bow'][f];h.name='';
+ const [W0,H0]=f==1?SIZE.mount:SIZE.foot,PL=8,PR=30,PT=10,PB=2,W=W0+PL+PR,H=H0+PT+PB,K=.75,cw=Math.ceil(W*K),ch=Math.ceil(H*K);
+ const o={shade:1,contact:1,selout:1,outline:1},AN={idle:4,walk:4,atk:5,gal:4},names=Object.keys(AN);
+ const at=document.createElement('canvas');at.width=cw*5;at.height=ch*names.length;const ag=at.getContext('2d');const A={};let anc=null;
+ names.forEach((nm,row)=>{A[nm]=[];for(let i=0;i<AN[nm];i++){const L=animLayers(h,t,nm=='gal'&&f!=1?'walk':nm,i);for(const l of L)l.o=[l.o[0]+PL,l.o[1]+PT];
+  const c=shrink(compose(L,W,H,h,o),K);
+  if(!anc){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,w=c.width;let yb=0;for(let y=c.height-1;y>=0&&!yb;y--)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){yb=y;break}
+   let sx=0,cn=0;for(let y=yb-1;y<=yb;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){sx+=x;cn++}anc=[Math.round(sx/Math.max(1,cn))+.5,yb+1]}
+  ag.drawImage(c,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,anc[0],anc[1]])}});
+ return{at,A}}
+
 // 외곽선을 지키며 축소(게임 sprites.js 의 shrink 와 같은 규칙)
 function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h*k),o=document.createElement('canvas');o.width=ow;o.height=oh;const sg=c.getContext('2d').getImageData(0,0,w,h).data,og=o.getContext('2d'),od=og.createImageData(ow,oh);
  const A=(x,y)=>x>=0&&y>=0&&x<w&&y<h?sg[(y*w+x)*4+3]:0;
@@ -513,7 +526,7 @@ function shrink(c,k){const w=c.width,h=c.height,ow=Math.ceil(w*k),oh=Math.ceil(h
  og.putImageData(od,0,0);return o}
 
 const SIZE={foot:[40,50],mount:[52,62]};
-window.LAYERED={HEROES,RP,shrink,H2,heroAll,heroSpec,SPEC,heroAnim,
+window.LAYERED={HEROES,RP,shrink,H2,heroAll,heroSpec,SPEC,heroAnim,soldierAnim,
  hero2(name,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=heroDef2(name),[W,H]=h.f==1?SIZE.mount:SIZE.foot;return compose(layers(h,3,i),W,H,h,o)},
  soldier(f,team,t,i=0,opt={}){const o=Object.assign({shade:1,contact:1,selout:1,outline:1},opt),h=soldierDef(f,team),[W,H]=f==1?SIZE.mount:SIZE.foot;const L=layers(h,t,i);return compose(L,W,H,h,o)},
  soldierParts(f,team,t){const h=soldierDef(f,team),L=layers(h,t,0),[W,H]=f==1?SIZE.mount:SIZE.foot,grp=[['말',l=>l.horse],['몸·옷',l=>[0,5,10,11,12,13,15,20,44,48].includes(l.z)&&!l.horse],['갑옷',l=>[18,25,26,27,45,46].includes(l.z)&&!l.horse],['머리',l=>l.z>=30&&l.z<40&&!l.horse],['무기·방패',l=>[40,42,47].includes(l.z)||(l.z==46&&f==6)]];
