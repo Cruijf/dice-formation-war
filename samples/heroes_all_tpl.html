@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장수 고증 시안</title>
+<meta name="claude:search" content="삼국지풍 도트 게임의 S급 장수 9명을 역사·연의 고증에 맞춰 다시 그린 시안. 현재 장수와 나란히 비교하고 인물별 고증 근거를 한 줄씩 적었다.">
+<style>
+/* VOICE: 게임 개발 시안 보드, 짧고 담백하게
+   IDEA: 도트 작업대 — 파츠를 겹쳐 한 장수를 완성하는 과정
+   PICTURE: 큰 배율의 현재 vs 레이어 합성 장수, 움직이는 대기 동작
+   COLOUR and TYPE: 게임과 같은 짙은 청록 바탕 + 금색 포인트, Galmuri 대신 시스템 고딕
+   LAYOUT: 장수 탭 → 비교 → 장비 단계 → 분해도 → 합성 효과 토글 */
+:root{color-scheme:dark;--bg:#16232a;--pn:#1f3038;--ln:#3a5058;--ink:#f4e6cc;--sub:#b8c8cc;--gold:#f8d070}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px;color:var(--gold)}
+p{margin:4px 0;color:var(--sub);max-width:70ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.tabs button:focus-visible,label:focus-within{outline:3px solid #8ad0ff;outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.cell{background:linear-gradient(#6f9fd0 0 46%,#7aa858 46% 100%);border:2px solid #0b1216;border-radius:12px;padding:8px 6px 4px;text-align:center}
+.cell canvas{image-rendering:pixelated;display:block;margin:0 auto}
+.cell small{display:block;color:#fff;text-shadow:1px 1px #000;font-size:13px;margin-top:2px}
+.cell.big small{font-size:15px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.card{background:var(--pn);border-radius:14px;padding:12px}.card h3{margin:0 0 8px;font-size:18px}.card .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card .cell{min-height:170px;display:flex;flex-direction:column;justify-content:flex-end}.card p{font-size:14px;margin-top:8px}
+.cmp .cell{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px}
+.parts .cell{background:#24363e;}
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--pn);border:2px solid var(--ln);cursor:pointer}
+.toggles input{width:20px;height:20px;accent-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.notes div{background:var(--pn);border-radius:12px;padding:14px 16px}
+.notes b{color:var(--gold)}
+.notes ul{margin:6px 0 0;padding-left:18px;color:var(--sub)}
+@media(max-width:600px){.cmp .cell{min-height:220px}}
+</style></head><body>
+<div class="band">
+<h1>장수 고증 시안 (전체 161명)</h1>
+<p>등급별로 디테일을 다르게 했습니다. S급은 고유 투구·깃 장식·금장 갑옷·망토·금 장식 무기, A급은 진영색 갑옷과 술 장식, B급은 천 옷과 가죽 갑옷에 장식 없는 무기입니다. 진영색은 위 청색, 촉 녹색, 오 적색, 원소 황색, 군웅 자색, 한 진홍, 남만 주황입니다. 왼쪽이 현재, 오른쪽이 시안입니다.</p>
+<div class="tabs" id="tabs"></div>
+<h2 id="cnt"></h2>
+<div class="row" id="line"></div>
+<h2>인물별 비교</h2>
+<div class="grid" id="grid"></div>
+<p>메모가 '진영 장수' 형식인 인물은 기록에 외형 특징이 적어 진영·등급 기본형을 썼습니다. 고칠 인물을 이름으로 알려주시면 고유 파츠를 추가합니다.</p>
+</div>
+<script>/*CODE*/</script>
+<script>{
+const ALL=[...HLIST,...(window.XLIST||[])];const T={S:'S급',A:'A급',B:'B급'};let tier='S',fr=0;const cache={};
+const FN=['','기병','극병','검병','연노병','창병','궁병'];
+const big=(c,z)=>{const d=document.createElement('canvas');d.width=c.width*z;d.height=c.height*z;const g=d.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,d.width,d.height);return d};
+function oldFrame(n,f,i){const s=heroSprite(f,n),a=s.a.idle[i%s.a.idle.length],c=document.createElement('canvas');c.width=a[2];c.height=a[3];c.getContext('2d').drawImage(s.v.h,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c}
+function get(k,fn){return cache[k]||(cache[k]=fn())}
+const neo=(n,i)=>get('n'+n+i,()=>n=='여포'?LAYERED.render('여포',3,i):LAYERED.heroAll(n,i));
+const old=(n,f,i)=>get('o'+n+i,()=>oldFrame(n,f,i));
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=Object.keys(T).map(k=>`<button type="button" data-t="${k}" aria-pressed="${k==tier}">${T[k]} (${ALL.filter(h=>h.tier==k).length})</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;for(const x of tabs.children)x.setAttribute('aria-pressed',x.dataset.t==tier);build()});
+let cells=[];
+function build(){const L=ALL.filter(h=>h.tier==tier),grid=document.getElementById('grid');grid.replaceChildren();cells=[];
+ document.getElementById('cnt').textContent=`${T[tier]} ${L.length}명, 게임 배율`;
+ L.forEach(h=>{const d=document.createElement('div');d.className='card';const s=LAYERED.heroSpec(h.name);
+  const note=h.name=='여포'?'자금관과 두 가닥 꿩깃·붉은 갑옷·방천화극·적토마 (1차 시안 유지)':(LAYERED.H2[h.name]||s).note;
+  d.innerHTML=`<h3>${h.name} <small style="color:var(--sub);font-size:13px;font-weight:400">${s.fac} · ${FN[h.f]}</small></h3><div class="pair"><div class="cell"></div><div class="cell"></div></div><p>${note}</p>`;
+  grid.appendChild(d);cells.push([h.name,h.f,...d.querySelectorAll('.cell')])});
+ anim()}
+function anim(){const z=innerWidth<600?2:3;
+ for(const[n,f,a,b]of cells){a.replaceChildren(big(old(n,f,fr),z));a.insertAdjacentHTML('beforeend','<small>현재</small>');b.replaceChildren(big(neo(n,fr),z));b.insertAdjacentHTML('beforeend','<small>시안</small>')}
+ document.getElementById('line').replaceChildren(...cells.map(([n])=>{const d=document.createElement('div');d.className='cell';d.appendChild(big(neo(n,fr),2));d.insertAdjacentHTML('beforeend',`<small>${n}</small>`);return d}))}
+build();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{fr=(fr+1)%4;anim()},300);
+}</script></body></html>

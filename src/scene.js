@@ -48,22 +48,12 @@ window.mkScene=function(W,H,d,seed,scn){
  const hazeC=mixc(sky[sky.length-2],sky[sky.length-1],.5);
  const night=(O?O.base:(d-1)%3)==2;
  // ================= 하늘 =================
- const bh=HZ/sky.length;for(let i=0;i<sky.length;i++){px(0,i*bh,W,Math.ceil(bh)+1,css(sky[i]));if(i>0){const a=css(sky[i-1]),yy=ri(i*bh);for(let x=0;x<W;x++){if(((x+yy)&1)==0)px(x,yy,1,1,a);if(x%4==0)px(x,yy+1,2,1,a);if(x%4==2)px(x,yy-1,2,1,css(sky[i]))}}}
+ // [부드러운 하늘] 7단 띠 대신 줄마다 색을 보간하고 4×4 디더로 이어 붙여 경계가 보이지 않게
+ for(let y=0;y<=HZ+1;y++){const f=clamp(y/HZ,0,1)*(sky.length-1),k=Math.min(sky.length-2,Math.floor(f)),u=f-k;for(let x=0;x<W;x++){const v=u*3,lo=Math.floor(v),fr=v-lo,a=mixc(sky[k],sky[k+1],lo/3),b=mixc(sky[k],sky[k+1],Math.min(1,(lo+1)/3));px(x,y,1,1,css(bay(x,y)<fr?b:a))}}
  if(T.stars!==0&&night){for(let i=0;i<150;i++){const x=R()*W,y=R()*HZ*.8,k=R();px(x,y,1,1,k<.7?'#c8d0f0':'#fff');if(k>.93){px(x-1,y,3,1,'#fff');px(x,y-1,1,3,'#fff')}}}
- // 해/달 + 후광
- if(T.sun){const[sx,sy,sc]=T.sun,X=ri(W*sx),Y=ri(HZ*(sy>.5?sy:sy*1.6));const rad=night?7:(sy>.5?13:9);
-  for(let r=7;r>=1;r--){g.globalAlpha=.07;g.fillStyle=sc;g.beginPath();g.arc(X,Y,rad+r*6,0,7);g.fill()}g.globalAlpha=1;
-  blob(X,Y,rad+1,rad+1,night?'#a8b0d8':'#ffd890');blob(X,Y,rad,rad,sc);if(night){blob(X+3,Y-2,rad-2,rad-2,'#dce0f8');blob(X-4,Y+2,2,2,'#c4c8e4');blob(X+2,Y+4,3,2,'#c4c8e4')}}
- // 구름: 덩어리+아랫면 음영+하이라이트+가는 권운
- const cloud=(cx,cy,sc)=>{const P=[[0,0,15,6],[-13,3,10,4],[13,3,11,4],[-5,-4,10,6],[7,-3,9,5],[-20,5,6,3],[20,5,6,3]];
-  for(const[dx,dy,rx,ry]of P)blob(cx+dx*sc,cy+dy*sc+3*sc,rx*sc,ry*sc,css(CL[0]));
-  for(const[dx,dy,rx,ry]of P)blob(cx+dx*sc,cy+dy*sc+1.5*sc,rx*sc,ry*sc,css(CL[1]));
-  for(const[dx,dy,rx,ry]of P)blob(cx+dx*sc,cy+dy*sc,rx*sc,ry*sc,css(CL[2]));
-  for(const[dx,dy,rx,ry]of P.slice(0,5))blob(cx+(dx-2)*sc,cy+(dy-2)*sc,rx*sc*.62,ry*sc*.55,css(CL[CL.length-1]));
-  px(cx-22*sc,cy+9*sc,44*sc,1,css(CL[0]))};
- CL.reverse();cloud(W*.17,H*.13,1.25);cloud(W*.45,H*.075,.95);cloud(W*.76,H*.15,1.45);cloud(W*.93,H*.07,.8);cloud(W*.31,H*.245,.7);cloud(W*.62,H*.225,.62);CL.reverse();
- for(let i=0;i<14;i++){const x=R()*W,y=R()*HZ*.55+8,w=20+R()*60;g.globalAlpha=.35;px(x,y,w,1,css(CL[2]));px(x+8,y+2,w*.6,1,css(CL[2]));g.globalAlpha=1}
- if(!night&&!O||(O&&O.base==0)){for(let i=0;i<5;i++){const x=W*.12+R()*W*.5,y=HZ*.35+R()*30;px(x,y,2,1,'#2a2a38');px(x+2,y-1,2,1,'#2a2a38');px(x+4,y,2,1,'#2a2a38');px(x+6,y-1,2,1,'#2a2a38');px(x+8,y,2,1,'#2a2a38')}}
+ for(let i=0;i<14;i++){R();R();R()}if(!night&&!O||(O&&O.base==0))for(let i=0;i<5;i++){R();R()} // 기존 배치(바위·덤불 위치) 유지용 난수 소비
+ const SKYSNAP=g.getImageData(0,0,W,HZ+8);
+
  // ================= 원산: 능선 노이즈 + 빛 방향 음영 + 안개 =================
  const hazeCol=mixc(hazeC,[255,255,255],night?0:.1);
  const mount=(base,amp,fq,col1,col2,seedo,fog,snow)=>{const hs=[];for(let x=0;x<W;x++){const n=fbm(x*fq,seedo,S+seedo*7,4),r=Math.abs(n-.5)*2;hs.push(base-amp*(clamp((n-.22)/.56,0,1.2)*.9+(1-r)*.35))}
@@ -80,24 +70,25 @@ window.mkScene=function(W,H,d,seed,scn){
  // 원경 소나무 점묘
  for(let i=0;i<70;i++){const x=R()*W,y=HZ-2+R()*7,k=R();const c=TR[k<.5?0:1];px(x,y-3,1,1,css(mixc(c,hazeCol,.1)));px(x-1,y-2,3,1,css(c));px(x-1,y-1,3,1,css(c));px(x,y,1,1,css(TR[0]))}
  // ================= 지면: 노이즈·디더 ·가장자리 =================
- const G0=HZ-2,gh=H-G0,id=g.createImageData(W,gh),pd=id.data,mask=new Uint8Array(W*gh);
+ const G0=HZ-2,gh=H-G0,id=g.createImageData(W,gh),pd=id.data,mask=new Uint8Array(W*gh),DV=new Float32Array(W*gh);
  const fog=mixc(hazeC,GR[2],.45),litCol=night?[.62,.68,.9]:[1,1,1];
  for(let y=G0;y<H;y++){const t=clamp((y-HZ)/(H-HZ),0,1);
   for(let x=0;x<W;x++){const cxw=1-clamp(Math.abs(x/W-.5)*1.45,0,1),n1=fbm(x/85,y/50,S+11,3),b=bay(x,y);
    let dv=.26+.68*cxw*clamp(t*2.2,0,1)+(n1-.5)*.7;if(t<.1)dv-=.5;
-   const isD=dv>.52+(b-.5)*.2;mask[(y-G0)*W+x]=isD?1:0}}
+   const isD=dv>.52;mask[(y-G0)*W+x]=isD?1:0;DV[(y-G0)*W+x]=dv}}
  for(let y=G0;y<H;y++){const t=clamp((y-HZ)/(H-HZ),0,1);
   for(let x=0;x<W;x++){const m=(y-G0)*W+x,isD=mask[m];
    const n2=fbm(x/12,y/7,S+23,2),n3=hash(x,y,S+5),b=bay(x,y);
    let rp=isD?DT:GR,v=n2*.9+(b-.5)*.17+.07;const lg=fbm(x/90,y/45,S+41,2);if(lg<.36)v-=.22;else if(lg>.68)v+=.14;
    if(t>.9)v-=.12;
    let ci=clamp(Math.floor(v*4),0,3),c=rp[ci];
-   if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(nb)c=mixc(DT[0],[40,24,12],.5)
+   if(isD){const nb=(x>0&&!mask[m-1])||(x<W-1&&!mask[m+1])||(y<H-1&&!mask[m+W])||(y>G0&&!mask[m-W]);if(0)c=c
     else if(n3<.012)c=DT[3];else if(n3>.992)c=mixc(DT[0],[0,0,0],.25);
     else if(Math.abs(fbm(x/14,y/9,S+77,2)-.5)<.012)c=mixc(c,[0,0,0],.28)}
-   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(nbD)c=mixc(GR[1],GR[2],.2);
+   else{const nbD=(x>0&&mask[m-1])||(x<W-1&&mask[m+1])||(y<H-1&&mask[m+W])||(y>G0&&mask[m-W]);if(0);
     else if(n3<.05)c=GR[3];else if(n3>.97)c=GR[0]}
-   if(t<.34){const k=(1-t/.34)*.6;if(b<k)c=mixc(c,fog,.5)}
+   {let dd=9;for(let r=1;r<=3&&dd>8;r++)for(let k=-r;k<=r;k++){const pts=[[x+k,y-r],[x+k,y+r],[x-r,y+k],[x+r,y+k]];for(const[qx,qy]of pts){if(qx<0||qx>=W||qy<G0||qy>=H)continue;if(mask[(qy-G0)*W+qx]!=isD){dd=r;break}}if(dd<9)break}if(dd<9){if(isD)c=mixc(c,mixc(DT[0],[40,24,12],.3),.5*(1-(dd-1)/3));else if(dd==1)c=mixc(c,DT[1],.3)}} // 풀↔흙 경계 4px 안에서만 섞음(띠 없이, 길 윤곽은 유지) // 풀↔흙 경계를 띠 없이 섞음
+   if(t<.34){const k=(1-t/.34)*.6;c=mixc(c,fog,.5*k)}
    const o=((y-G0)*W+x)*4;pd[o]=c[0];pd[o+1]=c[1];pd[o+2]=c[2];pd[o+3]=255}}
  g.putImageData(id,0,G0);
  // ----- 지면 장식(그림자 있는 도트 소품) -----
@@ -176,6 +167,8 @@ window.mkScene=function(W,H,d,seed,scn){
  if(!SPECIAL){fence(ri(W*.33),ri(W*.43),HZ+13);fence(ri(W*.57),ri(W*.67),HZ+12)}
  for(let i=0;i<8;i++)bush(R()*W,GY+30+R()*(H-GY-50),.55+R()*.5);
  stake(W-26,GY+50);stake(W-14,GY+86);stake(22,GY+92);
+ {const cur=g.getImageData(0,0,W,HZ+8).data,sn=SKYSNAP.data,M=new Uint8Array(W*(HZ+8));for(let k=0;k<M.length;k++){const q=k*4;M[k]=Math.abs(cur[q]-sn[q])+Math.abs(cur[q+1]-sn[q+1])+Math.abs(cur[q+2]-sn[q+2])<6?1:0}
+  window.__SKY={mask:M,HZ,W,H,sky,CL:CL.slice().sort((p,q)=>lum(p)-lum(q)),sun:T.sun,night,base:O?O.base:(d-1)%3,haze:hazeCol,tint:T.tint,sc:scn}}
  // 구름 그림자/빛 번짐/비네팅
  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const e=Math.min(x+24,W-x+24,(H-y)*1.4)/46;if(e<1&&bay(x,y)>e&&y>HZ){g.globalAlpha=.3;px(x,y,2,2,'#04060a');g.globalAlpha=1}}
  if(T.tint){g.fillStyle=T.tint;g.fillRect(0,0,W,H)}

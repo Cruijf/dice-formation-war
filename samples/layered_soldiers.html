@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>병사 레이어 합성 시안</title>
+<meta name="claude:search" content="삼국지풍 도트 병사 6종(기병·극병·검병·연노병·창병·궁병) 스프라이트를 파츠별 레이어로 그려 합성하는 기법의 시안 페이지. 현재 게임 병사와 전장 크기로 나란히 비교하고, 장비 단계별 외형 변화와 레이어 분해도, 합성 효과 토글을 볼 수 있다. 레트로 SNES풍 픽셀 아트, 페이퍼돌 방식 캐릭터 조합.">
+<style>
+/* VOICE: 게임 개발 시안 보드, 짧고 담백하게
+   IDEA: 도트 작업대 — 파츠를 겹쳐 한 장수를 완성하는 과정
+   PICTURE: 큰 배율의 현재 vs 레이어 합성 장수, 움직이는 대기 동작
+   COLOUR and TYPE: 게임과 같은 짙은 청록 바탕 + 금색 포인트, Galmuri 대신 시스템 고딕
+   LAYOUT: 장수 탭 → 비교 → 장비 단계 → 분해도 → 합성 효과 토글 */
+:root{color-scheme:dark;--bg:#16232a;--pn:#1f3038;--ln:#3a5058;--ink:#f4e6cc;--sub:#b8c8cc;--gold:#f8d070}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px;color:var(--gold)}
+p{margin:4px 0;color:var(--sub);max-width:70ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.tabs button:focus-visible,label:focus-within{outline:3px solid #8ad0ff;outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.cell{background:linear-gradient(#6f9fd0 0 46%,#7aa858 46% 100%);border:2px solid #0b1216;border-radius:12px;padding:8px 6px 4px;text-align:center}
+.cell canvas{image-rendering:pixelated;display:block;margin:0 auto}
+.cell small{display:block;color:#fff;text-shadow:1px 1px #000;font-size:13px;margin-top:2px}
+.cell.big small{font-size:15px;font-weight:700}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;background:var(--pn);border-radius:12px;padding:8px}
+.grp b{width:100%;font-size:14px;color:var(--gold)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+.cmp .cell{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px}
+.parts .cell{background:#24363e;}
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--pn);border:2px solid var(--ln);cursor:pointer}
+.toggles input{width:20px;height:20px;accent-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.notes div{background:var(--pn);border-radius:12px;padding:14px 16px}
+.notes b{color:var(--gold)}
+.notes ul{margin:6px 0 0;padding-left:18px;color:var(--sub)}
+@media(max-width:600px){.cmp .cell{min-height:220px}}
+</style></head><body>
+<div class="band">
+<h1>병사 6종 레이어 합성 시안</h1>
+<p>병사를 다리·옷·갑옷·머리·투구·무기·방패·말 파츠로 나눠 그린 뒤 합성했습니다. 얼굴은 레고처럼 단순화해 눈은 세로 일자 두 줄만 남기고 평면 피부로 칠해, 0.75배로 줄여도 뭉개지지 않게 했습니다. 병사는 전장에서 0.75배로 줄어들기 때문에 장수 시안보다 머리를 키우고 몸을 굵게 다시 그렸습니다. 팀색은 옷·강조색 팔레트 교체, 장비 단계는 갑옷·칼날 팔레트 교체와 장식 파츠 추가로 바뀝니다.</p>
+<div class="tabs" id="team"></div>
+
+<h2>전장 크기 비교 (게임과 같은 0.75배 축소)</h2>
+<div id="field" style="display:grid;gap:10px"></div>
+
+<h2>원본 해상도 (대기 동작)</h2>
+<div class="row" id="grid"></div>
+
+<h2>레이어 분해도</h2>
+<div class="tabs" id="kind"></div>
+<div class="row parts" id="parts"></div>
+
+<h2>합성 효과 켜고 끄기</h2>
+<div class="toggles" id="tg"></div>
+<div class="row" id="fx"></div>
+
+<h2>판단</h2>
+<div class="notes">
+<div><b>좋아진 점</b><ul><li>파츠별 음영으로 투구·갑옷·방패의 입체감이 분명해짐</li><li>단계마다 투구 모양이 달라짐(두건 → 가죽 두건모 → 구리 투구 → 철 투구+깃털+망토)</li><li>무기·방패도 단계 팔레트를 따라가서 천 단계는 무딘 쇠, 구리 단계는 청동 날</li><li>적·아군 색은 팔레트 한 줄 교체로 끝남</li></ul></div>
+<div><b>아쉬운 점</b><ul><li>얼굴은 단순화로 해결했지만, 작은 장식(가슴 금장 등)은 0.75배에서 여전히 일부 뭉개짐</li><li>궁병 삿갓, 검병 방패처럼 병종 구분 요소를 더 크게 키우는 보정이 필요함</li><li>걷기·공격 동작은 아직 없음(파츠 위치값만 프레임별로 지정하면 됨)</li></ul></div>
+</div>
+</div>
+<script>window.OLV="D3"</script><script src="../src/sprites.js"></script><script src="layered.js"></script>
+<script>{
+const NM={1:'기병',2:'극병',3:'검병',4:'연노병',5:'창병',6:'궁병'},TN=['천','가죽','구리','철'],MAT=['cloth','leather','bronze','iron'];
+let team='p',kind=3,fr=0;const opt={shade:1,contact:1,selout:1,outline:1},OPN={shade:'파츠별 자동 음영',contact:'접촉 그림자',selout:'파츠 경계선',outline:'외곽선'};
+const big=(c,z)=>{const d=document.createElement('canvas');d.width=c.width*z;d.height=c.height*z;d.style.width=d.width+'px';const g=d.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,d.width,d.height);return d};
+const small=()=>innerWidth<600;
+function cell(c,label,z){const d=document.createElement('div');d.className='cell';d.appendChild(big(c,z));const s=document.createElement('small');s.textContent=label;d.appendChild(s);return d}
+const OLD={};function oldF(f,t,i){const k=MAT[t];OLD[k]=OLD[k]||buildSprites(k);const S=OLD[k][f],a=S.a.idle[i%4],c=document.createElement('canvas');c.width=a[2];c.height=a[3];c.getContext('2d').drawImage(S.v[team],a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c}
+function tabs(id,items,get,set){const el=document.getElementById(id);const paint=()=>{el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v==get()}">${l}</button>`).join('')};paint();el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);paint()})}
+tabs('team',[['p','아군(파랑)'],['e','적군(빨강)']],()=>team,v=>{team=v;draw()});
+tabs('kind',[1,2,3,4,5,6].map(f=>[f,NM[f]]),()=>kind,v=>{kind=+v;drawParts();drawFx()});
+const tg=document.getElementById('tg');tg.innerHTML=Object.keys(OPN).map(k=>`<label><input type="checkbox" id="o-${k}" checked>${OPN[k]}</label>`).join('');
+tg.addEventListener('change',e=>{opt[e.target.id.slice(2)]=e.target.checked?1:0;drawFx()});
+function drawField(){const z=small()?2:3,el=document.getElementById('field');el.replaceChildren(...TN.map((tn,t)=>{const row=document.createElement('div');row.className='row';
+ const a=document.createElement('div');a.className='grp';a.innerHTML=`<b>현재 · ${tn}</b>`;const b=document.createElement('div');b.className='grp';b.innerHTML=`<b>레이어 합성 · ${tn}</b>`;
+ for(let f=1;f<=6;f++){a.appendChild(big(oldF(f,t,fr),z));b.appendChild(big(LAYERED.shrink(LAYERED.soldier(f,team,t,fr),.75),z))}row.append(a,b);return row}))}
+function drawGrid(){const z=small()?2:3,el=document.getElementById('grid');el.replaceChildren(...TN.map((tn,t)=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${tn}</b>`;for(let f=1;f<=6;f++)g.appendChild(big(LAYERED.soldier(f,team,t,fr),z));return g}))}
+function drawParts(){document.getElementById('parts').replaceChildren(...LAYERED.soldierParts(kind,team,3).map(([n,c])=>cell(c,n,small()?2:3)))}
+function drawFx(){const z=small()?3:4;document.getElementById('fx').replaceChildren(cell(LAYERED.soldier(kind,team,3,0,opt),'적용 결과',z),cell(LAYERED.soldier(kind,team,3,0,{shade:0,contact:0,selout:0,outline:0}),'모두 끔(원본 파츠)',z))}
+function draw(){drawField();drawGrid();drawParts();drawFx()}
+draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{fr=(fr+1)%4;drawField();drawGrid()},300);
+addEventListener('resize',()=>{clearTimeout(window.__r);window.__r=setTimeout(draw,200)});
+}</script></body></html>

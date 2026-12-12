@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전장 배경 감성 시안</title>
+<meta name="claude:search" content="삼국지 도트 게임의 전투 배경을 레트로 감성으로 다듬은 시안. 26개 스테이지별 현재 배경과 개선안을 비교한다.">
+<style>
+/* VOICE: 게임 개발 시안 보드, 짧고 담백하게
+   IDEA: 도트 작업대 — 파츠를 겹쳐 한 장수를 완성하는 과정
+   PICTURE: 큰 배율의 현재 vs 레이어 합성 장수, 움직이는 대기 동작
+   COLOUR and TYPE: 게임과 같은 짙은 청록 바탕 + 금색 포인트, Galmuri 대신 시스템 고딕
+   LAYOUT: 장수 탭 → 비교 → 장비 단계 → 분해도 → 합성 효과 토글 */
+:root{color-scheme:dark;--bg:#16232a;--pn:#1f3038;--ln:#3a5058;--ink:#f4e6cc;--sub:#b8c8cc;--gold:#f8d070}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px;color:var(--gold)}
+p{margin:4px 0;color:var(--sub);max-width:70ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.tabs button:focus-visible,label:focus-within{outline:3px solid #8ad0ff;outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.cell{background:linear-gradient(#6f9fd0 0 46%,#7aa858 46% 100%);border:2px solid #0b1216;border-radius:12px;padding:8px 6px 4px;text-align:center}
+.cell canvas{image-rendering:pixelated;display:block;margin:0 auto}
+.cell small{display:block;color:#fff;text-shadow:1px 1px #000;font-size:13px;margin-top:2px}
+.cell.big small{font-size:15px;font-weight:700}
+.fld{width:100%;max-width:1192px;image-rendering:pixelated;display:block;border-radius:12px;border:2px solid #0b1216}
+.cap{font-weight:700;color:var(--gold);margin:14px 0 6px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+.cmp .cell{display:flex;flex-direction:column;justify-content:flex-end;min-height:300px}
+.parts .cell{background:#24363e;}
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--pn);border:2px solid var(--ln);cursor:pointer}
+.toggles input{width:20px;height:20px;accent-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.notes div{background:var(--pn);border-radius:12px;padding:14px 16px}
+.notes b{color:var(--gold)}
+.notes ul{margin:6px 0 0;padding-left:18px;color:var(--sub)}
+@media(max-width:600px){.cmp .cell{min-height:220px}}
+.stg button{min-height:38px;padding:0 12px;font-size:14px}
+</style></head><body>
+<div class="band">
+<h1>전장 배경 감성 시안</h1>
+<p>분위기는 하늘·원경·가장자리에만 실었습니다. 병사가 서는 중앙 바닥은 그대로입니다. 단계 사이는 모두 디더(점 섞기)로 이어서 띠 경계가 없습니다.</p>
+<div class="tabs stg" id="tabs"></div>
+<div class="toggles"><label><input type="checkbox" id="sol" checked>병사 올려보기(가독성 확인)</label></div>
+<div class="cap">현재</div><canvas class="fld" id="a"></canvas>
+<div class="cap">감성 시안</div><canvas class="fld" id="b"></canvas>
+<h2>바뀐 점</h2>
+<div class="notes">
+<div><b>하늘</b><ul><li>해·달 후광의 동심원 띠를 없애고 거리에 따라 점점 옅어지게</li><li>지평선 뒤로 솟은 큰 뭉게구름, 빛 받는 윗면과 그늘진 아랫면</li><li>저녁 스테이지는 구름 아랫면이 노을빛, 밤 스테이지는 은하수</li><li>먼 새 떼, 점묘 권운</li></ul></div>
+<div><b>원경·가장자리</b><ul><li>지평선에 옅은 안개를 깔아 원경을 한 겹 뒤로 밀어냄(전장과 분리)</li><li>화면 가장자리 풀밭에만 들꽃·풀 포기</li><li>밤에는 가장자리에 반딧불</li></ul></div>
+</div></div>
+<script>/*CODE*/</script>
+<script>{
+const W=596,H=356,tabs=document.getElementById('tabs');let cur=0;const cache={};
+tabs.innerHTML=STAGES.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==cur}">${i+1}. ${s.k}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;for(const x of tabs.children)x.setAttribute('aria-pressed',x.dataset.i==cur);draw()});
+document.getElementById('sol').addEventListener('change',draw);
+function bgs(i){if(cache[i])return cache[i];const s=STAGES[i],o=THM.on;THM.on=false;
+ const a=fieldDetail(lookBg(THM.soften(mkScene(W,H,s.d,i+3,s.sc))),i+3);
+ const b=sceneMood(fieldDetail(lookBg(THM.soften(mkScene3(W,H,s.d,i+3,s.sc))),i+3),i+3);THM.on=o;return cache[i]=[a,b]}
+const SOL=[];{const PX=[228,148,68],EX=[368,448,528],LY=[188,248,308];
+ for(const t of['p','e'])for(let k=0;k<6;k++){const f=k+1,c=LAYERED.shrink(LAYERED.soldier(f,t,2,0),.75);(t=='p'?PX:EX).forEach((x,j)=>{if((k+j)%2==0)SOL.push([c,x+(k%3)*10-20,LY[j]+(k>2?14:-6),t=='e'])})}}
+function put(cv,src){cv.width=W;cv.height=H;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0);
+ if(document.getElementById('sol').checked)for(const[c,x,y,fl]of SOL){g.save();g.globalAlpha=.25;g.fillStyle='#000';g.beginPath();g.ellipse(x,y,9,3,0,0,7);g.fill();g.restore();
+  if(fl){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(c,-c.width/2,y-c.height+3);g.restore()}else g.drawImage(c,x-c.width/2,y-c.height+3)}}
+function draw(){const[a,b]=bgs(cur);put(document.getElementById('a'),a);put(document.getElementById('b'),b)}
+draw();
+}</script></body></html>

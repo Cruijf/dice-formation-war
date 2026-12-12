@@ -220,6 +220,10 @@ function buildOne(f,team,mat){const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1
   if(f==1)ride(o);else foot(o);outline(c);const sc=shrink(c,SHR);finS(sc);ag.drawImage(sc,i*cw,row*ch);A[nm].push([i*cw,row*ch,cw,ch,(D.fx+.5)*SHR,(D.fy+1)*SHR])}});
  return{at,A}}
 window.buildSprites=function(mat){const out={};
+ if(window.LAYERED&&LAYERED.soldierAnim&&!window.OLDSOL){const t=Math.max(0,['cloth','leather','bronze','iron'].indexOf(mat||'leather'));
+  for(let f=1;f<=6;f++){const v={};let A;for(const tm of['p','e']){const o=LAYERED.soldierAnim(f,tm,t);v[tm]=o.at;A=o.A}
+   const w=mk(v.p.width,v.p.height),g=w.getContext('2d');g.drawImage(v.p,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);v.w=w;out[f]={v,a:A}}
+  return out}
  for(let f=1;f<=6;f++){const v={};let A;for(const t of['p','e']){const o=buildOne(f,t,mat);v[t]=o.at;A=o.A}
   const w=mk(v.p.width,v.p.height),g=w.getContext('2d');g.drawImage(v.p,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);v.w=w;out[f]={v,a:A}}
  return out};
@@ -278,7 +282,11 @@ function sdetPost(g,c,o,D,f,i,pal,name){const r=R(g),fx=D.fx,fy=D.fy,k=(i%4)/4;
  for(let n=0;n<6;n++){const a=n/6*6.283+i*.5,x=fx+Math.cos(a)*(rx-2),y=fy-2+Math.sin(a)*(ry-1);g.globalAlpha=.95;r(x,y,1,1,pal[3])}
  g.restore();g.globalAlpha=1}
 const HSP={};
-window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];const k=HK[name]||(window.HSKIN&&HSKIN(name))||['iron','red','hair','red','','',''];
+window.heroSprite=function(f,name){const key=f+name;if(HSP[key])return HSP[key];
+ if(window.LAYERED&&LAYERED.heroAnim&&!window.OLDHERO){const S=LAYERED.heroAnim(name),at=S.v.h,ag=at.getContext('2d'),hh_=window.heroByName&&heroByName(name),th_=window.HFX&&HFX.TH[name],pal_=th_&&HFX.PAL[th_[0]];
+  if(hh_&&hh_.tier=='S'&&pal_){const D2={fx:Math.floor(S.anc[0]),fy:S.anc[1]-1},ff=heroByName(name).f;for(const nm in S.a)S.a[nm].forEach((r,i)=>{const c=mk(r[2],r[3]),g=c.getContext('2d');g.drawImage(at,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);sdetPost(g,c,{},D2,ff,i,pal_,name);ag.clearRect(r[0],r[1],r[2],r[3]);ag.drawImage(c,r[0],r[1])})}
+  const w=mk(at.width,at.height),g=w.getContext('2d');g.drawImage(at,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,w.width,w.height);
+  return HSP[key]={v:{h:at,w},a:S.a}}const k=HK[name]||(window.HSKIN&&HSKIN(name))||['iron','red','hair','red','','',''];
  const skin={beard:k[4],bcol:k[5]?RAMP[k[5]]:null,extra:k[6],tc:HTC[name],fanc:HFC[name],face:HFACE[name]},arm=RAMP[k[0]]||RAMP.iron,K={ramp:arm,blade:(k[0]=='bronze'?RAMP.bronze:RAMP.iron),t:3,name:'Hero'},
   T=RAMP[k[0]=='white'?'white':k[0]=='black'?'black':k[0]=='green'?'green':k[0]=='red'?'red':k[0]=='blue'?'blue':k[0]=='bronze'?'orange':k[0]=='leather'?'blue':'blue'];
  const D=DEF[f],anims={idle:4,walk:4,atk:5};if(f==1)anims.gal=4;const names=Object.keys(anims),cw=D.W,ch=D.H,at=mk(cw*5,ch*names.length),ag=at.getContext('2d');const A={};
